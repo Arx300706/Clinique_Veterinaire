@@ -13,7 +13,7 @@
 | ETU 2 (numéro étudiant du membre 2) | 4196 |
 | Contexte choisi (gargote, papeterie, autre) | autre |
 | Nom du projet | Volako |
-| Adresse du dépôt Git | https://github.com/Arx300706/Volako |
+| Adresse du dépôt Git | https://github.com/Arx300706/Clinique_Veterinaire |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -26,7 +26,7 @@
 | 1 | Organisation du binôme | Terminé | 07/12/26 |
 | 2 | Environnement installé | Terminé | 07/12/26 |
 | 3 | Premier « Hello » avec Flight | Terminé| 07/12/26 |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | 07/12/26 |
+| 4 | Cahier des charges lu et note de recherche commencée | À faire | 08/12/26 |
 | 5 | Modèle de données et base SQLite | À faire | 07/12/26 |
 | 6 | Première entité de bout en bout (clients) | À faire | 07/12/26 |
 | 7 | Authentification et rôles | À faire | 07/12/26 |
@@ -74,7 +74,7 @@ D'abord l'url écrit dans le navigateur indique le projet, grace à .htaccess, l
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
+- [x] Cahier des charges lu par les deux membres
 - [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
@@ -103,10 +103,10 @@ D'abord l'url écrit dans le navigateur indique le projet, grace à .htaccess, l
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
 - [ ] Base SQLite créée à partir des scripts
 - [ ] Connexion PDO fonctionnelle
 
