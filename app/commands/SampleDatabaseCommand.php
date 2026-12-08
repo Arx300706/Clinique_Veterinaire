@@ -27,7 +27,7 @@ class SampleDatabaseCommand extends AbstractBaseCommand
     {
         $io = $this->app()->io();
 
-        $PdoWrapper = new PdoWrapper('sqlite:'. __DIR__ . '/../database.sqlite');
+        $PdoWrapper = new PdoWrapper('sqlite:'. __DIR__ . '/../../database/clinique.sqlite');
 
         $io->info('Creating tables...');
         $PdoWrapper->exec('CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY, title TEXT, content TEXT, username TEXT, created_at TEXT, updated_at TEXT)');

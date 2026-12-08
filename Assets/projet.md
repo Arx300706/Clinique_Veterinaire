@@ -7,7 +7,7 @@
 - Volako
 
 ## Lien dépot git ( Armando)
-- https://github.com/Arx300706/Volako.git
+- https://github.com/Arx300706/Clinique_Veterinaire
 
 ## squelette avec gitignore (Miora)
 
