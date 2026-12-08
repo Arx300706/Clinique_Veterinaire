@@ -1,0 +1,6 @@
+vendor/
+*.sqlite
+*.sqlite3
+*.db
+.env
+.vscode/
