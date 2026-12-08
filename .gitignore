@@ -1,6 +1,24 @@
-vendor/
+# 1. Dépendances Composer (chacun exécute `composer install` de son côté)
+/vendor/
+
+# 3. Logs, cache et fichiers temporaires
+/app/cache/
+/app/log/
+/logs/
+/cache/
+*.log
+
+# 4. Bases de données locales (SQLite)
 *.sqlite
 *.sqlite3
 *.db
-.env
+
+# 5. Dossiers des éditeurs de code (VS Code, PhpStorm, etc.)
 .vscode/
+.idea/
+*.swp
+
+# 6. Fichiers générés par l'OS (Linux, Windows, macOS)
+.DS_Store
+Thumbs.db
+*~
