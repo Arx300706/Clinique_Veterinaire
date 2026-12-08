@@ -26,12 +26,12 @@
 | 1 | Organisation du binôme | Terminé | 07/12/26 |
 | 2 | Environnement installé | Terminé | 07/12/26 |
 | 3 | Premier « Hello » avec Flight | Terminé| 07/12/26 |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | 08/12/26 |
-| 5 | Modèle de données et base SQLite | À faire | 07/12/26 |
-| 6 | Première entité de bout en bout (clients) | À faire | 07/12/26 |
-| 7 | Authentification et rôles | À faire | 07/12/26 |
-| 8 | Maquettes et retours visuels | À faire | 07/12/26 |
-| 9 | Jalon de fin de séance | À faire | 07/12/26 |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 08/12/26 |
+| 5 | Modèle de données et base SQLite | Terminé | 08/12/26 |
+| 6 | Première entité de bout en bout (clients) | En cours| 08/12/26 |
+| 7 | Authentification et rôles | À faire | 08/12/26 |
+| 8 | Maquettes et retours visuels | À faire | 08/12/26 |
+| 9 | Jalon de fin de séance | À faire | 08/12/26 |
 
 ---
 
@@ -126,7 +126,7 @@ D'abord l'url écrit dans le navigateur indique le projet, grace à .htaccess, l
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+User (e-mail UNIQUE, rôle restreint par CHECK), Customer (propriétaires d'animaux, e-mail UNIQUE), Category (libellé UNIQUE), Product (actes et produits avec prix >= 0), Order (dossiers de passage rattachés à un client avec statut contrôlé par CHECK), OrderLine (lignes de commande avec quantite > 0, prix_unitaire >= 0 et UNIQUE(id_order, id_product)) et AuditLog (traçabilité des actions). Les clés étrangères sont activées à chaque connexion PDO via PRAGMA foreign_keys = ON, avec ON DELETE RESTRICT pour protéger l'historique et ON DELETE CASCADE uniquement entre Order et OrderLine. La suppression logique (deleted_at) est retenue sur Customer et Product afin de conserver intactes les factures passées, et prix_unitaire est copié sur OrderLine pour figer le tarif au moment de la commande.
 
 **Difficultés rencontrées :** …
 
