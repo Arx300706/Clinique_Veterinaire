@@ -20,8 +20,8 @@ Légende : `[4196]` =  `[4231]`  (répartition binôme, à ajuster). Les deux do
 ## Phase 1 – Conception (avant de coder)
 
 ### 1.1 Rôles et droits [4196]
-- [ ] Tableau des droits (Visiteur / Utilisateur / Gestionnaire / Administrateur) par page et par action
-- [ ] Définir ce que voit chaque rôle dans le menu
+- [x] Tableau des droits (Visiteur / Utilisateur / Gestionnaire / Administrateur) par page et par action
+- [x] Définir ce que voit chaque rôle dans le menu
 
 ### 1.2 Base de données [4231]
 - [ ] Attributs, types, clés, contraintes de chaque entité : User, Customer, Category, Product, Order, OrderLine (+ AuditLog niveau 3)
