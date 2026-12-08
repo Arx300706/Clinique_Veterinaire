@@ -16,6 +16,10 @@ $router->group('', function (Router $router) use ($app) {
 		$app->render('welcome', ['message' => 'Clinique Vétérinaire']);
 	});
 
+	$router->get('/accueil', function() use ($app) {
+		$app->render('accueil', [ 'message' => 'Premiere route ok' ]);
+	});
+
 }, [SecurityHeadersMiddleware::class]);
 
 // Page introuvable (404)
