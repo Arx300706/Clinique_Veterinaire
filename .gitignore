@@ -1,6 +1,19 @@
 vendor/
+.vscode/
+.vagrant/
+.env
+.runway-creds.json
+
+# Configuration locale (copie de config_sample.php)
+app/config/config.php
+
+# Base de données SQLite (recréée avec database/schema.sql + seed.sql)
 *.sqlite
 *.sqlite3
 *.db
-.env
-.vscode/
+
+# Logs et cache
+app/log/*
+app/cache/*
+!app/log/.gitkeep
+!app/cache/.gitkeep

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace app\middlewares;
+namespace app\middleware;
 
 use flight\Engine;
 use Tracy\Debugger;
