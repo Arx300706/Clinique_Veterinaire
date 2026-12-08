@@ -26,12 +26,12 @@
 | 1 | Organisation du binôme | Terminé | 07/12/26 |
 | 2 | Environnement installé | Terminé | 07/12/26 |
 | 3 | Premier « Hello » avec Flight | Terminé| 07/12/26 |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | 08/12/26 |
-| 5 | Modèle de données et base SQLite | À faire | 07/12/26 |
-| 6 | Première entité de bout en bout (clients) | À faire | 07/12/26 |
-| 7 | Authentification et rôles | À faire | 07/12/26 |
-| 8 | Maquettes et retours visuels | À faire | 07/12/26 |
-| 9 | Jalon de fin de séance | À faire | 07/12/26 |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 08/12/26 |
+| 5 | Modèle de données et base SQLite | Terminé | 08/12/26 |
+| 6 | Première entité de bout en bout (clients) | En cours| 08/12/26 |
+| 7 | Authentification et rôles | À faire | 08/12/26 |
+| 8 | Maquettes et retours visuels | À faire | 08/12/26 |
+| 9 | Jalon de fin de séance | À faire | 08/12/26 |
 
 ---
 
@@ -112,7 +112,6 @@ D'abord l'url écrit dans le navigateur indique le projet, grace à .htaccess, l
 | Authentification et autorisation : quelle différence ? Où vérifier les droits ? | L'authentification, c'est savoir qui est la personne (la connexion). L'autorisation, c'est savoir ce qu'elle a le droit de faire (son rôle). Les droits doivent être vérifiés sur le serveur, à chaque page. Cacher un bouton ne suffit pas, car quelqu'un peut taper l'adresse à la main. | OWASP, Authorization : https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html |
 | Que désigne une route ? Comment traiter une adresse inexistante ? | Une route relie une adresse (ex. `/clients`) à une fonction qui prépare la page. Si l'adresse n'existe pas, on affiche une page « 404 – Page introuvable ». Si la personne est connectée mais n'a pas le droit, on affiche « 403 – Accès interdit ». Dans Flight, la page 404 se règle avec `notFound` (déjà fait dans `routes.php`). | MDN, erreur 404 : https://developer.mozilla.org/fr/docs/Web/HTTP/Status/404 ; documentation FlightPHP : https://docs.flightphp.com |
 
-*Pistes restantes à traiter (pagination, N+1, validation, suppression logique, design…) : voir la liste dans `TODO.md`, phase 6.1.*
 
 ---
 
@@ -127,7 +126,7 @@ D'abord l'url écrit dans le navigateur indique le projet, grace à .htaccess, l
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+User (e-mail UNIQUE, rôle restreint par CHECK), Customer (propriétaires d'animaux, e-mail UNIQUE), Category (libellé UNIQUE), Product (actes et produits avec prix >= 0), Order (dossiers de passage rattachés à un client avec statut contrôlé par CHECK), OrderLine (lignes de commande avec quantite > 0, prix_unitaire >= 0 et UNIQUE(id_order, id_product)) et AuditLog (traçabilité des actions). Les clés étrangères sont activées à chaque connexion PDO via PRAGMA foreign_keys = ON, avec ON DELETE RESTRICT pour protéger l'historique et ON DELETE CASCADE uniquement entre Order et OrderLine. La suppression logique (deleted_at) est retenue sur Customer et Product afin de conserver intactes les factures passées, et prix_unitaire est copié sur OrderLine pour figer le tarif au moment de la commande.
 
 **Difficultés rencontrées :** …
 
