@@ -112,7 +112,6 @@ D'abord l'url écrit dans le navigateur indique le projet, grace à .htaccess, l
 | Authentification et autorisation : quelle différence ? Où vérifier les droits ? | L'authentification, c'est savoir qui est la personne (la connexion). L'autorisation, c'est savoir ce qu'elle a le droit de faire (son rôle). Les droits doivent être vérifiés sur le serveur, à chaque page. Cacher un bouton ne suffit pas, car quelqu'un peut taper l'adresse à la main. | OWASP, Authorization : https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html |
 | Que désigne une route ? Comment traiter une adresse inexistante ? | Une route relie une adresse (ex. `/clients`) à une fonction qui prépare la page. Si l'adresse n'existe pas, on affiche une page « 404 – Page introuvable ». Si la personne est connectée mais n'a pas le droit, on affiche « 403 – Accès interdit ». Dans Flight, la page 404 se règle avec `notFound` (déjà fait dans `routes.php`). | MDN, erreur 404 : https://developer.mozilla.org/fr/docs/Web/HTTP/Status/404 ; documentation FlightPHP : https://docs.flightphp.com |
 
-*Pistes restantes à traiter (pagination, N+1, validation, suppression logique, design…) : voir la liste dans `TODO.md`, phase 6.1.*
 
 ---
 

@@ -23,12 +23,12 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/test-db', function() use ($app) {
 		$db = $app->db();
 		$fk = $db->query('PRAGMA foreign_keys;')->fetchColumn();
-		$mois = $db->query('SELECT COUNT(*) FROM mois;')->fetchColumn();
+		$clients = $db->query('SELECT COUNT(*) FROM customers;')->fetchColumn();
 
 		$app->json([
 			'connexion' => 'OK',
 			'foreign_keys' => (int) $fk,
-			'nombre_mois' => (int) $mois,
+			'nombre_clients' => (int) $clients,
 		]);
 	});
 

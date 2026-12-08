@@ -2,7 +2,7 @@
 
 use flight\Engine;
 use flight\database\PdoWrapper;
-use flight\debug\database\PdoQueryCapture;
+use app\utils\PdoQueryCaptureFixed;
 use flight\debug\tracy\TracyExtensionLoader;
 use Tracy\Debugger;
 
@@ -87,7 +87,7 @@ $dsn = 'sqlite:' . $config['database']['file_path'];
 
 // Register Flight::db() service
 // In development, use PdoQueryCapture to log queries; in production, use PdoWrapper for performance.
-$pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
+$pdoClass = Debugger::$showBar === true ? PdoQueryCaptureFixed::class : PdoWrapper::class;
 $app->register('db', $pdoClass, [ $dsn ], function (PDO $db) {
 	// SQLite n'applique pas les clés étrangères par défaut : à activer à chaque connexion
 	$db->exec('PRAGMA foreign_keys = ON');

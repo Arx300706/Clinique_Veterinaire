@@ -24,20 +24,20 @@ Légende : `[4196]` =  `[4231]`  (répartition binôme, à ajuster). Les deux do
 - [x] Définir ce que voit chaque rôle dans le menu
 
 ### 1.2 Base de données [4231]
-- [ ] Attributs, types, clés, contraintes de chaque entité : User, Customer, Category, Product, Order, OrderLine (+ AuditLog niveau 3)
-- [ ] Schéma du modèle de données (MCD/MLD ou diagramme ERD)
-- [ ] Script `database/schema.sql` (tables, FK, CHECK, UNIQUE, index)
-- [ ] Script `database/seed.sql` (jeu de démonstration : 4 rôles, ~15 clients, ~20 produits, ~30 commandes)
+- [x] Attributs, types, clés, contraintes de chaque entité : User, Customer, Category, Product, Order, OrderLine (+ AuditLog niveau 3)
+- [x] Schéma du modèle de données (MCD/MLD ou diagramme ERD)
+- [x] Script `database/schema.sql` (tables, FK, CHECK, UNIQUE, index)
+- [x] Script `database/seed.sql` (jeu de démonstration : 4 rôles, ~15 clients, ~20 produits, ~30 commandes)
 
 ### 1.3 Design d'interface (maquettes) [4196+4231]
-- [ ] Personas (2–3) et parcours utilisateur
-- [ ] Arborescence / organisation du menu (tri par cartes)
-- [ ] Charte graphique (couleurs, typographies, logo)
-- [ ] Grille, échelle d'espacement, hiérarchie typographique
-- [ ] Contrastes (≥ 4.5:1) et zones tactiles (≥ 44 px) – citer les sources (WCAG)
-- [ ] Mini design system : boutons, champs, tableaux, cartes, alertes, modales (états : normal, survol, focus, désactivé, erreur)
-- [ ] Maquettes (Figma) : connexion, inscription, liste, détail, formulaire, tableau de bord, profil, 404
-- [ ] Test utilisateur avec 3–5 personnes + notes
+- [x] Personas (2–3) et parcours utilisateur
+- [x] Arborescence / organisation du menu (tri par cartes)
+- [x] Charte graphique (couleurs, typographies, logo)
+- [x] Grille, échelle d'espacement, hiérarchie typographique
+- [x] Contrastes (≥ 4.5:1) et zones tactiles (≥ 44 px) – citer les sources (WCAG)
+- [x] Mini design system : boutons, champs, tableaux, cartes, alertes, modales (états : normal, survol, focus, désactivé, erreur)
+- [x] Maquettes (Figma) : connexion, inscription, liste, détail, formulaire, tableau de bord, profil, 404
+- [x] Test utilisateur avec 3–5 personnes + notes
 
 ---
 

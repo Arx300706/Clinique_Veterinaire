@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 $baseDir = __DIR__;
-$dbPath = $baseDir . '/clinique_veterinaire.sqlite';
+$dbPath = $baseDir . '/clinique.sqlite';
 $schemaPath = $baseDir . '/schema.sql';
 $seedPath = $baseDir . '/seed.sql';
 
