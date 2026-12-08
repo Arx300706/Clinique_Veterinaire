@@ -2,9 +2,9 @@ PRAGMA foreign_keys = ON;
 
 -- 1. Utilisateurs (mot de passe commun pour les tests : password123)
 INSERT INTO users (nom, email, mot_de_passe, role) VALUES
-('Dr. Rasoa Andrianaivo', 'admin@clinique-veto.mg', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'administrateur'),
-('Dr. Hery Rakoto', 'gestion@clinique-veto.mg', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'gestionnaire'),
-('Miora Randria', 'accueil@clinique-veto.mg', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'utilisateur');
+('Dr. Rasoa Andrianaivo', 'admin@clinique-veto.mg', '$2y$12$Yi8j8FW06iO3vUEWteXbMeQKgvAu4JzMWQSkHtO5r/7HqoMMs9mu2', 'administrateur'),
+('Dr. Hery Rakoto', 'gestion@clinique-veto.mg', '$2y$12$Yi8j8FW06iO3vUEWteXbMeQKgvAu4JzMWQSkHtO5r/7HqoMMs9mu2', 'gestionnaire'),
+('Miora Randria', 'accueil@clinique-veto.mg', '$2y$12$Yi8j8FW06iO3vUEWteXbMeQKgvAu4JzMWQSkHtO5r/7HqoMMs9mu2', 'utilisateur');
 
 -- 2. Catégories
 INSERT INTO categories (nom, description) VALUES
@@ -30,7 +30,17 @@ INSERT INTO customers (nom, prenom, email, telephone, adresse) VALUES
 ('Razafy', 'Nadia', 'nadia.razafy@email.mg', '032 98 765 43', 'Cité des 67 Ha Sud, Antananarivo'),
 ('Andriamampianina', 'Tojo', 'tojo.andria@email.mg', '033 11 223 34', 'Andoharanofotsy, Antananarivo'),
 ('Ramaroson', 'Claire', 'claire.ramaroson@email.mg', '034 55 667 78', 'Ivandry, Antananarivo'),
-('Rakotomalala', 'Faly', NULL, '032 44 332 21', 'Tanjombato, Antananarivo');
+('Rakotomalala', 'Faly', NULL, '032 44 332 21', 'Tanjombato, Antananarivo'),
+('Rabemananjara', 'Hanta', 'hanta.rabe@email.mg', '034 20 118 02', 'Ambohimanarina, Antananarivo'),
+('Randrianasolo', 'Mamy', 'mamy.randria@email.mg', '033 07 451 90', 'Ankorondrano, Antananarivo'),
+('Rasolofo', 'Lalao', 'lalao.rasolofo@email.mg', '032 61 774 15', 'Ambatobe, Antananarivo'),
+('Andrianirina', 'Solo', NULL, '034 83 205 66', 'Ampefiloha, Antananarivo'),
+('Rakotoarisoa', 'Vola', 'vola.rakoto@email.mg', '033 52 930 41', 'Itaosy, Antananarivo'),
+('Ratsimbazafy', 'Dina', 'dina.ratsimba@email.mg', '032 15 667 28', 'Ambohijatovo, Antananarivo'),
+('Rajaonarison', 'Fenitra', 'fenitra.rajao@email.mg', '034 77 306 09', 'Andraharo, Antananarivo'),
+('Razanamahefa', 'Njaka', 'njaka.razana@email.mg', '033 94 512 73', 'Tsiadana, Antananarivo'),
+('Ramanantsoa', 'Soa', NULL, '032 38 009 84', 'Ambanidia, Antananarivo'),
+('Andrianjafy', 'Rova', 'rova.andrianjafy@email.mg', '034 46 280 15', 'Mahamasina, Antananarivo');
 
 -- 5. Commandes / Dossiers de visite
 -- id_user : employé qui a saisi la commande (1 admin, 2 gestionnaire, 3 utilisateur)

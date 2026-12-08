@@ -86,8 +86,8 @@ Adaptation du contexte : **Customer** = Propriétaire, **Product** = Soin/Médic
 - [ ] Remplir « Entités retenues et choix importants » et « Difficultés rencontrées » dans le fichier de suivi
 
 **À corriger / compléter**
-- [ ] **Mot de passe de démo** : le commentaire de `seed.sql` dit `password123`, mais le hash correspond à `password` (vérifié avec `password_verify`)
-- [ ] Étoffer les clients du seed (~15) pour que la pagination ait de quoi paginer
+- [x] **Mot de passe de démo** : corrigé, les 3 comptes ont bien le mot de passe `password123` (vérifié avec `password_verify`)
+- [x] Clients du seed étoffés : 15 clients (pagination possible)
 
 ---
 
