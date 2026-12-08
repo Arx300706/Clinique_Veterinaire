@@ -55,9 +55,11 @@ CREATE TABLE products (
 CREATE TABLE orders (
     id_order INTEGER PRIMARY KEY AUTOINCREMENT,
     id_customer INTEGER NOT NULL,
+    id_user INTEGER NOT NULL,
     date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     statut TEXT NOT NULL DEFAULT 'en_cours' CHECK (statut IN ('en_cours', 'validee', 'payee', 'annulee')),
-    FOREIGN KEY (id_customer) REFERENCES customers(id_customer) ON DELETE RESTRICT
+    FOREIGN KEY (id_customer) REFERENCES customers(id_customer) ON DELETE RESTRICT,
+    FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE RESTRICT
 );
 
 -- 6. Lignes de commande
@@ -87,3 +89,4 @@ CREATE INDEX idx_customers_nom ON customers(nom);
 CREATE INDEX idx_products_categorie ON products(id_categorie);
 CREATE INDEX idx_orders_customer ON orders(id_customer);
 CREATE INDEX idx_orders_statut ON orders(statut);
+CREATE INDEX idx_orders_user ON orders(id_user);

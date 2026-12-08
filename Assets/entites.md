@@ -52,6 +52,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `id_order` | `INTEGER` | `PRIMARY KEY` | `AUTOINCREMENT`, `NOT NULL` | Identifiant unique de la commande / facture |
 | `id_customer` | `INTEGER` | `FOREIGN KEY` | `NOT NULL`, `REFERENCES Customer(id_customer) ON DELETE RESTRICT` | Client concerné par la commande |
+| `id_user` | `INTEGER` | `FOREIGN KEY` | `NOT NULL`, `REFERENCES User(id_user) ON DELETE RESTRICT` | Employé qui a saisi la commande (sert à la règle « un utilisateur ne modifie que ses commandes ») |
 | `date` | `TEXT` | — | `NOT NULL`, `DEFAULT CURRENT_TIMESTAMP` | Date et heure de création (format ISO `YYYY-MM-DD HH:MM:SS`) |
 | `statut` | `TEXT` | — | `NOT NULL`, `DEFAULT 'en_cours'`, `CHECK (statut IN ('en_cours', 'validee', 'payee', 'annulee'))` | État d'avancement de la commande |
 
