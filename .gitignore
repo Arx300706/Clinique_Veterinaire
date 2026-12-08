@@ -1,19 +1,33 @@
+# Dépendances Composer (chacun exécute `composer install` de son côté)
 vendor/
-.vscode/
-.vagrant/
+
+# Configuration locale (copie de app/config/config_sample.php) et secrets
+app/config/config.php
 .env
 .runway-creds.json
-
-# Configuration locale (copie de config_sample.php)
-app/config/config.php
 
 # Base de données SQLite (recréée avec database/schema.sql + seed.sql)
 *.sqlite
 *.sqlite3
 *.db
 
-# Logs et cache
+# Logs, cache et fichiers temporaires (on garde les .gitkeep)
 app/log/*
 app/cache/*
 !app/log/.gitkeep
 !app/cache/.gitkeep
+logs/
+*.log
+
+# Éditeurs de code
+.vscode/
+.idea/
+*.swp
+
+# Fichiers générés par l'OS
+.DS_Store
+Thumbs.db
+*~
+
+# Divers
+.vagrant/

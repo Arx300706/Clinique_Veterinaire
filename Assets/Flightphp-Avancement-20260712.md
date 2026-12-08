@@ -13,7 +13,7 @@
 | ETU 2 (numéro étudiant du membre 2) | 4196 |
 | Contexte choisi (gargote, papeterie, autre) | autre |
 | Nom du projet | Volako |
-| Adresse du dépôt Git | … |
+| Adresse du dépôt Git | https://github.com/Arx300706/Volako |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -23,9 +23,9 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | À faire | 07/12/26 |
-| 2 | Environnement installé | À faire | 07/12/26 |
-| 3 | Premier « Hello » avec Flight | À faire | 07/12/26 |
+| 1 | Organisation du binôme | Terminé | 07/12/26 |
+| 2 | Environnement installé | Terminé | 07/12/26 |
+| 3 | Premier « Hello » avec Flight | Terminé| 07/12/26 |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | 07/12/26 |
 | 5 | Modèle de données et base SQLite | À faire | 07/12/26 |
 | 6 | Première entité de bout en bout (clients) | À faire | 07/12/26 |
@@ -40,9 +40,9 @@
 - [x] Contexte et nom du projet choisis
 - [x] Dépôt Git partagé créé, les deux membres y ont accès
 - [x] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [x] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape :** Terminé
+**Répartition du travail pour cette étape :** …
 
 **Difficultés rencontrées :** …
 
@@ -50,10 +50,10 @@
 
 ## Étape 2 : Environnement
 
-- [ ] PHP installé (version : …)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [x] PHP installé (version : PHP 8.4.27)
+- [x] Composer installé (version : Composer 2.2.6 )
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
 
@@ -61,14 +61,14 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
+- [x] Choix de départ : minimal / ~~squelette~~ (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+D'abord l'url écrit dans le navigateur indique le projet, grace à .htaccess, le serveur redirige vers public/index.php, qui est le point d'entrée, ensuite la route est vérifié dans routes.php et si elle existe, la fonction de la route est exécutée et le résultat est affiché dans le navigateur.
 
 ---
 
@@ -97,10 +97,7 @@
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| Stocker un mot de passe en sécurité | On ne stocke jamais le mot de passe en clair : `password_hash()` produit un hachage salé, et `password_verify()` le compare à la connexion. | Documentation PHP |
-| Authentification et autorisation | L'authentification vérifie qui est l'utilisateur (connexion) ; l'autorisation vérifie ce qu'il a le droit de faire. Les droits se vérifient côté serveur sur chaque route, pas seulement en cachant des boutons. | Documentation PHP / OWASP |
-| Éviter l'injection SQL | Requêtes préparées PDO avec paramètres liés, jamais de variable collée dans le SQL. | Documentation PHP (PDO) |
-| Suppression logique ou définitive | On utilise `deleted_at` : la ligne reste en base, ce qui permet la corbeille et la restauration. | TODO du projet |
+| … | … | … |
 
 ---
 
