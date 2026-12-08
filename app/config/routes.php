@@ -20,6 +20,18 @@ $router->group('', function (Router $router) use ($app) {
 		$app->render('accueil', [ 'message' => 'Premiere route ok' ]);
 	});
 
+	$router->get('/test-db', function() use ($app) {
+		$db = $app->db();
+		$fk = $db->query('PRAGMA foreign_keys;')->fetchColumn();
+		$mois = $db->query('SELECT COUNT(*) FROM mois;')->fetchColumn();
+
+		$app->json([
+			'connexion' => 'OK',
+			'foreign_keys' => (int) $fk,
+			'nombre_mois' => (int) $mois,
+		]);
+	});
+
 }, [SecurityHeadersMiddleware::class]);
 
 // Page introuvable (404)

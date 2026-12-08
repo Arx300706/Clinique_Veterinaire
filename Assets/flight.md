@@ -10,7 +10,9 @@ composer start
 ```bash
 php -S localhost:8000 -t public
 ```
+- pour creer la base sqlite
 ```bash
+php database/init.php
 ```
 ```bash
 ```

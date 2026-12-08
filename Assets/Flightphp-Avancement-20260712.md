@@ -84,6 +84,10 @@ D'abord l'url écrit dans le navigateur indique le projet, grace à .htaccess, l
 |---|---|---|---|---|
 | Voir la page d'accueil | oui | oui | oui | oui |
 | S'inscrire, se connecter | oui | non concerné | non concerné | non concerné |
+| Saisir son salaire et son objectif d'épargne | non | oui | oui | oui |
+| Gérer ses catégories et budgets prévus | non | oui | oui | oui |
+| Ajouter, modifier, supprimer ses dépenses | non | oui (les siennes) | oui (les siennes) | oui (les siennes) |
+| Voir son tableau de bord, exporter en CSV | non | oui | oui | oui |
 | Modifier son profil et son mot de passe | non | oui | oui | oui |
 | Voir la liste et la fiche des clients | non | oui | oui | oui |
 | Créer, modifier un client | non | oui | oui | oui |
@@ -118,8 +122,8 @@ D'abord l'url écrit dans le navigateur indique le projet, grace à .htaccess, l
 - [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
 - [x] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
