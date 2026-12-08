@@ -1,16 +1,16 @@
 # TODO – Clinique Vétérinaire (FlightPHP + SQLite)
 
 Adaptation du contexte : **Customer** = Propriétaire, **Product** = Soin/Médicament/Produit, **Category** = Catégorie de soin, **Order** = Consultation/Facture, **OrderLine** = Ligne de facture.
-Légende : `[4196]` = membre A, `[4231]` = membre 4231 (répartition binôme, à ajuster). Les deux doivent savoir présenter l'ensemble.
+Légende : `[4196]` =  `[4231]`  (répartition binôme, à ajuster). Les deux doivent savoir présenter l'ensemble.
 
 ---
 
 ## Phase 0 – Préparation (ensemble)
-- [ ] Choisir et valider le contexte (clinique vétérinaire) et les noms/libellés
-- [ ] Initialiser le dépôt Git (branches `main` / `dev`, `.gitignore` pour `*.sqlite`, `vendor/`)
-- [ ] Installer FlightPHP via Composer (`flightphp/core`)
-- [ ] Structure du projet : `app/controllers`, `app/models`, `app/views`, `app/middleware`, `public/`, `database/`, `docs/`
-- [ ] Configurer `public/index.php` + `.htaccess` (ou serveur `php -S`) pour les routes
+- [x] Choisir et valider le contexte (clinique vétérinaire) et les noms/libellés
+- [x] Initialiser le dépôt Git (branches `main` / `dev`, `.gitignore` pour `*.sqlite`, `vendor/`)
+- [x] Installer FlightPHP via Composer (`flightphp/core`)
+- [x] Structure du projet : `app/controllers`, `app/models`, `app/views`, `app/middleware`, `public/`, `database/`, `docs/`
+- [x] Configurer `public/index.php` + `.htaccess` (ou serveur `php -S`) pour les routes
 - [ ] Connexion SQLite via PDO (`PRAGMA foreign_keys = ON`)
 - [ ] Rédiger le README (installation, lancement, comptes de démo)
 - [ ] Définir les conventions (nommage, commits, répartition des tâches)
