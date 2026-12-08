@@ -75,8 +75,8 @@ D'abord l'url écrit dans le navigateur indique le projet, grace à .htaccess, l
 ## Étape 4 : Cahier des charges et note de recherche
 
 - [x] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
@@ -84,20 +84,31 @@ D'abord l'url écrit dans le navigateur indique le projet, grace à .htaccess, l
 |---|---|---|---|---|
 | Voir la page d'accueil | oui | oui | oui | oui |
 | S'inscrire, se connecter | oui | non concerné | non concerné | non concerné |
-| Saisir son salaire et son objectif d'épargne | non | oui | oui | oui |
-| Gérer ses catégories et budgets prévus | non | oui | oui | oui |
-| Ajouter, modifier, supprimer ses dépenses | non | oui (les siennes) | oui (les siennes) | oui (les siennes) |
-| Voir son tableau de bord, exporter en CSV | non | oui | oui | oui |
 | Modifier son profil et son mot de passe | non | oui | oui | oui |
-| Voir les statistiques globales (sans détail) | non | non | oui | oui |
-| Lire ou modifier les dépenses d'un autre compte | non | non | non | non |
+| Voir la liste et la fiche des clients | non | oui | oui | oui |
+| Créer, modifier un client | non | oui | oui | oui |
+| Supprimer un client (avec confirmation) | non | non | oui | oui |
+| Voir la liste et la fiche des produits et soins | non | oui | oui | oui |
+| Créer, modifier, supprimer un produit ou une catégorie | non | non | oui | oui |
+| Voir la liste et la fiche des commandes | non | oui | oui | oui |
+| Créer une commande | non | oui | oui | oui |
+| Modifier une commande | non | oui (les siennes, tant qu'elle est « en cours ») | oui | oui |
+| Annuler ou supprimer une commande | non | non | oui | oui |
+| Voir le tableau de bord | non | non | oui | oui |
 | Créer, désactiver, changer le rôle d'un compte | non | non | non | oui |
+| Voir le journal des actions (niveau 3) | non | non | non | oui |
+
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Comment stocker un mot de passe en sécurité ? | Ne jamais le stocker en clair ni avec un hash rapide (MD5, SHA-1). On stocke un hash lent et salé : Argon2id en priorité, sinon bcrypt. En PHP : `password_hash()` à l'inscription (le sel est généré et inclus dans le résultat) et `password_verify()` à la connexion. | OWASP Password Storage Cheat Sheet : https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html ; PHP : https://www.php.net/manual/fr/function.password-hash.php |
+| Session ou jeton : quelle différence ? | Session : l'état est gardé côté serveur, le navigateur ne porte qu'un identifiant dans un cookie ; on peut la révoquer tout de suite. Jeton (ex. JWT) : l'état est dans un jeton signé porté par le client, sans stockage serveur, mais difficile à révoquer avant expiration. Choix : session PHP, car l'application est rendue côté serveur et le rôle doit pouvoir changer immédiatement. | OWASP Session Management Cheat Sheet : https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html |
+| Authentification et autorisation : quelle différence ? Où vérifier les droits ? | Authentification : prouver qui on est (connexion). Autorisation : vérifier ce que cette personne a le droit de faire. Les droits se vérifient toujours côté serveur, à chaque requête (middleware par route, et dans le contrôleur pour les conditions comme « ma commande »). Masquer un bouton ne protège rien. Défaut d'autorisation = faille n°1 de l'OWASP Top 10. | OWASP Authorization Cheat Sheet : https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html ; OWASP Top 10, A01 : https://owasp.org/Top10/A01_2021-Broken_Access_Control/ |
+| Que désigne une route ? Comment traiter une adresse inexistante ? | Une route associe une méthode HTTP et un chemin (ex. `GET /customers/@id`) à une fonction qui produit la réponse. Pour une adresse sans route, on renvoie le code 404 avec une page claire ; pour un utilisateur connecté sans droit, un 403 ; non connecté, une redirection vers la connexion. Dans Flight : `$app->map('notFound', ...)`, déjà en place dans `app/config/routes.php`. | MDN, codes 403 et 404 : https://developer.mozilla.org/fr/docs/Web/HTTP/Status/404 ; documentation FlightPHP : https://docs.flightphp.com |
+
+*Pistes restantes à traiter (pagination, N+1, validation, suppression logique, design…) : voir la liste dans `TODO.md`, phase 6.1.*
 
 ---
 
