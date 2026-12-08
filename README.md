@@ -1,3 +1,80 @@
 # Clinique Vétérinaire
 
-Application web de gestion d'une clinique vétérinaire (FlightPHP + SQLite).
+Application web de gestion d'une clinique vétérinaire : propriétaires (clients), soins et produits, consultations (commandes) et tableau de bord. Projet en binôme, ITUniversity, décembre 2026.
+
+**Technologies :** PHP 8, [FlightPHP 3](https://docs.flightphp.com), SQLite (via PDO).
+
+## Prérequis
+
+- PHP 8.1 ou plus, avec les extensions `pdo_sqlite` et `sqlite3`
+- [Composer](https://getcomposer.org)
+- Git
+
+Vérification : `php -v` et `php -m | grep -i sqlite`.
+
+## Installation
+
+```bash
+git clone https://github.com/Arx300706/Clinique_Veterinaire.git
+cd Clinique_Veterinaire
+git checkout dev
+
+composer install
+cp app/config/config_sample.php app/config/config.php
+```
+
+`app/config/config.php` n'est pas versionné : chacun a sa copie locale.
+
+## Base de données
+
+La base est un fichier SQLite : `database/clinique.sqlite` (non versionné, recréé à partir des scripts).
+
+```bash
+sqlite3 database/clinique.sqlite < database/schema.sql   # tables
+sqlite3 database/clinique.sqlite < database/seed.sql     # données de démonstration
+```
+
+> Les scripts `schema.sql` et `seed.sql` sont en cours d'écriture (voir [TODO.md](TODO.md), phase 1.2).
+> Les clés étrangères sont activées à chaque connexion (`PRAGMA foreign_keys = ON`, dans `app/config/services.php`).
+
+## Lancement
+
+```bash
+composer start          # équivaut à : php -S localhost:8000 -t public
+```
+
+Ouvrir <http://localhost:8000>.
+
+## Comptes de démonstration
+
+À remplir quand `seed.sql` sera prêt (un compte par rôle).
+
+| Rôle           | E-mail | Mot de passe |
+|----------------|--------|--------------|
+| Administrateur | à définir | à définir |
+| Gestionnaire   | à définir | à définir |
+| Utilisateur    | à définir | à définir |
+
+## Structure du projet
+
+```
+app/
+├── commands/      commandes en ligne (runway)
+├── config/        bootstrap, config, routes, services
+├── controllers/   un contrôleur par ressource
+├── middleware/    contrôles avant les routes (sécurité, rôles)
+├── models/        accès aux données (requêtes SQL)
+├── utils/         fonctions utilitaires
+├── views/         pages HTML (PHP)
+├── cache/ log/    fichiers générés (non versionnés)
+public/            seul dossier exposé : index.php, css/, js/, img/
+database/          schema.sql, seed.sql, clinique.sqlite (local)
+docs/              maquettes, schéma de données, note de recherche
+Assets/            documents de cadrage (cahier des charges, notes)
+```
+
+## Documentation
+
+- [TODO.md](TODO.md) : liste des tâches et répartition
+- [docs/CONVENTIONS.md](docs/CONVENTIONS.md) : conventions de nommage, de commits et de travail à deux
+- [Assets/](Assets/) : cahier des charges et notes d'avancement

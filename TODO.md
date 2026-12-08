@@ -11,9 +11,9 @@ Légende : `[4196]` =  `[4231]`  (répartition binôme, à ajuster). Les deux do
 - [x] Installer FlightPHP via Composer (`flightphp/core`)
 - [x] Structure du projet : `app/controllers`, `app/models`, `app/views`, `app/middleware`, `public/`, `database/`, `docs/`
 - [x] Configurer `public/index.php` + `.htaccess` (ou serveur `php -S`) pour les routes
-- [ ] Connexion SQLite via PDO (`PRAGMA foreign_keys = ON`)
-- [ ] Rédiger le README (installation, lancement, comptes de démo)
-- [ ] Définir les conventions (nommage, commits, répartition des tâches)
+- [x] Connexion SQLite via PDO (`PRAGMA foreign_keys = ON`)
+- [x] Rédiger le README (installation, lancement, comptes de démo)
+- [x] Définir les conventions (nommage, commits, répartition des tâches)
 
 ---
 
