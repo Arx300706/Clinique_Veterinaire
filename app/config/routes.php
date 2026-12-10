@@ -2,6 +2,7 @@
 
 use app\controllers\AuthController;
 use app\controllers\CustomerController;
+use app\controllers\ProductController;
 use app\middleware\AuthMiddleware;
 use app\middleware\RoleMiddleware;
 use app\middleware\SecurityHeadersMiddleware;
@@ -19,22 +20,6 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/', function () use ($app) {
 		$app->view()->set('utilisateur', \app\utils\Auth::utilisateur($app->db()));
 		$app->render('welcome', ['message' => 'Clinique Vétérinaire']);
-	});
-
-	$router->get('/accueil', function() use ($app) {
-		$app->render('accueil', [ 'message' => 'Premiere route ok' ]);
-	});
-
-	$router->get('/test-db', function() use ($app) {
-		$db = $app->db();
-		$fk = $db->query('PRAGMA foreign_keys;')->fetchColumn();
-		$clients = $db->query('SELECT COUNT(*) FROM customers;')->fetchColumn();
-
-		$app->json([
-			'connexion' => 'OK',
-			'foreign_keys' => (int) $fk,
-			'nombre_clients' => (int) $clients,
-		]);
 	});
 
 	// Pages publiques (visiteur)
@@ -60,6 +45,18 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/customers/@id/delete', [ CustomerController::class, 'confirmDelete' ])
 			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
 		$router->post('/customers/@id/delete', [ CustomerController::class, 'delete' ])
+			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
+
+		// Produits et soins : lecture pour tous les connectés, écriture pour le gestionnaire
+		$router->get('/products', [ ProductController::class, 'index' ]);
+		$router->get('/products/create', [ ProductController::class, 'createForm' ])
+			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
+		$router->post('/products/create', [ ProductController::class, 'store' ])
+			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
+		$router->get('/products/@id', [ ProductController::class, 'show' ]);
+		$router->get('/products/@id/edit', [ ProductController::class, 'editForm' ])
+			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
+		$router->post('/products/@id/edit', [ ProductController::class, 'update' ])
 			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
 	}, [ AuthMiddleware::class ]);
 

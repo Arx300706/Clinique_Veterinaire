@@ -45,6 +45,8 @@ CREATE TABLE products (
     nom TEXT NOT NULL,
     description TEXT,
     prix REAL NOT NULL CHECK (prix >= 0),
+    -- NULL pour un acte (consultation, vaccination) : pas de stock à suivre
+    stock INTEGER CHECK (stock IS NULL OR stock >= 0),
     id_categorie INTEGER NOT NULL,
     deleted_at TEXT DEFAULT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,

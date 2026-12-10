@@ -51,13 +51,15 @@ Par défaut, les erreurs affichent un message simple (le détail va dans `app/lo
 
 ## Comptes de démonstration
 
-À remplir quand `seed.sql` sera prêt (un compte par rôle).
+Créés par `php database/init.php`. Le mot de passe est le même pour les trois : `password123`.
 
-| Rôle           | E-mail | Mot de passe |
-|----------------|--------|--------------|
-| Administrateur | à définir | à définir |
-| Gestionnaire   | à définir | à définir |
-| Utilisateur    | à définir | à définir |
+| Rôle           | E-mail                       | Droits sur les clients |
+|----------------|------------------------------|------------------------|
+| Administrateur | `admin@clinique-veto.mg`     | consulter, créer, modifier, supprimer |
+| Gestionnaire   | `gestion@clinique-veto.mg`   | consulter, créer, modifier, supprimer |
+| Utilisateur    | `accueil@clinique-veto.mg`   | consulter, créer, modifier |
+
+Un compte créé par la page d'inscription a toujours le rôle utilisateur. Détail : [docs/ROLES-ET-DROITS.md](docs/ROLES-ET-DROITS.md).
 
 ## Structure du projet
 

@@ -14,15 +14,15 @@ INSERT INTO categories (nom, description) VALUES
 ('Alimentation & accessoires', 'Croquettes médicalisées, laisses, colliers et hygiène');
 
 -- 3. Produits et actes vétérinaires (montants en Ariary)
-INSERT INTO products (nom, description, prix, id_categorie) VALUES
-('Consultation générale', 'Examen clinique complet de l''animal (chien, chat, NAC)', 35000, 1),
-('Détartrage ultrason', 'Nettoyage dentaire sous anesthésie légère', 120000, 1),
-('Vaccin antirabique', 'Injection vaccin contre la rage + carnet de santé', 45000, 2),
-('Vaccin CHPPiL (Chien)', 'Rappel annuel polyvalent canin', 60000, 2),
-('Vaccin Typhus-Coryza (Chat)', 'Rappel annuel polyvalent félin', 55000, 2),
-('Pipette antiparasitaire', 'Protection externe puces et tiques (1 mois)', 28000, 3),
-('Comprimé vermifuge', 'Traitement antiparasitaire interne large spectre', 15000, 3),
-('Croquettes digestion sensible 2kg', 'Alimentation diététique pour troubles digestifs', 48000, 4);
+INSERT INTO products (nom, description, prix, id_categorie, stock) VALUES
+('Consultation générale', 'Examen clinique complet de l''animal (chien, chat, NAC)', 35000, 1, NULL),
+('Détartrage ultrason', 'Nettoyage dentaire sous anesthésie légère', 120000, 1, NULL),
+('Vaccin antirabique', 'Injection vaccin contre la rage + carnet de santé', 45000, 2, 40),
+('Vaccin CHPPiL (Chien)', 'Rappel annuel polyvalent canin', 60000, 2, 25),
+('Vaccin Typhus-Coryza (Chat)', 'Rappel annuel polyvalent félin', 55000, 2, 25),
+('Pipette antiparasitaire', 'Protection externe puces et tiques (1 mois)', 28000, 3, 60),
+('Comprimé vermifuge', 'Traitement antiparasitaire interne large spectre', 15000, 3, 100),
+('Croquettes digestion sensible 2kg', 'Alimentation diététique pour troubles digestifs', 48000, 4, 12);
 
 -- 4. Clients (propriétaires)
 INSERT INTO customers (nom, prenom, email, telephone, adresse) VALUES

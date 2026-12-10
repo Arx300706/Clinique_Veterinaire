@@ -5,6 +5,7 @@
 		<?php if (!empty($utilisateur)): ?>
 			<a href="/customers">Clients</a>
 			<a href="/customers/create">Nouveau client</a>
+			<a href="/products">Produits et soins</a>
 		<?php else: ?>
 			<a href="/login">Connexion</a>
 			<a href="/register">Inscription</a>
