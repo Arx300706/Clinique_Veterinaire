@@ -17,6 +17,7 @@ use flight\net\Router;
 $router->group('', function (Router $router) use ($app) {
 
 	$router->get('/', function () use ($app) {
+		$app->view()->set('utilisateur', \app\utils\Auth::utilisateur($app->db()));
 		$app->render('welcome', ['message' => 'Clinique Vétérinaire']);
 	});
 
@@ -67,5 +68,5 @@ $router->group('', function (Router $router) use ($app) {
 // Page introuvable (404)
 $app->map('notFound', function () use ($app) {
 	$app->response()->status(404);
-	echo '<h1>404 - Page introuvable</h1>';
+	$app->render('errors/404');
 });

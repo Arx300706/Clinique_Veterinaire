@@ -1,8 +1,17 @@
-<?php /* Barre du compte connecté : $utilisateur vient de AuthMiddleware. */ ?>
-<?php if (!empty($utilisateur)): ?>
-	<header>
+<?php /* En-tête commun. $utilisateur vient de AuthMiddleware (absent pour un visiteur). */ ?>
+<header>
+	<nav aria-label="Menu principal">
+		<a href="/">Accueil</a>
+		<?php if (!empty($utilisateur)): ?>
+			<a href="/customers">Clients</a>
+			<a href="/customers/create">Nouveau client</a>
+		<?php else: ?>
+			<a href="/login">Connexion</a>
+			<a href="/register">Inscription</a>
+		<?php endif; ?>
+	</nav>
+	<?php if (!empty($utilisateur)): ?>
 		<p>
-			<a href="/customers">Clients</a> —
 			Connecté : <?= htmlspecialchars($utilisateur['nom'], ENT_QUOTES, 'UTF-8') ?>
 			(<?= htmlspecialchars($utilisateur['role'], ENT_QUOTES, 'UTF-8') ?>)
 		</p>
@@ -10,5 +19,5 @@
 			<input type="hidden" name="jeton" value="<?= \app\utils\Session::jetonCsrf() ?>">
 			<button type="submit">Se déconnecter</button>
 		</form>
-	</header>
-<?php endif; ?>
+	<?php endif; ?>
+</header>

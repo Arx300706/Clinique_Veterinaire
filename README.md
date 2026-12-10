@@ -47,6 +47,8 @@ composer start          # équivaut à : php -S localhost:8000 -t public
 
 Ouvrir <http://localhost:8000>.
 
+Par défaut, les erreurs affichent un message simple (le détail va dans `app/log/`). Pour développer avec la barre de débogage : `APP_DEBUG=1 composer start`.
+
 ## Comptes de démonstration
 
 À remplir quand `seed.sql` sera prêt (un compte par rôle).

@@ -61,7 +61,11 @@ use Tracy\Debugger;
  *
  * For more options, see https://tracy.nette.org/en/configuration
  **********************************************/
-Debugger::enable(); // Auto-detects environment
+// Par défaut : mode production, l'utilisateur ne voit jamais de détail technique (le détail va dans app/log/).
+// Pour développer avec la barre Tracy : APP_DEBUG=1 composer start
+Debugger::$errorTemplate = __DIR__ . $ds . '..' . $ds . 'views' . $ds . 'errors' . $ds . '500.php';
+Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log';
+Debugger::enable(getenv('APP_DEBUG') === '1' ? Debugger::Development : Debugger::Production);
 // Debugger::enable(Debugger::Development); // Explicitly set environment
 // Debugger::enable('23.75.345.200'); // Restrict debug bar to specific IPs
 Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log'; // Log directory
