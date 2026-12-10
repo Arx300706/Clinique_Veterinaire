@@ -20,6 +20,17 @@ $escape = static fn ($value): string => htmlspecialchars(
 		<?php else: ?>
 			<h1>Fiche de <?= $escape($customer['prenom']) ?> <?= $escape($customer['nom']) ?></h1>
 
+			<?php if (!empty($message)): ?>
+				<p role="<?= $message['type'] === 'erreur' ? 'alert' : 'status' ?>">
+					<strong><?= $message['type'] === 'erreur' ? 'Erreur' : 'Succès' ?> :</strong> <?= $escape($message['texte']) ?>
+				</p>
+			<?php endif; ?>
+
+			<p>
+				<a href="/customers/<?= (int) $customer['id_customer'] ?>/edit">Modifier</a>
+				<a href="/customers/<?= (int) $customer['id_customer'] ?>/delete">Supprimer</a>
+			</p>
+
 			<section aria-labelledby="coordonnees-title">
 				<h2 id="coordonnees-title">Coordonnées</h2>
 				<dl>

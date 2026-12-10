@@ -16,7 +16,14 @@ $escape = static fn ($value): string => htmlspecialchars(
 <body>
 	<main>
 		<h1>Liste des clients</h1>
-		<p><?= count($customers) ?> client(s)</p>
+		<?php if (!empty($message)): ?>
+			<p role="<?= $message['type'] === 'erreur' ? 'alert' : 'status' ?>">
+				<strong><?= $message['type'] === 'erreur' ? 'Erreur' : 'Succès' ?> :</strong> <?= $escape($message['texte']) ?>
+			</p>
+		<?php endif; ?>
+
+		<p><a href="/customers/create">Nouveau client</a></p>
+		<p><?= (int) $total ?> client(s)</p>
 
 		<?php if ($customers === []): ?>
 			<p>Aucun client à afficher pour le moment.</p>
@@ -43,6 +50,16 @@ $escape = static fn ($value): string => htmlspecialchars(
 					<?php endforeach; ?>
 				</tbody>
 			</table>
+
+			<nav aria-label="Pagination">
+				<?php if ($page > 1): ?>
+					<a href="/customers?page=<?= $page - 1 ?>">Précédent</a>
+				<?php endif; ?>
+				<span>Page <?= (int) $page ?> sur <?= (int) $nbPages ?></span>
+				<?php if ($page < $nbPages): ?>
+					<a href="/customers?page=<?= $page + 1 ?>">Suivant</a>
+				<?php endif; ?>
+			</nav>
 		<?php endif; ?>
 
 		<p><a href="/">Retour à l’accueil</a></p>

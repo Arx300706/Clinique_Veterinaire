@@ -1,0 +1,59 @@
+<?php
+declare(strict_types=1);
+
+namespace app\utils;
+
+/**
+ * Petite aide autour de la session PHP :
+ * - jeton de formulaire à usage unique (protège contre le CSRF et le double envoi) ;
+ * - message « flash » affiché une seule fois après une redirection.
+ */
+class Session
+{
+	private static function demarrer(): void
+	{
+		if (session_status() !== PHP_SESSION_ACTIVE) {
+			session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax']);
+		}
+	}
+
+	/** Crée un jeton à mettre dans un champ caché du formulaire. */
+	public static function creerJeton(): string
+	{
+		self::demarrer();
+		$jeton = bin2hex(random_bytes(32));
+		$_SESSION['jetons'][$jeton] = true;
+		// On ne garde que les 20 derniers (plusieurs onglets ouverts)
+		$_SESSION['jetons'] = array_slice($_SESSION['jetons'], -20, null, true);
+
+		return $jeton;
+	}
+
+	/** Vrai si le jeton est valide. Il est alors détruit : un second envoi sera refusé. */
+	public static function consommerJeton(mixed $jeton): bool
+	{
+		self::demarrer();
+		if (!is_string($jeton) || !isset($_SESSION['jetons'][$jeton])) {
+			return false;
+		}
+		unset($_SESSION['jetons'][$jeton]);
+
+		return true;
+	}
+
+	public static function ajouterMessage(string $type, string $texte): void
+	{
+		self::demarrer();
+		$_SESSION['message'] = ['type' => $type, 'texte' => $texte];
+	}
+
+	/** @return array{type: string, texte: string}|null */
+	public static function lireMessage(): ?array
+	{
+		self::demarrer();
+		$message = $_SESSION['message'] ?? null;
+		unset($_SESSION['message']);
+
+		return $message;
+	}
+}
