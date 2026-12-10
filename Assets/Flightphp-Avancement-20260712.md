@@ -164,7 +164,7 @@ Le code est séparé en trois : le modèle (`CustomerModel`) contient le SQL, le
 | Protection des pages selon le rôle | [x] | 10/12/26 | ETU 4196 |
 | Contrôle des droits sur chaque route | [x] | 10/12/26 | ETU 4196 |
 
-**Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
+**Test de sécurité réalisé (exemple : changere l'identifiant dans l'adresse) et résultat :**
 
 Avec un compte « utilisateur », nous avons ouvert `/customers/1/delete` et envoyé la requête de suppression à la main : page 403, le client n'est pas supprimé. Sans être connecté, `/customers` et `/api/customers` renvoient vers la connexion. À l'inscription, nous avons ajouté `role=administrateur` à la requête : le compte créé reste « utilisateur ». Un rôle retiré dans la base s'applique dès la page suivante.
 
