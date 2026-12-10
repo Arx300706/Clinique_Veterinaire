@@ -34,6 +34,7 @@ $router->group('', function (Router $router) use ($app) {
 	});
 
 	$router->get('/customers', [ CustomerController::class, 'index' ]);
+	$router->get('/customers/@id', [ CustomerController::class, 'show' ]);
 	$router->get('/api/customers', [ CustomerController::class, 'getAll' ]);
 
 }, [SecurityHeadersMiddleware::class]);

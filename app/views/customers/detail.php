@@ -1,0 +1,65 @@
+<?php
+$escape = static fn ($value): string => htmlspecialchars(
+	(string) ($value ?? ''),
+	ENT_QUOTES | ENT_SUBSTITUTE,
+	'UTF-8'
+);
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title><?= $customer === null ? 'Client introuvable' : 'Fiche client — Clinique Vétérinaire' ?></title>
+</head>
+<body>
+	<main>
+		<?php if ($customer === null): ?>
+			<h1>404 — Client introuvable</h1>
+			<p>Ce client n’existe pas ou n’est plus disponible.</p>
+		<?php else: ?>
+			<h1>Fiche de <?= $escape($customer['prenom']) ?> <?= $escape($customer['nom']) ?></h1>
+
+			<section aria-labelledby="coordonnees-title">
+				<h2 id="coordonnees-title">Coordonnées</h2>
+				<dl>
+					<dt>E-mail</dt>
+					<dd><?= $escape($customer['email'] ?? '—') ?></dd>
+					<dt>Téléphone</dt>
+					<dd><?= $escape($customer['telephone']) ?></dd>
+					<dt>Adresse</dt>
+					<dd><?= $escape($customer['adresse'] ?? '—') ?></dd>
+				</dl>
+			</section>
+
+			<section aria-labelledby="commandes-title">
+				<h2 id="commandes-title">Commandes et consultations</h2>
+				<?php if ($orders === []): ?>
+					<p>Aucune commande ou consultation pour ce client.</p>
+				<?php else: ?>
+					<table>
+						<thead>
+							<tr>
+								<th scope="col">N°</th>
+								<th scope="col">Date</th>
+								<th scope="col">Statut</th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php foreach ($orders as $order): ?>
+								<tr>
+									<td><?= $escape($order['id_order']) ?></td>
+									<td><?= $escape($order['date']) ?></td>
+									<td><?= $escape($order['statut']) ?></td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+				<?php endif; ?>
+			</section>
+		<?php endif; ?>
+
+		<p><a href="/customers">Retour à la liste des clients</a></p>
+	</main>
+</body>
+</html>

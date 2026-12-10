@@ -138,8 +138,8 @@ User (e-mail UNIQUE, rôle restreint par CHECK), Customer (propriétaires d'anim
 |---|---|---|---|
 | Liste | [x] | 10/12/26 | ETU 1 |
 | Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Détail | [x] | 10/12/26 | ETU 1 |
+| Page 404 pour un identifiant inexistant | [x] | 10/12/26 | ETU 1 |
 | Formulaire de création avec validation côté serveur | [ ] | … | … |
 | Modification | [ ] | … | … |
 | Suppression avec confirmation | [ ] | … | … |

@@ -102,8 +102,8 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 **Les 7 fonctions du tableau**
 - [x] **Liste** : `/customers` lue depuis la base, `deleted_at` vide uniquement
 - [ ] **Pagination** : `LIMIT/OFFSET` côté serveur, « Précédent / Suivant »
-- [ ] **Détail** : `/customers/@id` avec la fiche et ses commandes (affichage en lecture seule)
-- [ ] **Page 404 pour un identifiant inexistant** : `/customers/9999` ou `/customers/abc` → 404, jamais une erreur PHP
+- [x] **Détail** : `/customers/@id` avec la fiche et ses commandes (affichage en lecture seule)
+- [x] **Page 404 pour un identifiant inexistant** : `/customers/9999` ou `/customers/abc` → 404, jamais une erreur PHP
 - [ ] **Formulaire de création avec validation côté serveur** : nom, prénom, téléphone obligatoires, e-mail valide et unique ; erreurs près des champs, saisie conservée
 - [ ] **Modification** : même formulaire prérempli sur `/customers/@id/edit`
 - [ ] **Suppression avec confirmation** : en POST, remplit `deleted_at` (suppression logique)

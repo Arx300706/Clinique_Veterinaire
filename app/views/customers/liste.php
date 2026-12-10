@@ -34,7 +34,7 @@ $escape = static fn ($value): string => htmlspecialchars(
 				<tbody>
 					<?php foreach ($customers as $customer): ?>
 						<tr>
-							<td><?= $escape($customer['nom']) ?></td>
+							<td><a href="/customers/<?= (int) $customer['id_customer'] ?>"><?= $escape($customer['nom']) ?></a></td>
 							<td><?= $escape($customer['prenom']) ?></td>
 							<td><?= $escape($customer['email'] ?? '—') ?></td>
 							<td><?= $escape($customer['telephone']) ?></td>
