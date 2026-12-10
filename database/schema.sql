@@ -59,7 +59,9 @@ CREATE TABLE orders (
     id_customer INTEGER NOT NULL,
     id_user INTEGER NOT NULL,
     date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    statut TEXT NOT NULL DEFAULT 'en_cours' CHECK (statut IN ('en_cours', 'validee', 'payee', 'annulee')),
+    statut TEXT NOT NULL DEFAULT 'draft' CHECK (statut IN ('draft', 'validated', 'delivered', 'cancelled')),
+    -- Somme des lignes, recalculée à chaque modification
+    total REAL NOT NULL DEFAULT 0 CHECK (total >= 0),
     FOREIGN KEY (id_customer) REFERENCES customers(id_customer) ON DELETE RESTRICT,
     FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE RESTRICT
 );

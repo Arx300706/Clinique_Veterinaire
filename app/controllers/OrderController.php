@@ -1,0 +1,316 @@
+<?php
+
+namespace app\controllers;
+
+use app\models\CustomerModel;
+use app\models\OrderModel;
+use app\utils\Auth;
+use app\utils\OrderRules;
+use app\utils\Session;
+use flight\Engine;
+
+class OrderController
+{
+    private const PAR_PAGE = 10;
+
+    private const LIGNES_VIDES = 3;
+
+    public function __construct(private Engine $app) {}
+
+    /** GET /orders */
+    public function index(): void
+    {
+        $model = $this->model();
+        $total = $model->count();
+        $nbPages = max(1, (int) ceil($total / self::PAR_PAGE));
+
+        $page = $this->app->request()->query['page'] ?? '1';
+        $page = is_string($page) && ctype_digit($page) ? (int) $page : 1;
+        $page = min(max($page, 1), $nbPages);
+
+        $this->app->render('orders/liste', [
+            'orders' => $model->getPage(self::PAR_PAGE, ($page - 1) * self::PAR_PAGE),
+            'total' => $total,
+            'page' => $page,
+            'nbPages' => $nbPages,
+            'message' => Session::lireMessage(),
+        ]);
+    }
+
+    /** GET /orders/@id */
+    public function show(string $id): void
+    {
+        $order = $this->find($id);
+        if ($order === null) {
+            $this->introuvable();
+            return;
+        }
+
+        $user = $this->utilisateur();
+        $this->app->render('orders/detail', [
+            'order' => $order,
+            'lines' => $this->model()->getLines((int) $id),
+            'peutModifier' => OrderRules::peutModifier($user, $order),
+            'suivant' => OrderRules::statutSuivant($user, $order),
+            'peutAnnuler' => OrderRules::peutAnnuler($user, $order),
+            'message' => Session::lireMessage(),
+            'jeton' => Session::creerJeton(),
+        ]);
+    }
+
+    /** GET /orders/create */
+    public function createForm(): void
+    {
+        $client = $this->app->request()->query['client'] ?? '';
+        $this->renderForm(null, is_string($client) ? $client : '', [], []);
+    }
+
+    /** POST /orders/create */
+    public function store(): void
+    {
+        if (!$this->checkToken('/orders')) {
+            return;
+        }
+
+        $client = $this->app->request()->data['id_customer'] ?? '';
+        $client = is_string($client) ? $client : '';
+        [$rows, $lines, $errors] = $this->readLines();
+
+        if (!ctype_digit($client) || (new CustomerModel($this->app->db()))->getById((int) $client) === null) {
+            $errors['id_customer'] = 'Choisissez un client dans la liste.';
+        }
+        if ($errors !== []) {
+            $this->app->response()->status(422);
+            $this->renderForm(null, $client, $rows, $errors);
+            return;
+        }
+
+        $id = $this->model()->create((int) $client, (int) $this->utilisateur()['id_user'], $lines);
+        Session::ajouterMessage('succes', 'La commande a été créée en brouillon.');
+        $this->app->redirect('/orders/' . $id);
+    }
+
+    /** GET /orders/@id/edit */
+    public function editForm(string $id): void
+    {
+        $order = $this->find($id);
+        if ($order === null) {
+            $this->introuvable();
+            return;
+        }
+        if (!OrderRules::peutModifier($this->utilisateur(), $order)) {
+            $this->interdit();
+            return;
+        }
+
+        $rows = [];
+        foreach ($this->model()->getLines((int) $id) as $line) {
+            $rows[] = ['produit' => (string) $line['id_product'], 'quantite' => (string) $line['quantite']];
+        }
+        $this->renderForm($order, (string) $order['id_customer'], $rows, []);
+    }
+
+    /** POST /orders/@id/edit */
+    public function update(string $id): void
+    {
+        $order = $this->find($id);
+        if ($order === null) {
+            $this->introuvable();
+            return;
+        }
+        // Le droit est revérifié à l'envoi : cacher le bouton ne protège rien
+        if (!OrderRules::peutModifier($this->utilisateur(), $order)) {
+            $this->interdit();
+            return;
+        }
+        if (!$this->checkToken('/orders/' . (int) $id)) {
+            return;
+        }
+
+        // Un produit supprimé depuis reste autorisé s'il était déjà sur la commande
+        $dejaPresents = array_column($this->model()->getLines((int) $id), 'id_product');
+        [$rows, $lines, $errors] = $this->readLines($dejaPresents);
+        if ($errors !== []) {
+            $this->app->response()->status(422);
+            $this->renderForm($order, (string) $order['id_customer'], $rows, $errors);
+            return;
+        }
+
+        $this->model()->updateLines((int) $id, $lines);
+        Session::ajouterMessage('succes', 'La commande a été modifiée et son total recalculé.');
+        $this->app->redirect('/orders/' . (int) $id);
+    }
+
+    /** POST /orders/@id/status */
+    public function changeStatus(string $id): void
+    {
+        $order = $this->find($id);
+        if ($order === null) {
+            $this->introuvable();
+            return;
+        }
+        $nouveau = OrderRules::statutSuivant($this->utilisateur(), $order);
+        if ($nouveau === null || ($this->app->request()->data['statut'] ?? null) !== $nouveau) {
+            $this->interdit();
+            return;
+        }
+        if (!$this->checkToken('/orders/' . (int) $id)) {
+            return;
+        }
+
+        $this->appliquer((int) $id, $order['statut'], $nouveau);
+    }
+
+    /** GET /orders/@id/cancel : page de confirmation */
+    public function confirmCancel(string $id): void
+    {
+        $order = $this->find($id);
+        if ($order === null) {
+            $this->introuvable();
+            return;
+        }
+        if (!OrderRules::peutAnnuler($this->utilisateur(), $order)) {
+            $this->interdit();
+            return;
+        }
+
+        $this->app->render('orders/annuler', ['order' => $order, 'jeton' => Session::creerJeton()]);
+    }
+
+    /** POST /orders/@id/cancel */
+    public function cancel(string $id): void
+    {
+        $order = $this->find($id);
+        if ($order === null) {
+            $this->introuvable();
+            return;
+        }
+        if (!OrderRules::peutAnnuler($this->utilisateur(), $order)) {
+            $this->interdit();
+            return;
+        }
+        if (!$this->checkToken('/orders/' . (int) $id)) {
+            return;
+        }
+
+        $this->appliquer((int) $id, $order['statut'], 'cancelled');
+    }
+
+    private function appliquer(int $id, string $ancien, string $nouveau): void
+    {
+        if ($this->model()->changeStatus($id, $ancien, $nouveau)) {
+            Session::ajouterMessage('succes', 'Nouveau statut : ' . OrderModel::STATUTS[$nouveau] . '.');
+        } else {
+            Session::ajouterMessage('erreur', 'La commande a changé entre-temps. Vérifiez son statut.');
+        }
+        $this->app->redirect('/orders/' . $id);
+    }
+
+    /**
+     * Lit les champs produit[] et quantite[]. Les lignes sans produit sont ignorées.
+     *
+     * @param array<int> $autorises produits supprimés mais déjà présents sur la commande
+     * @return array{0: array, 1: array<int, int>, 2: array<string, string>} saisie, lignes valides, erreurs
+     */
+    private function readLines(array $autorises = []): array
+    {
+        $produits = $this->app->request()->data['produit'] ?? [];
+        $quantites = $this->app->request()->data['quantite'] ?? [];
+        $existants = array_merge(array_column($this->model()->getProducts(), 'id_product'), $autorises);
+
+        $rows = [];
+        $lines = [];
+        $erreur = null;
+        foreach (is_array($produits) ? $produits : [] as $i => $produit) {
+            $quantite = is_array($quantites) && is_string($quantites[$i] ?? null) ? trim($quantites[$i]) : '';
+            if (!is_string($produit) || $produit === '') {
+                continue;
+            }
+            $rows[] = ['produit' => $produit, 'quantite' => $quantite];
+
+            if (!ctype_digit($produit) || !in_array((int) $produit, array_map('intval', $existants), true)) {
+                $erreur = 'Un des produits choisis n’existe pas.';
+            } elseif (preg_match('/^[1-9]\d{0,3}$/', $quantite) !== 1) {
+                $erreur = 'Chaque quantité doit être un nombre entier entre 1 et 9999.';
+            } elseif (isset($lines[(int) $produit])) {
+                $erreur = 'Un produit ne doit apparaître que sur une seule ligne : augmentez sa quantité.';
+            } else {
+                $lines[(int) $produit] = (int) $quantite;
+            }
+        }
+
+        if ($rows === []) {
+            $erreur = 'Ajoutez au moins une ligne à la commande.';
+        }
+
+        return [$rows, $lines, $erreur === null ? [] : ['lignes' => $erreur]];
+    }
+
+    private function renderForm(?array $order, string $client, array $rows, array $errors): void
+    {
+        $produits = $this->model()->getProducts();
+        // En modification, garder dans les listes les produits supprimés déjà commandés
+        if ($order !== null) {
+            $connus = array_column($produits, 'id_product');
+            foreach ($this->model()->getLines((int) $order['id_order']) as $line) {
+                if (!in_array($line['id_product'], $connus)) {
+                    $produits[] = ['id_product' => $line['id_product'], 'nom' => $line['nom'], 'prix' => $line['prix_unitaire']];
+                }
+            }
+        }
+
+        $vides = array_fill(0, self::LIGNES_VIDES, ['produit' => '', 'quantite' => '1']);
+        $this->app->render('orders/formulaire', [
+            'order' => $order,
+            'client' => $client,
+            'clients' => (new CustomerModel($this->app->db()))->getAll(),
+            'produits' => $produits,
+            'rows' => array_merge($rows, $vides),
+            'errors' => $errors,
+            'jeton' => Session::creerJeton(),
+        ]);
+    }
+
+    private function model(): OrderModel
+    {
+        return new OrderModel($this->app->db());
+    }
+
+    private function utilisateur(): ?array
+    {
+        return Auth::utilisateur($this->app->db());
+    }
+
+    private function find(string $id): ?array
+    {
+        if (!ctype_digit($id) || (int) $id < 1) {
+            return null;
+        }
+
+        return $this->model()->getById((int) $id);
+    }
+
+    private function introuvable(): void
+    {
+        $this->app->response()->status(404);
+        $this->app->render('errors/404');
+    }
+
+    private function interdit(): void
+    {
+        $this->app->response()->status(403);
+        $this->app->render('errors/403');
+    }
+
+    private function checkToken(string $retour): bool
+    {
+        if (Session::consommerJeton($this->app->request()->data['jeton'] ?? null)) {
+            return true;
+        }
+
+        Session::ajouterMessage('erreur', 'Ce formulaire a déjà été envoyé ou a expiré. Vérifiez avant de recommencer.');
+        $this->app->redirect($retour);
+
+        return false;
+    }
+}

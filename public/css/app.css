@@ -129,6 +129,12 @@ button[aria-busy="true"]::before {
 	main { margin: 0; padding: 16px; border: 0; border-radius: 0; }
 }
 
+.ligne { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 12px; border: 1px solid var(--ligne); border-radius: 6px; }
+.ligne label:first-of-type { flex: 3 1 240px; }
+.ligne label:last-of-type { flex: 1 1 100px; }
+button.secondaire { color: var(--primaire); background: var(--surface); }
+button.secondaire:hover { color: #ffffff; background: var(--primaire-fonce); }
+
 /* Menu principal et pied de page */
 header nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 header nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }

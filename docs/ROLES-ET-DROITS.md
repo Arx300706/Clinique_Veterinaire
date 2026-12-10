@@ -62,11 +62,12 @@ Un produit déjà utilisé dans une commande n'est pas supprimé définitivement
 | Liste et fiche des commandes | ❌ | ✅ | ✅ | ✅ |
 | Créer une commande | ❌ | ✅ | ✅ | ✅ |
 | Modifier une commande | ❌ | 🔸 | ✅ | ✅ |
-| Changer le statut (en cours → payée) | ❌ | 🔸 | ✅ | ✅ |
+| Valider une commande (`draft` → `validated`) | ❌ | 🔸 | ✅ | ✅ |
+| Marquer comme livrée (`validated` → `delivered`) | ❌ | ❌ | ✅ | ✅ |
 | Annuler une commande | ❌ | ❌ | ✅ | ✅ |
 | Supprimer une commande | ❌ | ❌ | ✅ | ✅ |
 
-Condition 🔸 : l'utilisateur ne modifie que **les commandes qu'il a créées**, et seulement tant que leur statut est `en_cours`. Une commande payée ne se modifie plus (sauf gestionnaire).
+Condition 🔸 : l'utilisateur ne modifie que **les commandes qu'il a créées**, et seulement tant que leur statut est `draft`. Le gestionnaire peut encore modifier une commande `validated`. Une commande `delivered` ou `cancelled` ne se modifie plus.
 
 ### 2.5 Pilotage
 
@@ -118,7 +119,7 @@ Les boutons d'action suivent la même règle : « Supprimer » n'apparaît qu'à
 | Non connecté sur une page protégée | redirection vers `/login` (puis retour à la page demandée) |
 | Connecté mais rôle insuffisant | page **403 – Accès interdit** |
 | Identifiant inexistant (`/customers/9999`) | page **404** |
-| Condition non remplie (commande d'un autre, déjà payée) | **403** |
+| Condition non remplie (commande d'un autre, déjà livrée) | **403** |
 
 Mise en œuvre prévue (FlightPHP) :
 - `AuthMiddleware` : vérifie qu'une session existe.
