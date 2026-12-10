@@ -21,22 +21,6 @@ $router->group('', function (Router $router) use ($app) {
 		$app->render('welcome', ['message' => 'Clinique Vétérinaire']);
 	});
 
-	$router->get('/accueil', function() use ($app) {
-		$app->render('accueil', [ 'message' => 'Premiere route ok' ]);
-	});
-
-	$router->get('/test-db', function() use ($app) {
-		$db = $app->db();
-		$fk = $db->query('PRAGMA foreign_keys;')->fetchColumn();
-		$clients = $db->query('SELECT COUNT(*) FROM customers;')->fetchColumn();
-
-		$app->json([
-			'connexion' => 'OK',
-			'foreign_keys' => (int) $fk,
-			'nombre_clients' => (int) $clients,
-		]);
-	});
-
 	// Pages publiques (visiteur)
 	$router->get('/login', [ AuthController::class, 'loginForm' ]);
 	$router->post('/login', [ AuthController::class, 'login' ]);
