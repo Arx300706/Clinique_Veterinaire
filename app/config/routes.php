@@ -34,7 +34,14 @@ $router->group('', function (Router $router) use ($app) {
 	});
 
 	$router->get('/customers', [ CustomerController::class, 'index' ]);
+	// « create » doit être déclaré avant « @id », sinon il serait pris pour un identifiant
+	$router->get('/customers/create', [ CustomerController::class, 'createForm' ]);
+	$router->post('/customers/create', [ CustomerController::class, 'store' ]);
 	$router->get('/customers/@id', [ CustomerController::class, 'show' ]);
+	$router->get('/customers/@id/edit', [ CustomerController::class, 'editForm' ]);
+	$router->post('/customers/@id/edit', [ CustomerController::class, 'update' ]);
+	$router->get('/customers/@id/delete', [ CustomerController::class, 'confirmDelete' ]);
+	$router->post('/customers/@id/delete', [ CustomerController::class, 'delete' ]);
 	$router->get('/api/customers', [ CustomerController::class, 'getAll' ]);
 
 }, [SecurityHeadersMiddleware::class]);
