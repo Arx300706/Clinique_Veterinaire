@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 10/12/26 |
-| 2 | Commandes et lignes de commande | À faire | … |
+| 2 | Commandes et lignes de commande | Terminé | 10/12/26 |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
@@ -69,22 +69,24 @@ Chaque produit a une seule catégorie obligatoire (`id_categorie`, clé étrang�
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 10/12/26 | les deux |
+| Création d'une commande avec plusieurs lignes | [x] | 10/12/26 | ETU 2 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 10/12/26 | ETU 2 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 10/12/26 | ETU 2 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 10/12/26 | ETU 2 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 10/12/26 | ETU 2 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 10/12/26 | ETU 2 |
+| Annulation d'une commande par le gestionnaire | [x] | 10/12/26 | ETU 2 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Le total est la somme `quantite × prix_unitaire` des lignes ; il est recalculé en SQL, dans la même transaction que l'enregistrement des lignes, puis stocké dans `orders.total`.
+Le prix unitaire (`unit_price` de l'énoncé, colonne `prix_unitaire` chez nous) est copié depuis le produit au moment où la ligne est ajoutée.
+Ainsi, une hausse de tarif ne change pas les commandes déjà saisies, y compris quand on modifie leur quantité.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Avec un deuxième compte « utilisateur », nous avons ouvert la commande créée par un autre : la fiche est visible, sans bouton de modification. En tapant `/orders/5/edit`, puis en envoyant à la main la modification et le changement de statut : 403 à chaque fois, la commande ne change pas. L'auteur lui-même reçoit un 403 s'il tente d'annuler ou de modifier après validation.
 
 ---
 
@@ -224,6 +226,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | 1 | Claude (Claude Code) | Coder les produits et catégories et remplir le suivi | Test par script sur une copie du projet : droits (403), 404, saisie invalide, double envoi, création et modification | … |
+| 2 | Claude (Claude Code) | Coder les commandes et leurs lignes et remplir le suivi | Test par script sur une copie du projet : total, prix figé, statuts, droits entre deux utilisateurs, saisie invalide | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

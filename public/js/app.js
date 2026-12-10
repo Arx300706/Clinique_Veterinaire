@@ -1,3 +1,12 @@
+// Commande : ajoute une ligne vide en copiant la dernière.
+document.getElementById('ajouter-ligne')?.addEventListener('click', () => {
+	const lignes = document.getElementById('lignes');
+	const copie = lignes.lastElementChild.cloneNode(true);
+	copie.querySelector('select').value = '';
+	copie.querySelector('input').value = '1';
+	lignes.appendChild(copie);
+});
+
 // Retour après une action : le bouton se désactive et indique que l'envoi est en cours.
 document.addEventListener('submit', (event) => {
 	const bouton = event.target.querySelector('button[type="submit"]');

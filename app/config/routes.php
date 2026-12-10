@@ -2,6 +2,7 @@
 
 use app\controllers\AuthController;
 use app\controllers\CustomerController;
+use app\controllers\OrderController;
 use app\controllers\ProductController;
 use app\middleware\AuthMiddleware;
 use app\middleware\RoleMiddleware;
@@ -57,6 +58,19 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/products/@id/edit', [ ProductController::class, 'editForm' ])
 			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
 		$router->post('/products/@id/edit', [ ProductController::class, 'update' ])
+			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
+
+		// Commandes : les droits qui dépendent de la commande (auteur, statut) sont vérifiés dans le contrôleur
+		$router->get('/orders', [ OrderController::class, 'index' ]);
+		$router->get('/orders/create', [ OrderController::class, 'createForm' ]);
+		$router->post('/orders/create', [ OrderController::class, 'store' ]);
+		$router->get('/orders/@id', [ OrderController::class, 'show' ]);
+		$router->get('/orders/@id/edit', [ OrderController::class, 'editForm' ]);
+		$router->post('/orders/@id/edit', [ OrderController::class, 'update' ]);
+		$router->post('/orders/@id/status', [ OrderController::class, 'changeStatus' ]);
+		$router->get('/orders/@id/cancel', [ OrderController::class, 'confirmCancel' ])
+			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
+		$router->post('/orders/@id/cancel', [ OrderController::class, 'cancel' ])
 			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
 	}, [ AuthMiddleware::class ]);
 

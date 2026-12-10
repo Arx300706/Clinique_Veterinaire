@@ -49,6 +49,7 @@ $escape = static fn ($value): string => htmlspecialchars(
 
 			<section aria-labelledby="commandes-title">
 				<h2 id="commandes-title">Commandes et consultations</h2>
+				<p><a href="/orders/create?client=<?= (int) $customer['id_customer'] ?>">Nouvelle commande pour ce client</a></p>
 				<?php if ($orders === []): ?>
 					<p class="vide">Aucune commande ou consultation pour ce client.</p>
 				<?php else: ?>
@@ -64,9 +65,9 @@ $escape = static fn ($value): string => htmlspecialchars(
 						<tbody>
 							<?php foreach ($orders as $order): ?>
 								<tr>
-									<td><?= $escape($order['id_order']) ?></td>
+									<td><a href="/orders/<?= (int) $order['id_order'] ?>"><?= (int) $order['id_order'] ?></a></td>
 									<td><?= $escape($order['date']) ?></td>
-									<td><?= $escape($order['statut']) ?></td>
+									<td><?= $escape(\app\models\OrderModel::STATUTS[$order['statut']] ?? $order['statut']) ?></td>
 								</tr>
 							<?php endforeach; ?>
 						</tbody>
