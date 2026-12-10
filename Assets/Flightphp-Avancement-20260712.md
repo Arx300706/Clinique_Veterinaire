@@ -138,15 +138,15 @@ User (e-mail UNIQUE, rôle restreint par CHECK), Customer (propriétaires d'anim
 
 ## Étape 6 : Première entité de bout en bout (clients)
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| Fonction | Fait | Date | Réalisé par (ETU 1) |
 |---|---|---|---|
-| Liste | [x] | 10/12/26 | ETU 1 |
-| Pagination | [x] | 10/12/26 | ETU 2 |
-| Détail | [x] | 10/12/26 | ETU 1 |
-| Page 404 pour un identifiant inexistant | [x] | 10/12/26 | ETU 1 |
-| Formulaire de création avec validation côté serveur | [x] | 10/12/26 | ETU 2 |
-| Modification | [x] | 10/12/26 | ETU 2 |
-| Suppression avec confirmation | [x] | 10/12/26 | ETU 2 |
+| Liste | [x] | 10/12/26 | ETU 4231 |
+| Pagination | [x] | 10/12/26 | ETU 4231 |
+| Détail | [x] | 10/12/26 | ETU 4231 |
+| Page 404 pour un identifiant inexistant | [x] | 10/12/26 | ETU 4231 |
+| Formulaire de création avec validation côté serveur | [x] | 10/12/26 | ETU 4231 |
+| Modification | [x] | 10/12/26 | ETU 4231 |
+| Suppression avec confirmation | [x] | 10/12/26 | ETU 4231 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -156,13 +156,13 @@ Le code est séparé en trois : le modèle (`CustomerModel`) contient le SQL, le
 
 ## Étape 7 : Authentification et rôles
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| Fonction | Fait | Date | Réalisé par (ETU 4196) |
 |---|---|---|---|
-| Inscription | [x] | 10/12/26 | ETU 2 |
-| Connexion avec mot de passe haché | [x] | 10/12/26 | ETU 2 |
-| Déconnexion | [x] | 10/12/26 | ETU 2 |
-| Protection des pages selon le rôle | [x] | 10/12/26 | ETU 2 |
-| Contrôle des droits sur chaque route | [x] | 10/12/26 | ETU 2 |
+| Inscription | [x] | 10/12/26 | ETU 4196 |
+| Connexion avec mot de passe haché | [x] | 10/12/26 | ETU 4196 |
+| Déconnexion | [x] | 10/12/26 | ETU 1 |
+| Protection des pages selon le rôle | [x] | 10/12/26 | ETU 4196 |
+| Contrôle des droits sur chaque route | [x] | 10/12/26 | ETU 4196 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
