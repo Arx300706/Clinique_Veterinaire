@@ -31,7 +31,7 @@
 | 6 | Première entité de bout en bout (clients) | Terminé | 10/12/26 |
 | 7 | Authentification et rôles | Terminé | 10/12/26 |
 | 8 | Maquettes et retours visuels | Terminé | 10/12/26 |
-| 9 | Jalon de fin de séance | À faire | 08/12/26 |
+| 9 | Jalon de fin de séance | Terminé | 10/12/26 |
 
 ---
 
@@ -192,7 +192,7 @@ Avec un compte « utilisateur », nous avons ouvert `/customers/1/delete` et env
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [x] Dépôt Git propre, avec un historique de commits lisible
 - [x] `README` expliquant comment installer et lancer le projet
 - [x] Base SQLite créée par script
 - [x] Liste des clients affichée depuis la base
@@ -207,7 +207,9 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 07/12/26 | … | Organisation du binôme, installation de PHP et Composer, premier « Hello » avec Flight | Note de recherche, modèle de données | Aucun blocage noté |
+| 08/12/26 | environ 3 h | Dépôt Git, structure du projet, README et conventions, rôles et droits, modèle de données, `schema.sql`, `seed.sql`, première version de `init.php` | Clients de bout en bout, authentification | Conflit Git à résoudre, base à corriger |
+| 10/12/26 | … | Clients (liste, pagination, détail, création, modification, suppression), authentification et rôles, design commun et maquettes, jalon de fin de séance | Niveau 2, limite des tentatives de connexion, essai des écrans sur téléphone | Branches et pull requests, chemin de la base absent de `config_sample.php` |
 
 ---
 
@@ -215,17 +217,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 | Schéma des entités, `schema.sql`, `seed.sql`, première version de `init.php`, routes de test, liste des clients, fiche détail et pagination côté serveur |
+| Membre 2 | Initialisation du dépôt, structure du projet, README et conventions, rôles et droits, fin de la gestion des clients (création, modification, suppression), authentification et rôles, design commun, maquettes et jalon final. Une partie du code et de la documentation a été produite avec l'aide d'une IA (Claude) |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** le niveau 1 fonctionne de bout en bout : inscription, connexion, droits selon le rôle, gestion des clients avec validation, pagination et suppression avec confirmation. La base se recrée avec une seule commande, sans doublons. Le scénario complet a été vérifié par script sur une copie propre du projet.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** travailler à deux avec Git (branches, push refusé, conflits, identité des commits) ; garder la base, la configuration et les mots de passe de démonstration cohérents entre nos deux machines ; faire en sorte qu'une installation neuve marche, et pas seulement la nôtre.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** une route associe une adresse et une méthode à une fonction (GET affiche, POST modifie). Les données d'un formulaire sont toujours revérifiées sur le serveur, avec un jeton contre les envois forgés ou en double, puis on redirige. Les requêtes préparées évitent l'injection SQL, l'échappement dans les vues évite le XSS. La session garde la personne connectée et les droits sont contrôlés sur chaque route, pas seulement en cachant un bouton.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** comment limiter les tentatives de connexion ; jusqu'où aller dans les tests pour le niveau 2 ; comment déclarer l'usage de l'IA au niveau 1.
