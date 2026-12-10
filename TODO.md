@@ -24,12 +24,12 @@ Adaptation du contexte : **Customer** = Propriétaire, **Product** = Soin/Médic
 | 3 | Premier « Hello » avec Flight | Terminé |
 | 4 | Cahier des charges, rôles, pistes de recherche | Terminé (pistes à poursuivre) |
 | 5 | Modèle de données et base SQLite | Terminé (2 corrections) |
-| 6 | Clients de bout en bout | **En cours** |
+| 6 | Clients de bout en bout | Terminé (droits à brancher à l'étape 7) |
 | 7 | Authentification et rôles | À faire |
 | 8 | Maquettes et retours visuels | À faire (maquettes à déposer dans le dépôt) |
 | 9 | Jalon de fin de séance | À faire |
 
-**Prochaines tâches conseillées :** layout commun (étape 8) → liste des clients depuis la base (étape 6) ; en parallèle la connexion (étape 7).
+**Prochaines tâches conseillées :** connexion et rôles (étape 7), puis layout commun (étape 8).
 
 ---
 
@@ -91,35 +91,35 @@ Adaptation du contexte : **Customer** = Propriétaire, **Product** = Soin/Médic
 
 ---
 
-## Étape 6 : Première entité de bout en bout, les clients (§4 Liste, Détail, Formulaire, Suppression) — En cours [4231]
+## Étape 6 : Première entité de bout en bout, les clients (§4 Liste, Détail, Formulaire, Suppression) — Terminé [4231 ]
 Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 
 **Préalable**
-- [ ] Modèle `Customer` (requêtes préparées PDO) dans `app/models/` (vide aujourd'hui)
-- [ ] `CustomerController` dans `app/controllers/` (pas de SQL dans le contrôleur) + routes dans `app/config/routes.php`
-- [ ] Vues dans `app/views/customers/` (liste, détail, formulaire)
+- [x] Modèle `CustomerModel` (requêtes préparées PDO) dans `app/models/`
+- [x] `CustomerController` dans `app/controllers/` (pas de SQL dans le contrôleur) + routes dans `app/config/routes.php`
+- [x] Vues dans `app/views/customers/` (liste, détail, formulaire)
 
 **Les 7 fonctions du tableau**
 - [x] **Liste** : `/customers` lue depuis la base, `deleted_at` vide uniquement
-- [ ] **Pagination** : `LIMIT/OFFSET` côté serveur, « Précédent / Suivant »
+- [x] **Pagination** : `LIMIT/OFFSET` côté serveur, « Précédent / Suivant »
 - [x] **Détail** : `/customers/@id` avec la fiche et ses commandes (affichage en lecture seule)
 - [x] **Page 404 pour un identifiant inexistant** : `/customers/9999` ou `/customers/abc` → 404, jamais une erreur PHP
-- [ ] **Formulaire de création avec validation côté serveur** : nom, prénom, téléphone obligatoires, e-mail valide et unique ; erreurs près des champs, saisie conservée
-- [ ] **Modification** : même formulaire prérempli sur `/customers/@id/edit`
-- [ ] **Suppression avec confirmation** : en POST, remplit `deleted_at` (suppression logique)
+- [x] **Formulaire de création avec validation côté serveur** : nom, prénom, téléphone obligatoires, e-mail valide et unique ; erreurs près des champs, saisie conservée
+- [x] **Modification** : même formulaire prérempli sur `/customers/@id/edit`
+- [x] **Suppression avec confirmation** : en POST, remplit `deleted_at` (suppression logique)
 
 **Hors tableau (pour que ce soit propre)**
-- [ ] Anti double envoi (bouton désactivé ou jeton)
-- [ ] Messages de succès/erreur, état « liste vide », redirection après un POST réussi
+- [x] Anti double envoi (bouton désactivé ou jeton)
+- [x] Messages de succès/erreur, état « liste vide », redirection après un POST réussi
 
 **Pistes de recherche rattachées (§4)**
-- [ ] Piste Liste : pagination côté client ou côté serveur ? comment trier et filtrer sans tout charger ?
-- [ ] Piste Détail : en quoi consiste le problème N+1 ? comment réagir à un identifiant inexistant ?
-- [ ] Piste Formulaire : où valider les données ? comment éviter le double envoi ?
-- [ ] Piste Suppression : suppression logique ou définitive ? que devient une donnée liée ?
+- [x] Piste Liste : pagination côté client ou côté serveur ? comment trier et filtrer sans tout charger ?
+- [x] Piste Détail : en quoi consiste le problème N+1 ? comment réagir à un identifiant inexistant ?
+- [x] Piste Formulaire : où valider les données ? comment éviter le double envoi ?
+- [x] Piste Suppression : suppression logique ou définitive ? que devient une donnée liée ?
 
 **À rédiger dans le fichier de suivi**
-- [ ] « Choix techniques justifiés » : modèle + contrôleur séparés, 404, validation serveur, requêtes préparées
+- [x] « Choix techniques justifiés » : modèle + contrôleur séparés, 404, validation serveur, requêtes préparées
 
 **Ordre conseillé :** modèle → liste → détail + 404 → création → modification → suppression → pagination.
 
@@ -192,7 +192,7 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 - [ ] Dépôt Git propre, historique de commits lisible
 - [ ] `README` (livrable §8) : installation et lancement (fait) + **comptes de démo** et `php database/init.php` à ajouter
 - [ ] Base SQLite créée par script, validée sur une installation propre
-- [ ] Liste des clients affichée depuis la base
+- [x] Liste des clients affichée depuis la base
 - [ ] Retirer les routes de test (`/accueil`, `/test-db`)
 - [ ] Renseigner « Adresse du dernier commit »
 
@@ -226,10 +226,10 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 - [x] Authentification : mot de passe ; session ou jeton
 - [x] Autorisation : authentification vs autorisation, où vérifier
 - [x] Navigation : route, adresse inexistante
-- [ ] Liste : pagination client/serveur, tri et filtre sans tout charger (étape 6)
-- [ ] Détail : problème N+1, identifiant inexistant (étape 6)
-- [ ] Formulaire : où valider, double envoi (étape 6)
-- [ ] Suppression : logique ou définitive, donnée liée (étape 6)
+- [x] Liste : pagination client/serveur, tri et filtre sans tout charger (étape 6)
+- [x] Détail : problème N+1, identifiant inexistant (étape 6)
+- [x] Formulaire : où valider, double envoi (étape 6)
+- [x] Suppression : logique ou définitive, donnée liée (étape 6)
 - [ ] Retour utilisateur : états d'écran, erreur sans détail technique (étape 8)
 - [ ] Design : les 8 pistes du §6 (étape 8)
 - [ ] Justification de chaque choix technique (étape 3)
