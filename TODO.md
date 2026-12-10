@@ -25,11 +25,11 @@ Adaptation du contexte : **Customer** = Propriétaire, **Product** = Soin/Médic
 | 4 | Cahier des charges, rôles, pistes de recherche | Terminé (pistes à poursuivre) |
 | 5 | Modèle de données et base SQLite | Terminé (2 corrections) |
 | 6 | Clients de bout en bout | Terminé (droits à brancher à l'étape 7) |
-| 7 | Authentification et rôles | À faire |
-| 8 | Maquettes et retours visuels | À faire (maquettes à déposer dans le dépôt) |
+| 7 | Authentification et rôles | Terminé |
+| 8 | Maquettes et retours visuels | Terminé (notes du test à déposer) |
 | 9 | Jalon de fin de séance | À faire |
 
-**Prochaines tâches conseillées :** connexion et rôles (étape 7), puis layout commun (étape 8).
+**Prochaine tâche conseillée :** jalon de fin de séance (étape 9).
 
 ---
 
@@ -125,30 +125,30 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 
 ---
 
-## Étape 7 : Authentification et rôles (§3, §4 Authentification et Autorisation) — À faire [4196]
+## Étape 7 : Authentification et rôles (§3, §4 Authentification et Autorisation) — Terminé [4196]
 **Les 5 fonctions du tableau**
-- [ ] **Inscription** (validation, `password_hash`) — rôle `utilisateur` forcé
-- [ ] **Connexion avec mot de passe haché** (`password_verify`, `session_regenerate_id`)
-- [ ] **Déconnexion** (destruction de la session)
-- [ ] **Protection des pages selon le rôle** : middleware `requireLogin` (redirige vers `/login`) et `requireRole(...)`
-- [ ] **Contrôle des droits sur chaque route** (côté serveur), y compris la suppression d'un client réservée au gestionnaire et à l'administrateur
+- [x] **Inscription** (validation, `password_hash`) — rôle `utilisateur` forcé
+- [x] **Connexion avec mot de passe haché** (`password_verify`, `session_regenerate_id`)
+- [x] **Déconnexion** (destruction de la session)
+- [x] **Protection des pages selon le rôle** : middleware `requireLogin` (redirige vers `/login`) et `requireRole(...)`
+- [x] **Contrôle des droits sur chaque route** (côté serveur), y compris la suppression d'un client réservée au gestionnaire et à l'administrateur
 
 **Compléments**
 - [x] Table `users` (nom, e-mail unique, mot de passe hashé, rôle) et comptes de démo dans le seed
-- [ ] Page « 403 – Accès interdit »
-- [ ] Masquer les liens/boutons interdits dans les vues (en plus du contrôle serveur)
-- [ ] Protection CSRF sur les formulaires
-- [ ] Limitation des tentatives de connexion (optionnel)
+- [x] Page « 403 – Accès interdit »
+- [x] Masquer les liens/boutons interdits dans les vues (en plus du contrôle serveur)
+- [x] Protection CSRF sur les formulaires
+- [ ] Limitation des tentatives de connexion (optionnel, **non fait**)
 
 **À rédiger dans le fichier de suivi**
-- [ ] Test de sécurité réalisé (ex. changer l'identifiant dans l'adresse, ouvrir une page réservée avec un simple utilisateur) et résultat
+- [x] Test de sécurité réalisé (ex. changer l'identifiant dans l'adresse, ouvrir une page réservée avec un simple utilisateur) et résultat
 
 *(Les pistes Authentification et Autorisation sont déjà traitées à l'étape 4.)*
 
 ---
 
-## Étape 8 : Maquettes et retours visuels (§6 Design d'interface, §4 Navigation et Retour utilisateur) — À faire [4196+4231]
-**Maquettes (§6) — cases cochées à la main, mais rien dans le dépôt**
+## Étape 8 : Maquettes et retours visuels (§6 Design d'interface, §4 Navigation et Retour utilisateur) — Terminé (notes du test utilisateur à déposer) [4196+4231]
+**Maquettes (§6)** — dans le dépôt : `docs/maquettes/` (écrans dessinés d'après l'application)
 - [x] Personas (2–3) et parcours utilisateur
 - [x] Arborescence / organisation du menu (tri par cartes)
 - [x] Charte graphique (couleurs, typographies, logo)
@@ -160,41 +160,41 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 - [ ] **Déposer dans le dépôt** (`docs/maquettes/` ou lien Figma dans le README) : maquettes, charte, notes du test (livrable « Maquettes de l'interface »)
 
 **Gabarit et navigation (§4 Navigation : menu, une adresse par écran, page introuvable) [4231]**
-- [ ] Layout commun (header, menu selon rôle, footer, zone de messages flash)
-- [ ] Une route par écran (`/login`, `/register`, `/customers`, `/customers/@id`, …) — aujourd'hui seulement `/`, `/accueil`, `/test-db`
+- [x] Layout commun (header, menu selon rôle, footer, zone de messages flash)
+- [x] Une route par écran (`/login`, `/register`, `/customers`, `/customers/@id`, …) — aujourd'hui seulement `/`, `/accueil`, `/test-db`
 - [x] Page 404 via `Flight::map('notFound', ...)` (basique, à habiller avec le layout)
-- [ ] Gestion globale des erreurs (`Flight::map('error', ...)`) : message sans détail technique
-- [ ] Intégrer le CSS commun (design system)
+- [x] Gestion globale des erreurs (`Flight::map('error', ...)`) : message sans détail technique
+- [x] Intégrer le CSS commun (design system)
 
 **Retours visuels (§4 Retour utilisateur) — les 4 cases du fichier de suivi**
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
-- [ ] Remplir « Décisions de design prises (couleurs, polices, composants) »
+- [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action
+- [x] Remplir « Décisions de design prises (couleurs, polices, composants) »
 
 **Pistes de recherche rattachées — Design (§6), les 8 du cahier**
-- [ ] Comprendre l'utilisateur : que désigne un persona ? un parcours utilisateur ?
-- [ ] Structurer l'information : comment organiser un menu ? que montre un tri par cartes ?
-- [ ] Identité visuelle : que contient une charte graphique ?
-- [ ] Mise en forme : grille, échelle d'espacement, hiérarchie typographique, pratiques courantes
-- [ ] Couleur et accessibilité : contraste minimal recommandé ? taille d'une zone tactile ? (**valeurs chiffrées → source citée**)
-- [ ] Composants cohérents : que désigne un design system ?
-- [ ] Retour visuel et états : quels états dessiner pour un composant ?
-- [ ] Prototyper et tester : quels outils de maquette ? comment mener un test avec peu d'utilisateurs ?
+- [x] Comprendre l'utilisateur : que désigne un persona ? un parcours utilisateur ?
+- [x] Structurer l'information : comment organiser un menu ? que montre un tri par cartes ?
+- [x] Identité visuelle : que contient une charte graphique ?
+- [x] Mise en forme : grille, échelle d'espacement, hiérarchie typographique, pratiques courantes
+- [x] Couleur et accessibilité : contraste minimal recommandé ? taille d'une zone tactile ? (**valeurs chiffrées → source citée**)
+- [x] Composants cohérents : que désigne un design system ?
+- [x] Retour visuel et états : quels états dessiner pour un composant ?
+- [x] Prototyper et tester : quels outils de maquette ? comment mener un test avec peu d'utilisateurs ?
 
 **Piste de recherche rattachée — Retour utilisateur (§4)**
-- [ ] Quels états prévoir pour chaque écran ? comment présenter une erreur sans détail technique ?
+- [x] Quels états prévoir pour chaque écran ? comment présenter une erreur sans détail technique ?
 
 ---
 
-## Étape 9 : Jalon de fin de séance — À faire [4196+4231]
+## Étape 9 : Jalon de fin de séance — En cours [4196+4231]
 - [ ] Dépôt Git propre, historique de commits lisible
-- [ ] `README` (livrable §8) : installation et lancement (fait) + **comptes de démo** et `php database/init.php` à ajouter
-- [ ] Base SQLite créée par script, validée sur une installation propre
+- [x] `README` (livrable §8) : installation, lancement, `php database/init.php` et comptes de démo
+- [x] Base SQLite créée par script, validée sur une installation propre
 - [x] Liste des clients affichée depuis la base
-- [ ] Retirer les routes de test (`/accueil`, `/test-db`)
-- [ ] Renseigner « Adresse du dernier commit »
+- [x] Retirer les routes de test (`/accueil`, `/test-db`)
+- [x] Renseigner « Adresse du dernier commit »
 
 **Démonstration du niveau 1** (mini-scénario, avant de passer au niveau 2)
 - [ ] S'inscrire, puis se connecter
@@ -230,8 +230,8 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 - [x] Détail : problème N+1, identifiant inexistant (étape 6)
 - [x] Formulaire : où valider, double envoi (étape 6)
 - [x] Suppression : logique ou définitive, donnée liée (étape 6)
-- [ ] Retour utilisateur : états d'écran, erreur sans détail technique (étape 8)
-- [ ] Design : les 8 pistes du §6 (étape 8)
+- [x] Retour utilisateur : états d'écran, erreur sans détail technique (étape 8)
+- [x] Design : les 8 pistes du §6 (étape 8)
 - [ ] Justification de chaque choix technique (étape 3)
 - [ ] Section « Points ouverts / non résolus »
 

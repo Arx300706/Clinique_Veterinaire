@@ -29,8 +29,8 @@
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 08/12/26 |
 | 5 | Modèle de données et base SQLite | Terminé | 08/12/26 |
 | 6 | Première entité de bout en bout (clients) | Terminé | 10/12/26 |
-| 7 | Authentification et rôles | À faire | 08/12/26 |
-| 8 | Maquettes et retours visuels | À faire | 08/12/26 |
+| 7 | Authentification et rôles | Terminé | 10/12/26 |
+| 8 | Maquettes et retours visuels | Terminé | 10/12/26 |
 | 9 | Jalon de fin de séance | À faire | 08/12/26 |
 
 ---
@@ -115,6 +115,15 @@ D'abord l'url écrit dans le navigateur indique le projet, grace à .htaccess, l
 | En quoi consiste le problème N+1 ? Comment réagir à un identifiant inexistant ? | C'est quand on fait 1 requête pour une liste, puis 1 requête de plus pour chaque ligne : 100 clients donnent 101 requêtes. On l'évite avec une jointure ou une seule requête groupée. Notre fiche client fait un nombre fixe de requêtes, quel que soit le nombre de commandes. Si l'identifiant n'existe pas, on répond par une page 404. | Laravel, « Eager Loading » (explique le N+1) : https://laravel.com/docs/eloquent-relationships#eager-loading |
 | Où valider les données ? Comment éviter le double envoi ? | On peut valider dans le navigateur pour aider la personne, mais il faut toujours valider sur le serveur, car le navigateur peut être contourné. Contre le double envoi, le formulaire contient un jeton utilisable une seule fois, et on redirige après l'enregistrement. | OWASP, Input Validation : https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html ; CSRF : https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html |
 | Suppression logique ou définitive ? Que devient une donnée liée ? | La suppression définitive efface la ligne. La suppression logique la marque seulement comme supprimée (`deleted_at`) : elle disparaît des listes mais reste en base. Nous choisissons la logique, pour garder l'historique des commandes. La base interdit aussi d'effacer un client qui a des commandes (`ON DELETE RESTRICT`). | SQLite, clés étrangères : https://www.sqlite.org/foreignkeys.html |
+| Que désigne un persona ? un parcours utilisateur ? | Un persona est un utilisateur type inventé à partir d'observations (ex. la personne à l'accueil). Le parcours utilisateur est la suite des étapes que cette personne suit pour atteindre un but, par exemple enregistrer un nouveau client. | NN/g : https://www.nngroup.com/articles/persona/ ; https://www.nngroup.com/articles/journey-mapping-101/ |
+| Comment organiser un menu ? Que montre un tri par cartes ? | Un menu doit être court, avec des mots que les gens comprennent et la même place sur chaque page. Dans un tri par cartes, des personnes regroupent des sujets écrits sur des cartes : on voit comment elles rangent l'information. | NN/g : https://www.nngroup.com/articles/card-sorting-definition/ |
+| Que contient une charte graphique ? | Les règles visuelles à respecter : logo, couleurs, polices, espacements et ton des messages. Elle évite que chaque écran soit différent. | NN/g, Design Systems : https://www.nngroup.com/articles/design-systems-101/ |
+| Grille, espacement, typographie : quelles pratiques ? | On aligne les éléments sur une grille, on utilise quelques espacements fixes (multiples de 4 ou 8 px) et peu de tailles de texte, la plus grande pour le titre principal. | Atlassian, Spacing : https://atlassian.design/foundations/spacing |
+| Quel contraste minimal ? Quelle taille pour une zone tactile ? | Le texte normal doit avoir un contraste d'au moins 4,5:1. Pour une zone tactile, WCAG 2.2 demande au moins 24 px (niveau AA) et recommande 44 px (niveau AAA). Nous visons 44 px pour les boutons et les champs. | WCAG : https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html ; https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html |
+| Que désigne un design system ? | Un ensemble de composants réutilisables (boutons, champs, messages) avec leurs règles d'usage. Chez nous : le fichier `app.css` et les morceaux de page communs. | NN/g : https://www.nngroup.com/articles/design-systems-101/ |
+| Quels états dessiner pour un composant ? | Au moins : normal, survol, focus (au clavier), désactivé, en cours de chargement et erreur. | Material Design, States : https://m3.material.io/foundations/interaction/states |
+| Quels outils de maquette ? Comment tester avec peu d'utilisateurs ? | Figma ou Penpot. On donne une tâche à environ 5 personnes, on les observe sans les aider, on note où elles bloquent, puis on corrige et on recommence. | NN/g : https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/ |
+| Quels états prévoir pour chaque écran ? Comment présenter une erreur sans détail technique ? | Chargement, liste vide, succès, erreur. Une erreur se dit en mots simples, avec quoi faire ensuite. Le détail technique va dans les journaux du serveur, jamais à l'écran. | NN/g, messages d'erreur : https://www.nngroup.com/articles/error-message-guidelines/ |
 
 
 ---
@@ -138,15 +147,15 @@ User (e-mail UNIQUE, rôle restreint par CHECK), Customer (propriétaires d'anim
 
 ## Étape 6 : Première entité de bout en bout (clients)
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| Fonction | Fait | Date | Réalisé par (ETU 1) |
 |---|---|---|---|
-| Liste | [x] | 10/12/26 | ETU 1 |
-| Pagination | [x] | 10/12/26 | ETU 2 |
-| Détail | [x] | 10/12/26 | ETU 1 |
-| Page 404 pour un identifiant inexistant | [x] | 10/12/26 | ETU 1 |
-| Formulaire de création avec validation côté serveur | [x] | 10/12/26 | ETU 2 |
-| Modification | [x] | 10/12/26 | ETU 2 |
-| Suppression avec confirmation | [x] | 10/12/26 | ETU 2 |
+| Liste | [x] | 10/12/26 | ETU 4231 |
+| Pagination | [x] | 10/12/26 | ETU 4231 |
+| Détail | [x] | 10/12/26 | ETU 4231 |
+| Page 404 pour un identifiant inexistant | [x] | 10/12/26 | ETU 4231 |
+| Formulaire de création avec validation côté serveur | [x] | 10/12/26 | ETU 4231 |
+| Modification | [x] | 10/12/26 | ETU 4231 |
+| Suppression avec confirmation | [x] | 10/12/26 | ETU 4231 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -156,39 +165,39 @@ Le code est séparé en trois : le modèle (`CustomerModel`) contient le SQL, le
 
 ## Étape 7 : Authentification et rôles
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| Fonction | Fait | Date | Réalisé par (ETU 4196) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [x] | 10/12/26 | ETU 4196 |
+| Connexion avec mot de passe haché | [x] | 10/12/26 | ETU 4196 |
+| Déconnexion | [x] | 10/12/26 | ETU 1 |
+| Protection des pages selon le rôle | [x] | 10/12/26 | ETU 4196 |
+| Contrôle des droits sur chaque route | [x] | 10/12/26 | ETU 4196 |
 
-**Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
+**Test de sécurité réalisé (exemple : changere l'identifiant dans l'adresse) et résultat :**
 
-…
+Avec un compte « utilisateur », nous avons ouvert `/customers/1/delete` et envoyé la requête de suppression à la main : page 403, le client n'est pas supprimé. Sans être connecté, `/customers` et `/api/customers` renvoient vers la connexion. À l'inscription, nous avons ajouté `role=administrateur` à la requête : le compte créé reste « utilisateur ». Un rôle retiré dans la base s'applique dès la page suivante.
 
 ---
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** couleur principale bleu-vert `#0f6e6e`, rouge réservé aux erreurs et à la suppression, police du système, espacements multiples de 4 px, boutons et champs d'au moins 44 px de haut. Contrastes du texte entre 6 et 14,8 pour 1 (minimum WCAG : 4,5). Même en-tête, menu et pied de page partout ; les messages disent « Erreur » ou « Succès » en plus de la couleur. Détail et maquettes : [docs/maquettes/](../docs/maquettes/README.md).
 
 ---
 
 ## Étape 9 : Jalon de fin de séance
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/Arx300706/Clinique_Veterinaire/commit/dev**
 
 ---
 

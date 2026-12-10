@@ -12,8 +12,10 @@ $escape = static fn ($value): string => htmlspecialchars(
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Clients — Clinique Vétérinaire</title>
+	<?php include __DIR__ . '/../partials/head.php'; ?>
 </head>
 <body>
+	<?php include __DIR__ . '/../partials/menu.php'; ?>
 	<main>
 		<h1>Liste des clients</h1>
 		<?php if (!empty($message)): ?>
@@ -22,12 +24,13 @@ $escape = static fn ($value): string => htmlspecialchars(
 			</p>
 		<?php endif; ?>
 
-		<p><a href="/customers/create">Nouveau client</a></p>
+		<p><a class="bouton" href="/customers/create">Nouveau client</a></p>
 		<p><?= (int) $total ?> client(s)</p>
 
 		<?php if ($customers === []): ?>
-			<p>Aucun client à afficher pour le moment.</p>
+			<p class="vide">Aucun client à afficher pour le moment. Utilisez « Nouveau client » pour en ajouter un.</p>
 		<?php else: ?>
+			<div class="tableau">
 			<table>
 				<thead>
 					<tr>
@@ -50,6 +53,7 @@ $escape = static fn ($value): string => htmlspecialchars(
 					<?php endforeach; ?>
 				</tbody>
 			</table>
+			</div>
 
 			<nav aria-label="Pagination">
 				<?php if ($page > 1): ?>
@@ -64,5 +68,6 @@ $escape = static fn ($value): string => htmlspecialchars(
 
 		<p><a href="/">Retour à l’accueil</a></p>
 	</main>
+	<?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 </html>

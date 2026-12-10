@@ -22,8 +22,10 @@ $champs = [
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?= $titre ?> — Clinique Vétérinaire</title>
+	<?php include __DIR__ . '/../partials/head.php'; ?>
 </head>
 <body>
+	<?php include __DIR__ . '/../partials/menu.php'; ?>
 	<main>
 		<h1><?= $titre ?></h1>
 
@@ -51,5 +53,6 @@ $champs = [
 			<a href="<?= $retour ?>">Annuler</a>
 		</form>
 	</main>
+	<?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 </html>
