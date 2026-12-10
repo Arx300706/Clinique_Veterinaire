@@ -13,7 +13,7 @@
 | ETU 2 (numéro étudiant du membre 2) | 4196 |
 | Contexte choisi (gargote, papeterie, autre) | autre |
 | Nom du projet | Volako |
-| Adresse du dépôt Git | https://github.com/Arx300706/Volako |
+| Adresse du dépôt Git | https://github.com/Arx300706/Clinique_Veterinaire |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -26,12 +26,12 @@
 | 1 | Organisation du binôme | Terminé | 07/12/26 |
 | 2 | Environnement installé | Terminé | 07/12/26 |
 | 3 | Premier « Hello » avec Flight | Terminé| 07/12/26 |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | 07/12/26 |
-| 5 | Modèle de données et base SQLite | À faire | 07/12/26 |
-| 6 | Première entité de bout en bout (clients) | À faire | 07/12/26 |
-| 7 | Authentification et rôles | À faire | 07/12/26 |
-| 8 | Maquettes et retours visuels | À faire | 07/12/26 |
-| 9 | Jalon de fin de séance | À faire | 07/12/26 |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 08/12/26 |
+| 5 | Modèle de données et base SQLite | Terminé | 08/12/26 |
+| 6 | Première entité de bout en bout (clients) | Terminé | 10/12/26 |
+| 7 | Authentification et rôles | À faire | 08/12/26 |
+| 8 | Maquettes et retours visuels | À faire | 08/12/26 |
+| 9 | Jalon de fin de séance | À faire | 08/12/26 |
 
 ---
 
@@ -74,9 +74,9 @@ D'abord l'url écrit dans le navigateur indique le projet, grace à .htaccess, l
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Cahier des charges lu par les deux membres
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
@@ -89,30 +89,48 @@ D'abord l'url écrit dans le navigateur indique le projet, grace à .htaccess, l
 | Ajouter, modifier, supprimer ses dépenses | non | oui (les siennes) | oui (les siennes) | oui (les siennes) |
 | Voir son tableau de bord, exporter en CSV | non | oui | oui | oui |
 | Modifier son profil et son mot de passe | non | oui | oui | oui |
-| Voir les statistiques globales (sans détail) | non | non | oui | oui |
-| Lire ou modifier les dépenses d'un autre compte | non | non | non | non |
+| Voir la liste et la fiche des clients | non | oui | oui | oui |
+| Créer, modifier un client | non | oui | oui | oui |
+| Supprimer un client (avec confirmation) | non | non | oui | oui |
+| Voir la liste et la fiche des produits et soins | non | oui | oui | oui |
+| Créer, modifier, supprimer un produit ou une catégorie | non | non | oui | oui |
+| Voir la liste et la fiche des commandes | non | oui | oui | oui |
+| Créer une commande | non | oui | oui | oui |
+| Modifier une commande | non | oui (les siennes, tant qu'elle est « en cours ») | oui | oui |
+| Annuler ou supprimer une commande | non | non | oui | oui |
+| Voir le tableau de bord | non | non | oui | oui |
 | Créer, désactiver, changer le rôle d'un compte | non | non | non | oui |
+| Voir le journal des actions (niveau 3) | non | non | non | oui |
+
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Comment stocker un mot de passe en sécurité ? | On ne garde jamais le mot de passe tel quel dans la base. On garde seulement une version « brouillée » (un hash) qu'on ne peut pas décoder. En PHP, on utilise `password_hash()` quand la personne s'inscrit, et `password_verify()` quand elle se connecte. Comme ça, même si la base est volée, les mots de passe ne sont pas lisibles. | OWASP, Password Storage : https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html ; PHP : https://www.php.net/manual/fr/function.password-hash.php |
+| Session ou jeton : quelle différence ? | Avec une session, les infos de la personne connectée restent sur le serveur, et le navigateur garde seulement un petit numéro dans un cookie. Avec un jeton, les infos sont dans le jeton lui-même, que le navigateur envoie à chaque fois. Nous choisissons la session : c'est plus simple pour un site PHP classique, et on peut couper l'accès tout de suite si on change le rôle ou désactive un compte. | OWASP, Session Management : https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html |
+| Authentification et autorisation : quelle différence ? Où vérifier les droits ? | L'authentification, c'est savoir qui est la personne (la connexion). L'autorisation, c'est savoir ce qu'elle a le droit de faire (son rôle). Les droits doivent être vérifiés sur le serveur, à chaque page. Cacher un bouton ne suffit pas, car quelqu'un peut taper l'adresse à la main. | OWASP, Authorization : https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html |
+| Que désigne une route ? Comment traiter une adresse inexistante ? | Une route relie une adresse (ex. `/clients`) à une fonction qui prépare la page. Si l'adresse n'existe pas, on affiche une page « 404 – Page introuvable ». Si la personne est connectée mais n'a pas le droit, on affiche « 403 – Accès interdit ». Dans Flight, la page 404 se règle avec `notFound` (déjà fait dans `routes.php`). | MDN, erreur 404 : https://developer.mozilla.org/fr/docs/Web/HTTP/Status/404 ; documentation FlightPHP : https://docs.flightphp.com |
+| Pagination côté client ou serveur ? Comment trier et filtrer sans tout charger ? | Côté client, on télécharge toutes les lignes puis on les découpe : c'est lent quand il y en a beaucoup. Côté serveur, la base ne renvoie que la page demandée, avec `LIMIT` et `OFFSET`. On trie et on filtre aussi dans la requête SQL (`ORDER BY`, `WHERE`). Nous paginons côté serveur, 10 clients par page. | SQLite, SELECT : https://www.sqlite.org/lang_select.html |
+| En quoi consiste le problème N+1 ? Comment réagir à un identifiant inexistant ? | C'est quand on fait 1 requête pour une liste, puis 1 requête de plus pour chaque ligne : 100 clients donnent 101 requêtes. On l'évite avec une jointure ou une seule requête groupée. Notre fiche client fait un nombre fixe de requêtes, quel que soit le nombre de commandes. Si l'identifiant n'existe pas, on répond par une page 404. | Laravel, « Eager Loading » (explique le N+1) : https://laravel.com/docs/eloquent-relationships#eager-loading |
+| Où valider les données ? Comment éviter le double envoi ? | On peut valider dans le navigateur pour aider la personne, mais il faut toujours valider sur le serveur, car le navigateur peut être contourné. Contre le double envoi, le formulaire contient un jeton utilisable une seule fois, et on redirige après l'enregistrement. | OWASP, Input Validation : https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html ; CSRF : https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html |
+| Suppression logique ou définitive ? Que devient une donnée liée ? | La suppression définitive efface la ligne. La suppression logique la marque seulement comme supprimée (`deleted_at`) : elle disparaît des listes mais reste en base. Nous choisissons la logique, pour garder l'historique des commandes. La base interdit aussi d'effacer un client qui a des commandes (`ON DELETE RESTRICT`). | SQLite, clés étrangères : https://www.sqlite.org/foreignkeys.html |
+
 
 ---
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+User (e-mail UNIQUE, rôle restreint par CHECK), Customer (propriétaires d'animaux, e-mail UNIQUE), Category (libellé UNIQUE), Product (actes et produits avec prix >= 0), Order (dossiers de passage rattachés à un client avec statut contrôlé par CHECK), OrderLine (lignes de commande avec quantite > 0, prix_unitaire >= 0 et UNIQUE(id_order, id_product)) et AuditLog (traçabilité des actions). Les clés étrangères sont activées à chaque connexion PDO via PRAGMA foreign_keys = ON, avec ON DELETE RESTRICT pour protéger l'historique et ON DELETE CASCADE uniquement entre Order et OrderLine. La suppression logique (deleted_at) est retenue sur Customer et Product afin de conserver intactes les factures passées, et prix_unitaire est copié sur OrderLine pour figer le tarif au moment de la commande.
 
 **Difficultés rencontrées :** …
 
@@ -122,17 +140,17 @@ D'abord l'url écrit dans le navigateur indique le projet, grace à .htaccess, l
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [x] | 10/12/26 | ETU 1 |
+| Pagination | [x] | 10/12/26 | ETU 2 |
+| Détail | [x] | 10/12/26 | ETU 1 |
+| Page 404 pour un identifiant inexistant | [x] | 10/12/26 | ETU 1 |
+| Formulaire de création avec validation côté serveur | [x] | 10/12/26 | ETU 2 |
+| Modification | [x] | 10/12/26 | ETU 2 |
+| Suppression avec confirmation | [x] | 10/12/26 | ETU 2 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+Le code est séparé en trois : le modèle (`CustomerModel`) contient le SQL, le contrôleur (`CustomerController`) fait le lien, les vues affichent. Un identifiant inexistant donne une page 404, et les erreurs de saisie s'affichent près du champ, avec la saisie conservée. La validation est faite sur le serveur (le navigateur peut être contourné), les requêtes sont préparées contre l'injection SQL et les vues utilisent `htmlspecialchars()`. Chaque formulaire a un jeton à usage unique contre le double envoi et les requêtes forgées. La suppression est logique (`deleted_at`) : les commandes du client sont conservées.
 
 ---
 

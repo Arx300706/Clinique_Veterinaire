@@ -1,5 +1,6 @@
 <?php
 
+use app\controllers\CustomerController;
 use app\middleware\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -19,6 +20,29 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/accueil', function() use ($app) {
 		$app->render('accueil', [ 'message' => 'Premiere route ok' ]);
 	});
+
+	$router->get('/test-db', function() use ($app) {
+		$db = $app->db();
+		$fk = $db->query('PRAGMA foreign_keys;')->fetchColumn();
+		$clients = $db->query('SELECT COUNT(*) FROM customers;')->fetchColumn();
+
+		$app->json([
+			'connexion' => 'OK',
+			'foreign_keys' => (int) $fk,
+			'nombre_clients' => (int) $clients,
+		]);
+	});
+
+	$router->get('/customers', [ CustomerController::class, 'index' ]);
+	// « create » doit être déclaré avant « @id », sinon il serait pris pour un identifiant
+	$router->get('/customers/create', [ CustomerController::class, 'createForm' ]);
+	$router->post('/customers/create', [ CustomerController::class, 'store' ]);
+	$router->get('/customers/@id', [ CustomerController::class, 'show' ]);
+	$router->get('/customers/@id/edit', [ CustomerController::class, 'editForm' ]);
+	$router->post('/customers/@id/edit', [ CustomerController::class, 'update' ]);
+	$router->get('/customers/@id/delete', [ CustomerController::class, 'confirmDelete' ]);
+	$router->post('/customers/@id/delete', [ CustomerController::class, 'delete' ]);
+	$router->get('/api/customers', [ CustomerController::class, 'getAll' ]);
 
 }, [SecurityHeadersMiddleware::class]);
 

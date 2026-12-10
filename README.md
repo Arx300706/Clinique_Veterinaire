@@ -30,11 +30,13 @@ cp app/config/config_sample.php app/config/config.php
 La base est un fichier SQLite : `database/clinique.sqlite` (non versionné, recréé à partir des scripts).
 
 ```bash
-sqlite3 database/clinique.sqlite < database/schema.sql   # tables
-sqlite3 database/clinique.sqlite < database/seed.sql     # données de démonstration
+php database/init.php          # supprime la base, la recrée, remet les données de démonstration (demande confirmation)
+php database/init.php --yes    # idem sans confirmation
 ```
 
-> Les scripts `schema.sql` et `seed.sql` sont en cours d'écriture (voir [TODO.md](TODO.md), phase 1.2).
+Le script repart **toujours de zéro** : ancien fichier supprimé, tables recréées depuis `schema.sql`, données remises depuis `seed.sql`. Le relancer ne crée donc jamais de doublons, mais il **efface** tout ce qui a été saisi à la main.
+
+> Les scripts sont dans `database/` : `schema.sql` (structure), `seed.sql` (données de démonstration), `init.php` (réinitialisation).
 > Les clés étrangères sont activées à chaque connexion (`PRAGMA foreign_keys = ON`, dans `app/config/services.php`).
 
 ## Lancement

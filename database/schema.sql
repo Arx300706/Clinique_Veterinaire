@@ -1,0 +1,92 @@
+-- Activation des clés étrangères dans SQLite
+PRAGMA foreign_keys = ON;
+
+-- Nettoyage préalable (ordre inverse des dépendances)
+DROP TABLE IF EXISTS audit_logs;
+DROP TABLE IF EXISTS order_lines;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS products;
+DROP TABLE IF EXISTS categories;
+DROP TABLE IF EXISTS customers;
+DROP TABLE IF EXISTS users;
+
+-- 1. Utilisateurs de l'application
+CREATE TABLE users (
+    id_user INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    mot_de_passe TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'utilisateur' CHECK (role IN ('visiteur', 'utilisateur', 'gestionnaire', 'administrateur')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. Clients (propriétaires d'animaux)
+CREATE TABLE customers (
+    id_customer INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    prenom TEXT NOT NULL,
+    email TEXT UNIQUE,
+    telephone TEXT NOT NULL,
+    adresse TEXT,
+    deleted_at TEXT DEFAULT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 3. Catégories de prestations et produits
+CREATE TABLE categories (
+    id_category INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL UNIQUE,
+    description TEXT
+);
+
+-- 4. Produits et actes vétérinaires
+CREATE TABLE products (
+    id_product INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    description TEXT,
+    prix REAL NOT NULL CHECK (prix >= 0),
+    id_categorie INTEGER NOT NULL,
+    deleted_at TEXT DEFAULT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_categorie) REFERENCES categories(id_category) ON DELETE RESTRICT
+);
+
+-- 5. Commandes / Dossiers de passage
+CREATE TABLE orders (
+    id_order INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_customer INTEGER NOT NULL,
+    id_user INTEGER NOT NULL,
+    date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    statut TEXT NOT NULL DEFAULT 'en_cours' CHECK (statut IN ('en_cours', 'validee', 'payee', 'annulee')),
+    FOREIGN KEY (id_customer) REFERENCES customers(id_customer) ON DELETE RESTRICT,
+    FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE RESTRICT
+);
+
+-- 6. Lignes de commande
+CREATE TABLE order_lines (
+    id_order_line INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_order INTEGER NOT NULL,
+    id_product INTEGER NOT NULL,
+    quantite INTEGER NOT NULL DEFAULT 1 CHECK (quantite > 0),
+    prix_unitaire REAL NOT NULL CHECK (prix_unitaire >= 0),
+    UNIQUE (id_order, id_product),
+    FOREIGN KEY (id_order) REFERENCES orders(id_order) ON DELETE CASCADE,
+    FOREIGN KEY (id_product) REFERENCES products(id_product) ON DELETE RESTRICT
+);
+
+-- 7. Journal des actions (niveau avancé)
+CREATE TABLE audit_logs (
+    id_audit_log INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_user INTEGER NOT NULL,
+    action TEXT NOT NULL,
+    date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    details TEXT,
+    FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE RESTRICT
+);
+
+-- Index utiles pour les recherches et filtres
+CREATE INDEX idx_customers_nom ON customers(nom);
+CREATE INDEX idx_products_categorie ON products(id_categorie);
+CREATE INDEX idx_orders_customer ON orders(id_customer);
+CREATE INDEX idx_orders_statut ON orders(statut);
+CREATE INDEX idx_orders_user ON orders(id_user);
