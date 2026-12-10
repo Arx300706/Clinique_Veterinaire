@@ -136,7 +136,7 @@ User (e-mail UNIQUE, rôle restreint par CHECK), Customer (propriétaires d'anim
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
+| Liste | [x] | 10/12/26 | ETU 1 |
 | Pagination | [ ] | … | … |
 | Détail | [ ] | … | … |
 | Page 404 pour un identifiant inexistant | [ ] | … | … |

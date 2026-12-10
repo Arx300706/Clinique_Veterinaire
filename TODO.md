@@ -100,7 +100,7 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 - [ ] Vues dans `app/views/customers/` (liste, détail, formulaire)
 
 **Les 7 fonctions du tableau**
-- [ ] **Liste** : `/customers` lue depuis la base, `deleted_at` vide uniquement
+- [x] **Liste** : `/customers` lue depuis la base, `deleted_at` vide uniquement
 - [ ] **Pagination** : `LIMIT/OFFSET` côté serveur, « Précédent / Suivant »
 - [ ] **Détail** : `/customers/@id` avec la fiche et ses commandes (affichage en lecture seule)
 - [ ] **Page 404 pour un identifiant inexistant** : `/customers/9999` ou `/customers/abc` → 404, jamais une erreur PHP

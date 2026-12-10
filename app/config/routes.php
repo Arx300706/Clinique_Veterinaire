@@ -1,5 +1,6 @@
 <?php
 
+use app\controllers\CustomerController;
 use app\middleware\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -31,6 +32,9 @@ $router->group('', function (Router $router) use ($app) {
 			'nombre_clients' => (int) $clients,
 		]);
 	});
+
+	$router->get('/customers', [ CustomerController::class, 'index' ]);
+	$router->get('/api/customers', [ CustomerController::class, 'getAll' ]);
 
 }, [SecurityHeadersMiddleware::class]);
 
