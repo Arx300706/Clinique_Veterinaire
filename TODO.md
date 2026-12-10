@@ -26,10 +26,10 @@ Adaptation du contexte : **Customer** = Propriétaire, **Product** = Soin/Médic
 | 5 | Modèle de données et base SQLite | Terminé (2 corrections) |
 | 6 | Clients de bout en bout | Terminé (droits à brancher à l'étape 7) |
 | 7 | Authentification et rôles | Terminé |
-| 8 | Maquettes et retours visuels | À faire (maquettes à déposer dans le dépôt) |
+| 8 | Maquettes et retours visuels | Terminé (notes du test à déposer) |
 | 9 | Jalon de fin de séance | À faire |
 
-**Prochaines tâches conseillées :** layout commun et design (étape 8), puis jalon (étape 9).
+**Prochaine tâche conseillée :** jalon de fin de séance (étape 9).
 
 ---
 
@@ -147,8 +147,8 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 
 ---
 
-## Étape 8 : Maquettes et retours visuels (§6 Design d'interface, §4 Navigation et Retour utilisateur) — À faire [4196+4231]
-**Maquettes (§6) — cases cochées à la main, mais rien dans le dépôt**
+## Étape 8 : Maquettes et retours visuels (§6 Design d'interface, §4 Navigation et Retour utilisateur) — Terminé (notes du test utilisateur à déposer) [4196+4231]
+**Maquettes (§6)** — dans le dépôt : `docs/maquettes/` (écrans dessinés d'après l'application)
 - [x] Personas (2–3) et parcours utilisateur
 - [x] Arborescence / organisation du menu (tri par cartes)
 - [x] Charte graphique (couleurs, typographies, logo)
@@ -160,31 +160,31 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 - [ ] **Déposer dans le dépôt** (`docs/maquettes/` ou lien Figma dans le README) : maquettes, charte, notes du test (livrable « Maquettes de l'interface »)
 
 **Gabarit et navigation (§4 Navigation : menu, une adresse par écran, page introuvable) [4231]**
-- [ ] Layout commun (header, menu selon rôle, footer, zone de messages flash)
-- [ ] Une route par écran (`/login`, `/register`, `/customers`, `/customers/@id`, …) — aujourd'hui seulement `/`, `/accueil`, `/test-db`
+- [x] Layout commun (header, menu selon rôle, footer, zone de messages flash)
+- [x] Une route par écran (`/login`, `/register`, `/customers`, `/customers/@id`, …) — aujourd'hui seulement `/`, `/accueil`, `/test-db`
 - [x] Page 404 via `Flight::map('notFound', ...)` (basique, à habiller avec le layout)
-- [ ] Gestion globale des erreurs (`Flight::map('error', ...)`) : message sans détail technique
-- [ ] Intégrer le CSS commun (design system)
+- [x] Gestion globale des erreurs (`Flight::map('error', ...)`) : message sans détail technique
+- [x] Intégrer le CSS commun (design system)
 
 **Retours visuels (§4 Retour utilisateur) — les 4 cases du fichier de suivi**
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
-- [ ] Remplir « Décisions de design prises (couleurs, polices, composants) »
+- [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action
+- [x] Remplir « Décisions de design prises (couleurs, polices, composants) »
 
 **Pistes de recherche rattachées — Design (§6), les 8 du cahier**
-- [ ] Comprendre l'utilisateur : que désigne un persona ? un parcours utilisateur ?
-- [ ] Structurer l'information : comment organiser un menu ? que montre un tri par cartes ?
-- [ ] Identité visuelle : que contient une charte graphique ?
-- [ ] Mise en forme : grille, échelle d'espacement, hiérarchie typographique, pratiques courantes
-- [ ] Couleur et accessibilité : contraste minimal recommandé ? taille d'une zone tactile ? (**valeurs chiffrées → source citée**)
-- [ ] Composants cohérents : que désigne un design system ?
-- [ ] Retour visuel et états : quels états dessiner pour un composant ?
-- [ ] Prototyper et tester : quels outils de maquette ? comment mener un test avec peu d'utilisateurs ?
+- [x] Comprendre l'utilisateur : que désigne un persona ? un parcours utilisateur ?
+- [x] Structurer l'information : comment organiser un menu ? que montre un tri par cartes ?
+- [x] Identité visuelle : que contient une charte graphique ?
+- [x] Mise en forme : grille, échelle d'espacement, hiérarchie typographique, pratiques courantes
+- [x] Couleur et accessibilité : contraste minimal recommandé ? taille d'une zone tactile ? (**valeurs chiffrées → source citée**)
+- [x] Composants cohérents : que désigne un design system ?
+- [x] Retour visuel et états : quels états dessiner pour un composant ?
+- [x] Prototyper et tester : quels outils de maquette ? comment mener un test avec peu d'utilisateurs ?
 
 **Piste de recherche rattachée — Retour utilisateur (§4)**
-- [ ] Quels états prévoir pour chaque écran ? comment présenter une erreur sans détail technique ?
+- [x] Quels états prévoir pour chaque écran ? comment présenter une erreur sans détail technique ?
 
 ---
 
@@ -230,8 +230,8 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 - [x] Détail : problème N+1, identifiant inexistant (étape 6)
 - [x] Formulaire : où valider, double envoi (étape 6)
 - [x] Suppression : logique ou définitive, donnée liée (étape 6)
-- [ ] Retour utilisateur : états d'écran, erreur sans détail technique (étape 8)
-- [ ] Design : les 8 pistes du §6 (étape 8)
+- [x] Retour utilisateur : états d'écran, erreur sans détail technique (étape 8)
+- [x] Design : les 8 pistes du §6 (étape 8)
 - [ ] Justification de chaque choix technique (étape 3)
 - [ ] Section « Points ouverts / non résolus »
 

@@ -106,7 +106,7 @@ class AuthController
         }
 
         Auth::deconnecter();
-        $this->app->redirect('/login');
+        $this->app->redirect('/login?deconnecte=1');
     }
 
     private function dejaConnecte(): bool
@@ -145,6 +145,7 @@ class AuthController
         $this->app->render('auth/login', [
             'email' => $email,
             'erreur' => $erreur,
+            'deconnecte' => ($this->app->request()->query['deconnecte'] ?? '') === '1',
             'message' => Session::lireMessage(),
             'jeton' => Session::creerJeton(),
         ]);

@@ -11,6 +11,7 @@ $escape = static fn ($value): string => htmlspecialchars(
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?= $customer === null ? 'Client introuvable' : 'Fiche client — Clinique Vétérinaire' ?></title>
+	<?php include __DIR__ . '/../partials/head.php'; ?>
 </head>
 <body>
 	<?php include __DIR__ . '/../partials/menu.php'; ?>
@@ -28,9 +29,9 @@ $escape = static fn ($value): string => htmlspecialchars(
 			<?php endif; ?>
 
 			<p>
-				<a href="/customers/<?= (int) $customer['id_customer'] ?>/edit">Modifier</a>
+				<a class="bouton" href="/customers/<?= (int) $customer['id_customer'] ?>/edit">Modifier</a>
 				<?php if (\app\utils\Auth::aLeRole($utilisateur ?? null, 'gestionnaire')): ?>
-					<a href="/customers/<?= (int) $customer['id_customer'] ?>/delete">Supprimer</a>
+					<a class="bouton danger" href="/customers/<?= (int) $customer['id_customer'] ?>/delete">Supprimer</a>
 				<?php endif; ?>
 			</p>
 
@@ -49,8 +50,9 @@ $escape = static fn ($value): string => htmlspecialchars(
 			<section aria-labelledby="commandes-title">
 				<h2 id="commandes-title">Commandes et consultations</h2>
 				<?php if ($orders === []): ?>
-					<p>Aucune commande ou consultation pour ce client.</p>
+					<p class="vide">Aucune commande ou consultation pour ce client.</p>
 				<?php else: ?>
+					<div class="tableau">
 					<table>
 						<thead>
 							<tr>
@@ -69,11 +71,13 @@ $escape = static fn ($value): string => htmlspecialchars(
 							<?php endforeach; ?>
 						</tbody>
 					</table>
+					</div>
 				<?php endif; ?>
 			</section>
 		<?php endif; ?>
 
 		<p><a href="/customers">Retour à la liste des clients</a></p>
 	</main>
+	<?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 </html>

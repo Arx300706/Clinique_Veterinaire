@@ -14,13 +14,15 @@ $champs = [
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Inscription — Clinique Vétérinaire</title>
+	<?php include __DIR__ . '/../partials/head.php'; ?>
 </head>
 <body>
-	<main>
+	<?php include __DIR__ . '/../partials/menu.php'; ?>
+	<main class="etroit">
 		<h1>Créer un compte</h1>
 
 		<?php if (!empty($message)): ?>
-			<p role="status"><strong>Attention :</strong> <?= $escape($message['texte']) ?></p>
+			<p role="alert"><strong>Attention :</strong> <?= $escape($message['texte']) ?></p>
 		<?php endif; ?>
 		<?php if ($errors !== []): ?>
 			<p role="alert">Le formulaire contient des erreurs.</p>
@@ -33,7 +35,8 @@ $champs = [
 					<label for="<?= $nom ?>"><?= $libelle ?></label><br>
 					<?php /* un mot de passe n'est jamais réaffiché */ ?>
 					<input id="<?= $nom ?>" name="<?= $nom ?>" type="<?= $type ?>" required autocomplete="<?= $auto ?>"
-						value="<?= $type === 'password' ? '' : $escape($data[$nom]) ?>">
+						value="<?= $type === 'password' ? '' : $escape($data[$nom]) ?>"
+						<?= isset($errors[$nom]) ? 'aria-invalid="true"' : '' ?>>
 					<?php if (isset($errors[$nom])): ?>
 						<br><strong>Erreur : <?= $escape($errors[$nom]) ?></strong>
 					<?php endif; ?>
@@ -44,5 +47,6 @@ $champs = [
 
 		<p><a href="/login">J’ai déjà un compte</a></p>
 	</main>
+	<?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 </html>
