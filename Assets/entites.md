@@ -42,6 +42,7 @@
 | `nom` | `TEXT` | — | `NOT NULL` | Nom du produit ou de l'acte (ex. *Consultation*, *Vaccin*, *Détartrage*) |
 | `description` | `TEXT` | — | `NULL` (optionnel) | Description détaillée |
 | `prix` | `REAL` | — | `NOT NULL`, `CHECK (prix >= 0)` | Tarif unitaire actuel |
+| `stock` | `INTEGER` | — | `NULL` autorisé (acte), `CHECK (stock >= 0)` | Quantité disponible |
 | `id_categorie` | `INTEGER` | `FOREIGN KEY` | `NOT NULL`, `REFERENCES Category(id_category) ON DELETE RESTRICT` | Catégorie de rattachement |
 | `deleted_at` | `TEXT` | — | `DEFAULT NULL` | Horodatage de suppression logique |
 

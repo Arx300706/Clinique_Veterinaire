@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | mioraduroc |
+| ETU 1 (numéro étudiant du membre 1) | 4231 |
+| Membre 2 (user git) | Arx300706 |
+| ETU 2 (numéro étudiant du membre 2) | 4196 |
+| Contexte choisi (gargote, papeterie, autre) | autre (clinique vétérinaire) |
+| Nom du projet | Clinique Vétérinaire |
+| Adresse du dépôt Git | https://github.com/Arx300706/Clinique_Veterinaire |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,13 +22,13 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [ ] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [x] Les rôles et la protection des routes fonctionnent
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** pas de limite sur les tentatives de connexion ; écrans pas encore essayés sur téléphone ; branches `dev` et `main` à resynchroniser (l'étape 9 a été fusionnée dans `main`).
 
 ---
 
@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
+| 1 | Produits et catégories | Terminé | 10/12/26 |
 | 2 | Commandes et lignes de commande | À faire | … |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
@@ -53,15 +53,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 10/12/26 | les deux |
+| Liste des produits avec leur catégorie | [x] | 10/12/26 | ETU 2 |
+| Détail d'un produit | [x] | 10/12/26 | ETU 2 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 10/12/26 | ETU 2 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 10/12/26 | ETU 2 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+Chaque produit a une seule catégorie obligatoire (`id_categorie`, clé étrangère `ON DELETE RESTRICT` : on ne peut pas supprimer une catégorie encore utilisée). Le prix est obligatoire et `CHECK (prix >= 0)`. Le stock est `CHECK (stock >= 0)` et peut être vide : un acte (consultation, détartrage) n'a pas de stock, ce qui est différent d'un article en rupture (0). Ces règles sont aussi vérifiées dans le contrôleur pour afficher un message clair. La liste utilise une jointure, donc une seule requête pour les produits et leurs catégories.
 
 ---
 
@@ -223,7 +223,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 | Claude (Claude Code) | Coder les produits et catégories et remplir le suivi | Test par script sur une copie du projet : droits (403), 404, saisie invalide, double envoi, création et modification | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

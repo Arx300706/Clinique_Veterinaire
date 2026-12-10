@@ -54,7 +54,7 @@ a:hover { color: var(--primaire-fonce); }
 :focus-visible { outline: 3px solid var(--primaire); outline-offset: 2px; }
 
 label { font-weight: 600; }
-input {
+input, select, textarea {
 	width: 100%;
 	min-height: 44px;
 	padding: 8px 12px;
@@ -62,7 +62,7 @@ input {
 	border: 1px solid var(--bordure);
 	border-radius: 6px;
 }
-input[aria-invalid="true"] { border: 2px solid var(--erreur); }
+[aria-invalid="true"] { border: 2px solid var(--erreur); }
 form p > strong { color: var(--erreur); }
 
 button, a.bouton {
