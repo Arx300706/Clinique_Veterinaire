@@ -51,13 +51,13 @@
 
 ## Étape 1 : Produits et catégories
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| Fonction | Fait | Date | Réalisé par (ETU 1,  ou les deux) |
 |---|---|---|---|
 | Tables `Category` et `Product` ajoutées au schéma | [x] | 10/12/26 | les deux |
-| Liste des produits avec leur catégorie | [x] | 10/12/26 | ETU 2 |
-| Détail d'un produit | [x] | 10/12/26 | ETU 2 |
-| Création et modification d'un produit (prix, stock, catégorie) | [x] | 10/12/26 | ETU 2 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 10/12/26 | ETU 2 |
+| Liste des produits avec leur catégorie | [x] | 10/12/26 | ETU 1 |
+| Détail d'un produit | [x] | 10/12/26 | ETU 1 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 10/12/26 | ETU 1 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 10/12/26 | ETU 1 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -67,16 +67,16 @@ Chaque produit a une seule catégorie obligatoire (`id_categorie`, clé étrang�
 
 ## Étape 2 : Commandes et lignes de commande
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| Fonction | Fait | Date | Réalisé par (ETU 1 ou les deux) |
 |---|---|---|---|
 | Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 10/12/26 | les deux |
-| Création d'une commande avec plusieurs lignes | [x] | 10/12/26 | ETU 2 |
-| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 10/12/26 | ETU 2 |
-| Total de la commande recalculé à chaque modification des lignes | [x] | 10/12/26 | ETU 2 |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 10/12/26 | ETU 2 |
-| Liste et détail d'une commande avec le client et les lignes | [x] | 10/12/26 | ETU 2 |
-| Un utilisateur ne modifie que ses propres commandes | [x] | 10/12/26 | ETU 2 |
-| Annulation d'une commande par le gestionnaire | [x] | 10/12/26 | ETU 2 |
+| Création d'une commande avec plusieurs lignes | [x] | 10/12/26 | ETU 1 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 10/12/26 | ETU 1 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 10/12/26 | ETU 1 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 10/12/26 | ETU 1 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 10/12/26 | ETU 1 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 10/12/26 | ETU 1 |
+| Annulation d'une commande par le gestionnaire | [x] | 10/12/26 | ETU 1 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
