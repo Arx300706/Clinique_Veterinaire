@@ -24,6 +24,7 @@ $champs = [
 	<title><?= $titre ?> — Clinique Vétérinaire</title>
 </head>
 <body>
+	<?php include __DIR__ . '/../partials/menu.php'; ?>
 	<main>
 		<h1><?= $titre ?></h1>
 

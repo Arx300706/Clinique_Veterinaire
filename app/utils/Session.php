@@ -6,15 +6,30 @@ namespace app\utils;
 /**
  * Petite aide autour de la session PHP :
  * - jeton de formulaire à usage unique (protège contre le CSRF et le double envoi) ;
+ * - jeton CSRF stable pour la déconnexion (présent sur toutes les pages) ;
  * - message « flash » affiché une seule fois après une redirection.
  */
 class Session
 {
-	private static function demarrer(): void
+	public static function demarrer(): void
 	{
 		if (session_status() !== PHP_SESSION_ACTIVE) {
-			session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax']);
+			session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax', 'use_strict_mode' => true]);
 		}
+	}
+
+	public static function jetonCsrf(): string
+	{
+		self::demarrer();
+
+		return $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+	}
+
+	public static function verifierCsrf(mixed $jeton): bool
+	{
+		self::demarrer();
+
+		return is_string($jeton) && isset($_SESSION['csrf']) && hash_equals($_SESSION['csrf'], $jeton);
 	}
 
 	/** Crée un jeton à mettre dans un champ caché du formulaire. */

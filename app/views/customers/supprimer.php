@@ -14,6 +14,7 @@ $idClient = (int) $customer['id_customer'];
 	<title>Supprimer un client — Clinique Vétérinaire</title>
 </head>
 <body>
+	<?php include __DIR__ . '/../partials/menu.php'; ?>
 	<main>
 		<h1>Supprimer ce client ?</h1>
 		<p>Vous allez supprimer <strong><?= $escape($customer['prenom']) ?> <?= $escape($customer['nom']) ?></strong>.</p>

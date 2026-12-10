@@ -13,6 +13,7 @@ $escape = static fn ($value): string => htmlspecialchars(
 	<title><?= $customer === null ? 'Client introuvable' : 'Fiche client — Clinique Vétérinaire' ?></title>
 </head>
 <body>
+	<?php include __DIR__ . '/../partials/menu.php'; ?>
 	<main>
 		<?php if ($customer === null): ?>
 			<h1>404 — Client introuvable</h1>
@@ -28,7 +29,9 @@ $escape = static fn ($value): string => htmlspecialchars(
 
 			<p>
 				<a href="/customers/<?= (int) $customer['id_customer'] ?>/edit">Modifier</a>
-				<a href="/customers/<?= (int) $customer['id_customer'] ?>/delete">Supprimer</a>
+				<?php if (\app\utils\Auth::aLeRole($utilisateur ?? null, 'gestionnaire')): ?>
+					<a href="/customers/<?= (int) $customer['id_customer'] ?>/delete">Supprimer</a>
+				<?php endif; ?>
 			</p>
 
 			<section aria-labelledby="coordonnees-title">
