@@ -25,11 +25,11 @@ Adaptation du contexte : **Customer** = Propriétaire, **Product** = Soin/Médic
 | 4 | Cahier des charges, rôles, pistes de recherche | Terminé (pistes à poursuivre) |
 | 5 | Modèle de données et base SQLite | Terminé (2 corrections) |
 | 6 | Clients de bout en bout | Terminé (droits à brancher à l'étape 7) |
-| 7 | Authentification et rôles | À faire |
+| 7 | Authentification et rôles | Terminé |
 | 8 | Maquettes et retours visuels | À faire (maquettes à déposer dans le dépôt) |
 | 9 | Jalon de fin de séance | À faire |
 
-**Prochaines tâches conseillées :** connexion et rôles (étape 7), puis layout commun (étape 8).
+**Prochaines tâches conseillées :** layout commun et design (étape 8), puis jalon (étape 9).
 
 ---
 
@@ -125,23 +125,23 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 
 ---
 
-## Étape 7 : Authentification et rôles (§3, §4 Authentification et Autorisation) — À faire [4196]
+## Étape 7 : Authentification et rôles (§3, §4 Authentification et Autorisation) — Terminé [4196]
 **Les 5 fonctions du tableau**
-- [ ] **Inscription** (validation, `password_hash`) — rôle `utilisateur` forcé
-- [ ] **Connexion avec mot de passe haché** (`password_verify`, `session_regenerate_id`)
-- [ ] **Déconnexion** (destruction de la session)
-- [ ] **Protection des pages selon le rôle** : middleware `requireLogin` (redirige vers `/login`) et `requireRole(...)`
-- [ ] **Contrôle des droits sur chaque route** (côté serveur), y compris la suppression d'un client réservée au gestionnaire et à l'administrateur
+- [x] **Inscription** (validation, `password_hash`) — rôle `utilisateur` forcé
+- [x] **Connexion avec mot de passe haché** (`password_verify`, `session_regenerate_id`)
+- [x] **Déconnexion** (destruction de la session)
+- [x] **Protection des pages selon le rôle** : middleware `requireLogin` (redirige vers `/login`) et `requireRole(...)`
+- [x] **Contrôle des droits sur chaque route** (côté serveur), y compris la suppression d'un client réservée au gestionnaire et à l'administrateur
 
 **Compléments**
 - [x] Table `users` (nom, e-mail unique, mot de passe hashé, rôle) et comptes de démo dans le seed
-- [ ] Page « 403 – Accès interdit »
-- [ ] Masquer les liens/boutons interdits dans les vues (en plus du contrôle serveur)
-- [ ] Protection CSRF sur les formulaires
-- [ ] Limitation des tentatives de connexion (optionnel)
+- [x] Page « 403 – Accès interdit »
+- [x] Masquer les liens/boutons interdits dans les vues (en plus du contrôle serveur)
+- [x] Protection CSRF sur les formulaires
+- [ ] Limitation des tentatives de connexion (optionnel, **non fait**)
 
 **À rédiger dans le fichier de suivi**
-- [ ] Test de sécurité réalisé (ex. changer l'identifiant dans l'adresse, ouvrir une page réservée avec un simple utilisateur) et résultat
+- [x] Test de sécurité réalisé (ex. changer l'identifiant dans l'adresse, ouvrir une page réservée avec un simple utilisateur) et résultat
 
 *(Les pistes Authentification et Autorisation sont déjà traitées à l'étape 4.)*
 

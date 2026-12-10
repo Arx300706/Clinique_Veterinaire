@@ -8,5 +8,6 @@
 <body>
 	<h1><?= htmlspecialchars($message ?? 'Clinique Vétérinaire') ?></h1>
 	<p>Application de gestion – FlightPHP + SQLite.</p>
+	<p><a href="/login">Se connecter</a> — <a href="/register">Créer un compte</a></p>
 </body>
 </html>

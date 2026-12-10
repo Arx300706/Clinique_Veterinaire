@@ -14,6 +14,7 @@ $escape = static fn ($value): string => htmlspecialchars(
 	<title>Clients — Clinique Vétérinaire</title>
 </head>
 <body>
+	<?php include __DIR__ . '/../partials/menu.php'; ?>
 	<main>
 		<h1>Liste des clients</h1>
 		<?php if (!empty($message)): ?>

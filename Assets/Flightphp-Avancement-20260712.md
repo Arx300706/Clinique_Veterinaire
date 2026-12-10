@@ -29,7 +29,7 @@
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 08/12/26 |
 | 5 | Modèle de données et base SQLite | Terminé | 08/12/26 |
 | 6 | Première entité de bout en bout (clients) | Terminé | 10/12/26 |
-| 7 | Authentification et rôles | À faire | 08/12/26 |
+| 7 | Authentification et rôles | Terminé | 10/12/26 |
 | 8 | Maquettes et retours visuels | À faire | 08/12/26 |
 | 9 | Jalon de fin de séance | À faire | 08/12/26 |
 
@@ -158,15 +158,15 @@ Le code est séparé en trois : le modèle (`CustomerModel`) contient le SQL, le
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [x] | 10/12/26 | ETU 2 |
+| Connexion avec mot de passe haché | [x] | 10/12/26 | ETU 2 |
+| Déconnexion | [x] | 10/12/26 | ETU 2 |
+| Protection des pages selon le rôle | [x] | 10/12/26 | ETU 2 |
+| Contrôle des droits sur chaque route | [x] | 10/12/26 | ETU 2 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+Avec un compte « utilisateur », nous avons ouvert `/customers/1/delete` et envoyé la requête de suppression à la main : page 403, le client n'est pas supprimé. Sans être connecté, `/customers` et `/api/customers` renvoient vers la connexion. À l'inscription, nous avons ajouté `role=administrateur` à la requête : le compte créé reste « utilisateur ». Un rôle retiré dans la base s'applique dès la page suivante.
 
 ---
 
