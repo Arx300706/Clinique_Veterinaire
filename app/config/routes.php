@@ -4,6 +4,7 @@ use app\controllers\AuthController;
 use app\controllers\CustomerController;
 use app\controllers\OrderController;
 use app\controllers\ProductController;
+use app\controllers\TrashController;
 use app\middleware\AuthMiddleware;
 use app\middleware\RoleMiddleware;
 use app\middleware\SecurityHeadersMiddleware;
@@ -72,6 +73,22 @@ $router->group('', function (Router $router) use ($app) {
 			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
 		$router->post('/orders/@id/cancel', [ OrderController::class, 'cancel' ])
 			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
+
+		// Suppression logique (gestionnaire), puis définitive depuis la corbeille (administrateur)
+		$router->get('/products/@id/delete', [ ProductController::class, 'confirmDelete' ])
+			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
+		$router->post('/products/@id/delete', [ ProductController::class, 'delete' ])
+			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
+		$router->get('/orders/@id/delete', [ OrderController::class, 'confirmDelete' ])
+			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
+		$router->post('/orders/@id/delete', [ OrderController::class, 'delete' ])
+			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
+		$router->get('/trash', [ TrashController::class, 'index' ])
+			->addMiddleware(new RoleMiddleware($app, 'administrateur'));
+		$router->get('/trash/@type/@id/delete', [ TrashController::class, 'confirm' ])
+			->addMiddleware(new RoleMiddleware($app, 'administrateur'));
+		$router->post('/trash/@type/@id/delete', [ TrashController::class, 'destroy' ])
+			->addMiddleware(new RoleMiddleware($app, 'administrateur'));
 	}, [ AuthMiddleware::class ]);
 
 }, [SecurityHeadersMiddleware::class]);

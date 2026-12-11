@@ -55,6 +55,16 @@ Notes : changer le mot de passe ou l'e-mail exige de saisir le mot de passe actu
 
 Un produit déjà utilisé dans une commande n'est pas supprimé définitivement : il est désactivé (voir §5).
 
+### Suppression et données liées
+
+La suppression normale (gestionnaire) remplit `deleted_at`. La suppression définitive (administrateur, depuis la corbeille) suit ces règles :
+
+| Élément | Données liées | Règle |
+|---|---|---|
+| Client | commandes | **bloquée** tant qu'une commande existe, même supprimée |
+| Produit | lignes de commande | **bloquée** tant qu'il figure dans une ligne |
+| Commande (brouillon ou annulée seulement) | ses lignes | **cascade** : les lignes partent avec elle |
+
 ### 2.4 Commandes (consultations / factures)
 
 | Page / action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
@@ -75,7 +85,8 @@ Condition 🔸 : l'utilisateur ne modifie que **les commandes qu'il a créées**
 |---|:-:|:-:|:-:|:-:|
 | Tableau de bord (indicateurs et graphique) | ❌ | ❌ | ✅ | ✅ |
 | Historique des modifications d'une fiche (niveau 3) | ❌ | ❌ | ✅ | ✅ |
-| Corbeille : voir et restaurer (niveau 3) | ❌ | ❌ | ✅ | ✅ |
+| Corbeille : voir et supprimer définitivement | ❌ | ❌ | ❌ | ✅ |
+| Corbeille : restaurer (niveau 3) | ❌ | ❌ | ✅ | ✅ |
 | Journal des actions, `AuditLog` (niveau 3) | ❌ | ❌ | ❌ | ✅ |
 
 ### 2.6 Administration des comptes
@@ -104,7 +115,7 @@ Principe : on **masque** ce qui est interdit (confort), mais le serveur **vérif
 | Commandes | — | ✅ | ✅ | ✅ |
 | Produits | — | ✅ (lecture) | ✅ | ✅ |
 | Catégories | — | — | ✅ | ✅ |
-| Corbeille | — | — | ✅ | ✅ |
+| Corbeille | — | — | — | ✅ |
 | Utilisateurs (comptes) | — | — | — | ✅ |
 | Journal des actions | — | — | — | ✅ |
 | Mon profil | — | ✅ | ✅ | ✅ |
@@ -143,7 +154,7 @@ Mise en œuvre prévue (FlightPHP) :
 | `/orders/@id/edit` | GET, POST | Utilisateur (+ condition 🔸) |
 | `/orders/@id/cancel`, `/orders/@id/delete` | POST | Gestionnaire |
 | `/dashboard` | GET | Gestionnaire |
-| `/trash/*` | GET, POST | Gestionnaire |
+| `/trash/*` | GET, POST | Administrateur |
 | `/users/*` | GET, POST | Administrateur |
 | `/audit` | GET | Administrateur |
 

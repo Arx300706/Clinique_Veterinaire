@@ -75,6 +75,7 @@ class OrderController
             'peutModifier' => OrderRules::peutModifier($user, $order),
             'suivant' => OrderRules::statutSuivant($user, $order),
             'peutAnnuler' => OrderRules::peutAnnuler($user, $order),
+            'peutSupprimer' => OrderRules::peutSupprimer($user, $order),
             'message' => Session::lireMessage(),
             'jeton' => Session::creerJeton(),
         ]);
@@ -216,6 +217,50 @@ class OrderController
         }
 
         $this->appliquer((int) $id, $order['statut'], 'cancelled');
+    }
+
+    /** GET /orders/@id/delete : page de confirmation */
+    public function confirmDelete(string $id): void
+    {
+        $order = $this->find($id);
+        if ($order === null) {
+            $this->introuvable();
+            return;
+        }
+        if (!OrderRules::peutSupprimer($this->utilisateur(), $order)) {
+            $this->interdit();
+            return;
+        }
+
+        $this->app->render('confirmation', [
+            'titre' => 'Supprimer la commande n° ' . (int) $id . ' ?',
+            'texte' => 'Elle disparaîtra des listes et de la fiche du client.',
+            'action' => '/orders/' . (int) $id . '/delete',
+            'bouton' => 'Oui, supprimer',
+            'retour' => '/orders/' . (int) $id,
+            'jeton' => Session::creerJeton(),
+        ]);
+    }
+
+    /** POST /orders/@id/delete */
+    public function delete(string $id): void
+    {
+        $order = $this->find($id);
+        if ($order === null) {
+            $this->introuvable();
+            return;
+        }
+        if (!OrderRules::peutSupprimer($this->utilisateur(), $order)) {
+            $this->interdit();
+            return;
+        }
+        if (!$this->checkToken('/orders/' . (int) $id)) {
+            return;
+        }
+
+        $this->model()->softDelete((int) $id);
+        Session::ajouterMessage('succes', 'La commande a été supprimée.');
+        $this->app->redirect('/orders');
     }
 
     private function appliquer(int $id, string $ancien, string $nouveau): void

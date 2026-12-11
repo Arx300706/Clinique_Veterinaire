@@ -33,6 +33,12 @@ class OrderRules
         return Auth::aLeRole($utilisateur, 'gestionnaire') && in_array($order['statut'], ['draft', 'validated'], true);
     }
 
+    /** Une commande validée ou livrée fait partie de l'historique : il faut d'abord l'annuler. */
+    public static function peutSupprimer(?array $utilisateur, array $order): bool
+    {
+        return Auth::aLeRole($utilisateur, 'gestionnaire') && in_array($order['statut'], ['draft', 'cancelled'], true);
+    }
+
     private static function estAuteur(?array $utilisateur, array $order): bool
     {
         return $utilisateur !== null && (int) $utilisateur['id_user'] === (int) $order['id_user'];

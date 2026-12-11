@@ -69,6 +69,10 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 			<p><a class="bouton danger" href="/orders/<?= (int) $order['id_order'] ?>/cancel">Annuler la commande</a></p>
 		<?php endif; ?>
 
+		<?php if ($peutSupprimer): ?>
+			<p><a class="bouton danger" href="/orders/<?= (int) $order['id_order'] ?>/delete">Supprimer la commande</a></p>
+		<?php endif; ?>
+
 		<p><a href="/orders">Retour à la liste des commandes</a></p>
 	</main>
 	<?php include __DIR__ . '/../partials/footer.php'; ?>

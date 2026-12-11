@@ -40,7 +40,7 @@
 | 2 | Commandes et lignes de commande | Terminé | 10/12/26 |
 | 3 | Tri, recherche et filtres | Terminé | 11/12/26 |
 | 4 | Formulaires complets | Terminé | 11/12/26 |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 5 | Suppression logique et suppression définitive | Terminé | 11/12/26 |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
@@ -136,15 +136,16 @@ Le modèle ajoute la condition au `WHERE` avec une valeur liée (`o.statut = :st
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+La suppression normale (gestionnaire ou administrateur) remplit `deleted_at` sur les clients, les produits et les commandes : la ligne disparaît des listes, des recherches et des fiches, mais reste en base. La suppression définitive se fait depuis la page « Corbeille », réservée à l'administrateur.
+Données liées : **blocage** pour un client qui a encore des commandes et pour un produit présent dans une ligne de commande, afin de ne pas casser l'historique (les clés étrangères `ON DELETE RESTRICT` le garantissent aussi en base) ; **cascade** entre une commande et ses lignes, qui n'ont pas de sens sans elle. Seules les commandes en brouillon ou annulées peuvent être supprimées. La règle est aussi décrite dans `docs/ROLES-ET-DROITS.md`.
 
 ---
 
@@ -241,6 +242,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 2 | Claude (Claude Code) | Coder les commandes et leurs lignes et remplir le suivi | Test par script sur une copie du projet : total, prix figé, statuts, droits entre deux utilisateurs, saisie invalide | … |
 | 3 | Claude (Claude Code) | Coder le tri, la recherche et les filtres et remplir le suivi | Test par script des filtres et cas limites, mesure avec 100 000 lignes, essai de la recherche dans Chrome sans fenêtre | … |
 | 4 | GitHub Copilot | Compléter et expliquer la validation des formulaires, documenter l’étape | Tests HTTP des erreurs de connexion, inscription, client, produit et commande ; rejeu d’un POST valide contrôlé en base ; vérification PHP `-l` | Les contrôleurs et vues existants ont été conservés ; ajout d’erreurs liées aux champs pour la connexion et les commandes, règles serveur complémentaires et documentation dans `Assets/Etape-4-Formulaires.md` |
+| 5 | Claude (Claude Code) | Coder la suppression logique, la corbeille et la suppression définitive, et remplir le suivi | Test par script : droits (403), listes et recherches, blocages, cascade, clés étrangères | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
