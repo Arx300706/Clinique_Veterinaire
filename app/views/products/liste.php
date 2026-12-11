@@ -15,12 +15,6 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 	<?php include __DIR__ . '/../partials/menu.php'; ?>
 	<main>
 		<h1>Produits et soins</h1>
-		<?php if (!empty($message)): ?>
-			<p role="<?= $message['type'] === 'erreur' ? 'alert' : 'status' ?>">
-				<strong><?= $message['type'] === 'erreur' ? 'Erreur' : 'Succès' ?> :</strong> <?= $escape($message['texte']) ?>
-			</p>
-		<?php endif; ?>
-
 		<?php if (\app\utils\Auth::aLeRole($utilisateur ?? null, 'gestionnaire')): ?>
 			<p><a class="bouton" href="/products/create">Nouveau produit</a></p>
 		<?php endif; ?>
@@ -47,7 +41,8 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 		<?php if ($products === [] && $filtre): ?>
 			<p class="vide">Aucun résultat ne correspond à votre recherche. <a href="/products">Effacer la recherche et les filtres</a></p>
 		<?php elseif ($products === []): ?>
-			<p class="vide">Aucun produit à afficher pour le moment.</p>
+			<p class="vide">Aucun produit à afficher pour le moment.
+				<?= \app\utils\Auth::aLeRole($utilisateur ?? null, 'gestionnaire') ? 'Utilisez « Nouveau produit » pour en ajouter un.' : 'Demandez à un gestionnaire d’en ajouter.' ?></p>
 		<?php else: ?>
 			<div class="tableau">
 			<table>

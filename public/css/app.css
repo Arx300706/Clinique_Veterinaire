@@ -63,7 +63,7 @@ input, select, textarea {
 	border-radius: 6px;
 }
 [aria-invalid="true"] { border: 2px solid var(--erreur); }
-form p > strong { color: var(--erreur); }
+form p > strong[id^="erreur"] { color: var(--erreur); }
 
 button, a.bouton {
 	display: inline-flex;
@@ -157,6 +157,16 @@ th a { display: inline-block; padding: 8px 0; white-space: nowrap; }
 .graphique-texte { fill: var(--discret); font: 12px system-ui, sans-serif; }
 details { margin-top: 16px; }
 summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 600; }
+
+/* Message après une action et fil d'Ariane */
+.flash, .ariane { max-width: 960px; margin: 16px auto 0; }
+.flash + main, .ariane + main { margin-top: 12px; }
+.ariane ol { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0; padding: 0 8px; list-style: none; }
+.ariane li + li::before { content: "›"; margin: 0 8px; color: var(--discret); }
+.ariane li { display: flex; align-items: center; min-height: 40px; }
+#resultats[aria-busy="true"] { opacity: 0.6; }
+#resultats[aria-busy="true"]::before { content: "Chargement…"; display: block; font-weight: 600; }
+@media (max-width: 600px) { .flash, .ariane { margin: 8px 12px; } }
 
 /* Menu principal et pied de page */
 header nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }

@@ -6,6 +6,9 @@ $retour = $id === null ? '/products' : '/products/' . (int) $id;
 $invalide = static fn (string $nom): string => isset($errors[$nom]) ? 'aria-invalid="true" aria-describedby="erreur-' . $nom . '"' : '';
 $erreur = static fn (string $nom): string => isset($errors[$nom])
 	? '<br><strong id="erreur-' . $nom . '">Erreur : ' . $escape($errors[$nom]) . '</strong>' : '';
+$ariane = ['Produits et soins' => \app\utils\Liste::derniere('/products')]
+	+ ($id === null ? [] : ['Fiche' => '/products/' . (int) $id])
+	+ [$titre => null];
 ?>
 <!DOCTYPE html>
 <html lang="fr">

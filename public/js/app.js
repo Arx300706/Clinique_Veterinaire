@@ -23,6 +23,8 @@ if (filtres) {
 		[...params].forEach(([nom, valeur]) => { if (valeur === '') params.delete(nom); });
 		const url = `${filtres.getAttribute('action')}?${params}`;
 
+		document.getElementById('resultats').setAttribute('aria-busy', 'true');
+
 		try {
 			const reponse = await fetch(url, { signal: requete.signal });
 			const page = new DOMParser().parseFromString(await reponse.text(), 'text/html');

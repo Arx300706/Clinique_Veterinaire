@@ -17,12 +17,6 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 	<?php include __DIR__ . '/../partials/menu.php'; ?>
 	<main>
 		<h1>Commandes</h1>
-		<?php if (!empty($message)): ?>
-			<p role="<?= $message['type'] === 'erreur' ? 'alert' : 'status' ?>">
-				<strong><?= $message['type'] === 'erreur' ? 'Erreur' : 'Succès' ?> :</strong> <?= $escape($message['texte']) ?>
-			</p>
-		<?php endif; ?>
-
 		<p><a class="bouton" href="/orders/create">Nouvelle commande</a></p>
 		<form class="filtres" method="get" action="/orders" role="search">
 			<label>Recherche
@@ -53,7 +47,7 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 		<?php if ($orders === [] && $filtre): ?>
 			<p class="vide">Aucun résultat ne correspond à votre recherche. <a href="/orders">Effacer la recherche et les filtres</a></p>
 		<?php elseif ($orders === []): ?>
-			<p class="vide">Aucune commande pour le moment.</p>
+			<p class="vide">Aucune commande pour le moment. Utilisez « Nouvelle commande » pour en créer une.</p>
 		<?php else: ?>
 			<div class="tableau">
 			<table>

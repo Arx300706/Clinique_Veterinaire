@@ -32,3 +32,5 @@
 		</form>
 	<?php endif; ?>
 </header>
+<?php include __DIR__ . '/ariane.php'; ?>
+<?php include __DIR__ . '/message.php'; ?>

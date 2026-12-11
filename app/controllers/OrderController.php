@@ -48,6 +48,8 @@ class OrderController
         $page = ctype_digit($page) ? (int) $page : 1;
         $page = min(max($page, 1), $nbPages);
 
+        Liste::memoriser('/orders', $filtres + ['tri' => $tri, 'ordre' => $ordre, 'page' => $page]);
+
         $this->app->render('orders/liste', [
             'orders' => $model->getPage(self::PAR_PAGE, ($page - 1) * self::PAR_PAGE, $filtres, $tri, $ordre),
             'total' => $total,
@@ -317,6 +319,10 @@ class OrderController
 
     private function renderForm(?array $order, string $client, array $rows, array $errors): void
     {
+        if ($errors !== []) {
+            Session::rendreJeton();
+        }
+
         $produits = $this->model()->getProducts();
         // En modification, garder dans les listes les produits supprimés déjà commandés
         if ($order !== null) {

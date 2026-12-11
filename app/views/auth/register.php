@@ -21,9 +21,6 @@ $champs = [
 	<main class="etroit">
 		<h1>Créer un compte</h1>
 
-		<?php if (!empty($message)): ?>
-			<p role="alert"><strong>Attention :</strong> <?= $escape($message['texte']) ?></p>
-		<?php endif; ?>
 		<?php if ($errors !== []): ?>
 			<p role="alert">Le formulaire contient des erreurs.</p>
 		<?php endif; ?>

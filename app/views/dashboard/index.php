@@ -89,7 +89,7 @@ $paramsValidees = http_build_query(['statut' => 'validated', 'du' => $du, 'au' =
 			<h2 id="graphique-title">Évolution du chiffre d’affaires livré</h2>
 			<p>Chaque point correspond au total des commandes livrées ce jour-là. Les jours sans vente restent à zéro.</p>
 			<?php if ((float) $summary['chiffre_affaires'] === 0.0): ?>
-				<p class="vide">Aucune commande livrée sur cette période.</p>
+				<p class="vide">Aucune commande livrée sur cette période. Choisissez d’autres dates ci-dessus.</p>
 			<?php endif; ?>
 			<div class="graphique">
 				<svg viewBox="0 0 <?= $largeur ?> <?= $hauteur ?>" role="img" aria-labelledby="graphique-title graphique-description">

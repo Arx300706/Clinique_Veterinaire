@@ -1,5 +1,6 @@
 <?php
 $escape = static fn ($value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$ariane = [($retour === '/trash' ? 'Corbeille' : 'Fiche') => $retour, 'Suppression' => null];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
