@@ -51,6 +51,7 @@ class OrderController
         $this->app->render('orders/liste', [
             'orders' => $model->getPage(self::PAR_PAGE, ($page - 1) * self::PAR_PAGE, $filtres, $tri, $ordre),
             'total' => $total,
+            'montant' => $model->sum($filtres),
             'page' => $page,
             'nbPages' => $nbPages,
             'params' => $filtres + ['tri' => $tri, 'ordre' => $ordre],

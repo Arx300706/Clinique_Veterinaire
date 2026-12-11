@@ -9,7 +9,8 @@ document.getElementById('ajouter-ligne')?.addEventListener('click', () => {
 
 // Listes : la recherche part 400 ms après la dernière frappe, un filtre part dès qu'il change.
 // Seuls les résultats sont remplacés (le champ garde le curseur) et l'adresse est mise à jour.
-const filtres = document.querySelector('form.filtres');
+// Seulement sur les listes : le formulaire du tableau de bord se valide normalement.
+const filtres = document.getElementById('resultats') && document.querySelector('form.filtres');
 if (filtres) {
 	let attente;
 	let requete;

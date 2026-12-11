@@ -48,7 +48,7 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 		</form>
 
 		<div id="resultats" aria-live="polite">
-		<p><?= (int) $total ?> commande(s)</p>
+		<p><?= (int) $total ?> commande(s), montant total : <strong><?= $prix($montant) ?></strong></p>
 
 		<?php if ($orders === [] && $filtre): ?>
 			<p class="vide">Aucun résultat ne correspond à votre recherche. <a href="/orders">Effacer la recherche et les filtres</a></p>

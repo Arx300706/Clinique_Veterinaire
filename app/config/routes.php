@@ -2,6 +2,7 @@
 
 use app\controllers\AuthController;
 use app\controllers\CustomerController;
+use app\controllers\DashboardController;
 use app\controllers\OrderController;
 use app\controllers\ProductController;
 use app\controllers\TrashController;
@@ -33,6 +34,8 @@ $router->group('', function (Router $router) use ($app) {
 	// Pages réservées aux personnes connectées (utilisateur et plus)
 	$router->group('', function (Router $router) use ($app) {
 		$router->post('/logout', [ AuthController::class, 'logout' ]);
+		$router->get('/dashboard', [ DashboardController::class, 'index' ])
+			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
 
 		$router->get('/customers', [ CustomerController::class, 'index' ]);
 		// « create » doit être déclaré avant « @id », sinon il serait pris pour un identifiant
