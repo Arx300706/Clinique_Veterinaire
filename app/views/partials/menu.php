@@ -1,5 +1,6 @@
 <?php /* En-tête commun. $utilisateur vient de AuthMiddleware (absent pour un visiteur). */ ?>
 <header>
+	<a class="logo" href="/"><img src="/img/logo.svg" alt="" width="40" height="40"> <span>Clinique Vétérinaire</span></a>
 	<nav aria-label="Menu principal">
 		<a href="/">Accueil</a>
 		<?php if (!empty($utilisateur)): ?>
@@ -22,6 +23,7 @@
 		<?php endif; ?>
 	</nav>
 	<?php if (!empty($utilisateur)): ?>
+		<div class="compte">
 		<p>
 			Connecté : <?= htmlspecialchars($utilisateur['nom'], ENT_QUOTES, 'UTF-8') ?>
 			(<?= htmlspecialchars($utilisateur['role'], ENT_QUOTES, 'UTF-8') ?>)
@@ -30,6 +32,7 @@
 			<input type="hidden" name="jeton" value="<?= \app\utils\Session::jetonCsrf() ?>">
 			<button type="submit">Se déconnecter</button>
 		</form>
+		</div>
 	<?php endif; ?>
 </header>
 <?php include __DIR__ . '/ariane.php'; ?>

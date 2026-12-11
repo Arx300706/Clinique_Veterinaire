@@ -1,3 +1,12 @@
+// Menu : signale la rubrique en cours.
+document.querySelectorAll('header nav a').forEach((lien) => {
+	const adresse = lien.getAttribute('href');
+	const ici = window.location.pathname;
+	if (ici === adresse || (adresse !== '/' && ici.startsWith(adresse + '/') && ici !== '/customers/create')) {
+		lien.setAttribute('aria-current', 'page');
+	}
+});
+
 // Commande : ajoute une ligne vide en copiant la dernière.
 document.getElementById('ajouter-ligne')?.addEventListener('click', () => {
 	const lignes = document.getElementById('lignes');

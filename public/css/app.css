@@ -2,6 +2,7 @@
 :root {
 	--primaire: #0f6e6e;
 	--primaire-fonce: #0a5252;
+	--accent: #9a4d00;
 	--texte: #1f2933;
 	--discret: #52606d;
 	--fond: #f4f7f7;
@@ -142,7 +143,7 @@ th a { display: inline-block; padding: 8px 0; white-space: nowrap; }
 
 /* Tableau de bord */
 .indicateurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 16px; margin: 24px 0 32px; }
-.indicateur { padding: 16px; border: 1px solid var(--ligne); border-top: 4px solid var(--primaire); border-radius: 8px; }
+.indicateur { padding: 16px; border: 1px solid var(--ligne); border-top: 4px solid var(--accent); border-radius: 8px; }
 .indicateur h2 { margin: 0 0 8px; font-size: 1.05rem; }
 .indicateur p { margin: 8px 0; }
 .indicateur .valeur { font-size: 1.65rem; font-weight: 700; overflow-wrap: anywhere; }
@@ -168,7 +169,24 @@ summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 600; 
 #resultats[aria-busy="true"]::before { content: "Chargement…"; display: block; font-weight: 600; }
 @media (max-width: 600px) { .flash, .ariane { margin: 8px 12px; } }
 
+/* Logo, rubrique en cours, compte */
+.logo { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; text-decoration: none; }
+.compte { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-left: auto; }
+header nav a[aria-current="page"] { color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+
 /* Menu principal et pied de page */
 header nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 header nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 footer { padding: 16px; text-align: center; color: var(--discret); font-size: 0.875rem; }
+
+/* Téléphone : menu plus serré, le nom à côté du logo laisse la place aux rubriques */
+@media (max-width: 600px) {
+	header { gap: 4px 12px; }
+	/* Une seule ligne que l’on fait défiler au doigt : le bord coupé montre qu’il y a une suite */
+	header nav { gap: 0 16px; order: 3; width: 100%; font-size: 0.9375rem; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+	.logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.compte p { font-size: 0.75rem; max-width: 9rem; line-height: 1.3; }
+	.tableau td { white-space: nowrap; }
+	.compte { flex-wrap: nowrap; gap: 8px; }
+	.compte button { padding: 8px 12px; font-size: 0.875rem; }
+}
