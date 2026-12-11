@@ -17,6 +17,9 @@
 			<a href="/login">Connexion</a>
 			<a href="/register">Inscription</a>
 		<?php endif; ?>
+		<?php if (!empty($utilisateur)): ?>
+			<a href="/profile">Mon profil</a>
+		<?php endif; ?>
 	</nav>
 	<?php if (!empty($utilisateur)): ?>
 		<p>

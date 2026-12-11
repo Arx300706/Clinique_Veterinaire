@@ -5,6 +5,7 @@ use app\controllers\CustomerController;
 use app\controllers\DashboardController;
 use app\controllers\OrderController;
 use app\controllers\ProductController;
+use app\controllers\ProfileController;
 use app\controllers\TrashController;
 use app\middleware\AuthMiddleware;
 use app\middleware\RoleMiddleware;
@@ -34,6 +35,11 @@ $router->group('', function (Router $router) use ($app) {
 	// Pages réservées aux personnes connectées (utilisateur et plus)
 	$router->group('', function (Router $router) use ($app) {
 		$router->post('/logout', [ AuthController::class, 'logout' ]);
+
+		// Profil : chacun ne modifie que le sien (identifiant pris dans la session)
+		$router->get('/profile', [ ProfileController::class, 'show' ]);
+		$router->post('/profile', [ ProfileController::class, 'update' ]);
+		$router->post('/profile/password', [ ProfileController::class, 'updatePassword' ]);
 		$router->get('/dashboard', [ DashboardController::class, 'index' ])
 			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
 

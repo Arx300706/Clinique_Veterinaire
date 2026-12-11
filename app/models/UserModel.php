@@ -30,6 +30,27 @@ class UserModel
         return $user === false ? null : $user;
     }
 
+    public function getPasswordHash(int $id): string
+    {
+        $stmt = $this->db->prepare('SELECT mot_de_passe FROM users WHERE id_user = :id');
+        $stmt->execute(['id' => $id]);
+
+        return (string) $stmt->fetchColumn();
+    }
+
+    /** Seuls le nom et l'e-mail sont modifiables : le rôle n'est pas dans la requête. */
+    public function updateProfile(int $id, string $nom, string $email): void
+    {
+        $this->db->prepare('UPDATE users SET nom = :nom, email = :email WHERE id_user = :id')
+            ->execute(['nom' => $nom, 'email' => $email, 'id' => $id]);
+    }
+
+    public function updatePassword(int $id, string $motDePasse): void
+    {
+        $this->db->prepare('UPDATE users SET mot_de_passe = :hash WHERE id_user = :id')
+            ->execute(['hash' => password_hash($motDePasse, PASSWORD_DEFAULT), 'id' => $id]);
+    }
+
     /** Le rôle est toujours « utilisateur » : il ne vient jamais du formulaire. */
     public function create(string $nom, string $email, string $motDePasse): int
     {

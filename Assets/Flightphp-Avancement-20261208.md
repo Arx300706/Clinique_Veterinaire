@@ -42,7 +42,7 @@
 | 4 | Formulaires complets | Terminé | 11/12/26 |
 | 5 | Suppression logique et suppression définitive | Terminé | 11/12/26 |
 | 6 | Tableau de bord | Terminé | 11/12/26 |
-| 7 | Profil et paramètres | À faire | … |
+| 7 | Profil et paramètres | Terminé | 11/12/26 |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
@@ -179,12 +179,12 @@ WHERE deleted_at IS NULL
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** avec un compte « utilisateur », nous avons envoyé le formulaire de profil en ajoutant à la main `role=administrateur` et `id_user=1`. Le nom a bien été modifié, mais le rôle est resté « utilisateur », le compte administrateur n'a pas changé, et `/trash` et `/dashboard` renvoient toujours 403. Le contrôleur ne lit que le nom et l'e-mail, l'identifiant vient de la session et la requête SQL ne contient pas la colonne `role`. Même résultat en ajoutant `role` au changement de mot de passe.
 
 ---
 
@@ -251,6 +251,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 4 | GitHub Copilot | Compléter et expliquer la validation des formulaires, documenter l’étape | Tests HTTP des erreurs de connexion, inscription, client, produit et commande ; rejeu d’un POST valide contrôlé en base ; vérification PHP `-l` | Les contrôleurs et vues existants ont été conservés ; ajout d’erreurs liées aux champs pour la connexion et les commandes |
 | 5 | Claude (Claude Code) | Coder la suppression logique, la corbeille et la suppression définitive, et remplir le suivi | Test par script : droits (403), listes et recherches, blocages, cascade, clés étrangères | … |
 | 6 | Claude (Claude Code) | Tester le tableau de bord, le compléter et remplir le suivi | Totaux comparés à ceux des listes, droits (403), dates invalides, rendu et saisie de la période dans Chrome sans fenêtre | Ajout du montant total sur la liste des commandes et du survol du graphique ; correction du script qui rechargeait la page pendant la saisie des dates |
+| 7 | Claude (Claude Code) | Coder la page de profil et le changement de mot de passe, et remplir le suivi | Test par script : rôle injecté ignoré, ancien mot de passe faux refusé, saisie invalide, ancien mot de passe refusé après changement | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
