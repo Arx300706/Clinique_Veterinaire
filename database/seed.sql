@@ -6,6 +6,9 @@ INSERT INTO users (nom, email, mot_de_passe, role) VALUES
 ('Dr. Hery Rakoto', 'gestion@clinique-veto.mg', '$2y$12$Yi8j8FW06iO3vUEWteXbMeQKgvAu4JzMWQSkHtO5r/7HqoMMs9mu2', 'gestionnaire'),
 ('Miora Randria', 'accueil@clinique-veto.mg', '$2y$12$Yi8j8FW06iO3vUEWteXbMeQKgvAu4JzMWQSkHtO5r/7HqoMMs9mu2', 'utilisateur');
 
+-- Les comptes de démonstration sont considérés comme vérifiés
+UPDATE users SET email_verified_at = CURRENT_TIMESTAMP;
+
 -- 2. Catégories
 INSERT INTO categories (nom, description) VALUES
 ('Consultations & actes', 'Examens cliniques généraux, chirurgie légère et soins courants'),

@@ -11,7 +11,7 @@ class UserModel
 
     public function findById(int $id): ?array
     {
-        $stmt = $this->db->prepare('SELECT id_user, nom, email, role FROM users WHERE id_user = :id');
+        $stmt = $this->db->prepare('SELECT id_user, nom, email, role, email_verified_at FROM users WHERE id_user = :id');
         $stmt->execute(['id' => $id]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -38,11 +38,11 @@ class UserModel
         return (string) $stmt->fetchColumn();
     }
 
-    /** Seuls le nom et l'e-mail sont modifiables : le rôle n'est pas dans la requête. */
-    public function updateProfile(int $id, string $nom, string $email): void
+    /** Le rôle n'est pas dans la requête, ni l'e-mail : il ne change qu'après vérification. */
+    public function updateName(int $id, string $nom): void
     {
-        $this->db->prepare('UPDATE users SET nom = :nom, email = :email WHERE id_user = :id')
-            ->execute(['nom' => $nom, 'email' => $email, 'id' => $id]);
+        $this->db->prepare('UPDATE users SET nom = :nom WHERE id_user = :id')
+            ->execute(['nom' => $nom, 'id' => $id]);
     }
 
     public function updatePassword(int $id, string $motDePasse): void

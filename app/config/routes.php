@@ -3,6 +3,7 @@
 use app\controllers\AuthController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
+use app\controllers\EmailVerificationController;
 use app\controllers\OrderController;
 use app\controllers\PasswordResetController;
 use app\controllers\ProductController;
@@ -37,9 +38,16 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/reset-password', [ PasswordResetController::class, 'resetForm' ]);
 	$router->post('/reset-password', [ PasswordResetController::class, 'reset' ]);
 
+	// Le lien reçu par e-mail doit fonctionner même sans être connecté
+	$router->get('/verify-email/confirm', [ EmailVerificationController::class, 'confirmForm' ]);
+	$router->post('/verify-email/confirm', [ EmailVerificationController::class, 'confirm' ]);
+
 	// Pages réservées aux personnes connectées (utilisateur et plus)
 	$router->group('', function (Router $router) use ($app) {
 		$router->post('/logout', [ AuthController::class, 'logout' ]);
+
+		$router->get('/verify-email', [ EmailVerificationController::class, 'notice' ]);
+		$router->post('/verify-email/resend', [ EmailVerificationController::class, 'resend' ]);
 
 		// Profil : chacun ne modifie que le sien (identifiant pris dans la session)
 		$router->get('/profile', [ ProfileController::class, 'show' ]);

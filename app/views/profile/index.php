@@ -36,6 +36,11 @@ $ariane = ['Mon profil' => null];
 				<input id="email" name="email" type="email" maxlength="254" required autocomplete="username" value="<?= $escape($data['email']) ?>" <?= $invalide('email') ?>>
 				<?= $erreur('email') ?>
 			</p>
+			<p>
+				<label for="mot_de_passe_actuel">Mot de passe actuel (seulement pour changer d’e-mail)</label><br>
+				<input id="mot_de_passe_actuel" name="mot_de_passe_actuel" type="password" autocomplete="current-password" <?= $invalide('mot_de_passe_actuel') ?>>
+				<?= $erreur('mot_de_passe_actuel') ?>
+			</p>
 			<button type="submit">Enregistrer</button>
 		</form>
 

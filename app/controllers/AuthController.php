@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\UserModel;
 use app\utils\Auth;
 use app\utils\Session;
+use app\utils\VerificationEmail;
 use flight\Engine;
 
 class AuthController
@@ -113,9 +114,11 @@ class AuthController
             return;
         }
 
-        Auth::connecter($users->create($data['nom'], $data['email'], $motDePasse));
-        Session::ajouterMessage('succes', 'Votre compte a été créé.');
-        $this->app->redirect('/customers');
+        $id = $users->create($data['nom'], $data['email'], $motDePasse);
+        VerificationEmail::envoyer($this->app, $id, $data['email']);
+        Auth::connecter($id);
+        Session::ajouterMessage('succes', 'Votre compte a été créé. Un lien de confirmation vous a été envoyé.');
+        $this->app->redirect('/verify-email');
     }
 
     /** POST /logout */

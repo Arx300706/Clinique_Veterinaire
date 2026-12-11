@@ -61,8 +61,15 @@ Par défaut, les erreurs affichent un message simple (le détail va dans `app/lo
 | Corbeille | suppression définitive | administrateur |
 | Mon profil | nom, e-mail, mot de passe | utilisateur |
 | Mot de passe oublié | lien à usage unique, valable 30 minutes (envoi simulé : `app/log/mails.log`) | visiteur |
+| Vérification de l'e-mail | lien à usage unique, valable 24 heures (même fichier) ; données de la clinique bloquées tant que l'adresse n'est pas vérifiée | — |
 
 **Après un `git pull`** : si `database/schema.sql` a changé, relancez `php database/init.php`.
+
+Pour garder vos données lors du passage à la vérification de l'e-mail, lancez plutôt une seule fois :
+
+```bash
+php -r '(new PDO("sqlite:database/clinique.sqlite"))->exec(file_get_contents("database/migration_verification_email.sql"));'
+```
 
 ## Comptes de démonstration
 
