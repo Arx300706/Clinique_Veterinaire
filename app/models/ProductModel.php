@@ -86,6 +86,13 @@ class ProductModel
             ->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /** Suppression logique : les commandes déjà saisies gardent leurs lignes. */
+    public function softDelete(int $id): void
+    {
+        $this->db->prepare('UPDATE products SET deleted_at = CURRENT_TIMESTAMP WHERE id_product = :id AND deleted_at IS NULL')
+            ->execute(['id' => $id]);
+    }
+
     /** @param array<string, mixed> $data Données déjà validées. */
     public function create(array $data): int
     {

@@ -7,6 +7,9 @@
 			<a href="/customers/create">Nouveau client</a>
 			<a href="/products">Produits et soins</a>
 			<a href="/orders">Commandes</a>
+			<?php if (\app\utils\Auth::aLeRole($utilisateur, 'administrateur')): ?>
+				<a href="/trash">Corbeille</a>
+			<?php endif; ?>
 		<?php else: ?>
 			<a href="/login">Connexion</a>
 			<a href="/register">Inscription</a>

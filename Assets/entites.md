@@ -57,6 +57,7 @@
 | `date` | `TEXT` | — | `NOT NULL`, `DEFAULT CURRENT_TIMESTAMP` | Date et heure de création (format ISO `YYYY-MM-DD HH:MM:SS`) |
 | `statut` | `TEXT` | — | `NOT NULL`, `DEFAULT 'draft'`, `CHECK (statut IN ('draft', 'validated', 'delivered', 'cancelled'))` | État d'avancement de la commande |
 | `total` | `REAL` | — | `NOT NULL`, `DEFAULT 0`, `CHECK (total >= 0)` | Somme des lignes |
+| `deleted_at` | `TEXT` | — | `DEFAULT NULL` | Horodatage de suppression logique |
 
 ---
 

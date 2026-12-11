@@ -69,7 +69,7 @@ class OrderModel
     /** @return array{0: string, 1: array<string, string>} clause WHERE et valeurs liées */
     private function conditions(array $filtres): array
     {
-        $conditions = [];
+        $conditions = ['o.deleted_at IS NULL'];
         $valeurs = [];
         if (($filtres['q'] ?? '') !== '') {
             $conditions[] = "(o.id_order || ' ' || c.prenom || ' ' || c.nom || ' ' || c.prenom || ' ' || u.nom) LIKE :q ESCAPE '\\'";
@@ -93,7 +93,7 @@ class OrderModel
 
     public function getById(int $id): ?array
     {
-        $stmt = $this->db->prepare(self::SELECTION . ' WHERE o.id_order = :id');
+        $stmt = $this->db->prepare(self::SELECTION . ' WHERE o.id_order = :id AND o.deleted_at IS NULL');
         $stmt->execute(['id' => $id]);
         $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -181,6 +181,12 @@ class OrderModel
                 (SELECT COALESCE(SUM(quantite * prix_unitaire), 0) FROM order_lines WHERE id_order = :lignes)
              WHERE id_order = :id'
         )->execute(['lignes' => $idOrder, 'id' => $idOrder]);
+    }
+
+    public function softDelete(int $idOrder): void
+    {
+        $this->db->prepare('UPDATE orders SET deleted_at = CURRENT_TIMESTAMP WHERE id_order = :id AND deleted_at IS NULL')
+            ->execute(['id' => $idOrder]);
     }
 
     /** Ne change le statut que s'il n'a pas bougé entre-temps. */

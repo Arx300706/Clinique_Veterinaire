@@ -136,6 +136,41 @@ class ProductController
         $this->app->redirect('/products/' . (int) $id);
     }
 
+    /** GET /products/@id/delete : page de confirmation */
+    public function confirmDelete(string $id): void
+    {
+        $product = $this->find($id);
+        if ($product === null) {
+            $this->introuvable();
+            return;
+        }
+
+        $this->app->render('confirmation', [
+            'titre' => 'Supprimer ce produit ?',
+            'texte' => $product['nom'] . ' ne sera plus proposé. Les commandes existantes le conservent.',
+            'action' => '/products/' . (int) $id . '/delete',
+            'bouton' => 'Oui, supprimer',
+            'retour' => '/products/' . (int) $id,
+            'jeton' => Session::creerJeton(),
+        ]);
+    }
+
+    /** POST /products/@id/delete */
+    public function delete(string $id): void
+    {
+        if ($this->find($id) === null) {
+            $this->introuvable();
+            return;
+        }
+        if (!$this->checkToken('/products')) {
+            return;
+        }
+
+        $this->model()->softDelete((int) $id);
+        Session::ajouterMessage('succes', 'Le produit a été supprimé.');
+        $this->app->redirect('/products');
+    }
+
     private function model(): ProductModel
     {
         return new ProductModel($this->app->db());

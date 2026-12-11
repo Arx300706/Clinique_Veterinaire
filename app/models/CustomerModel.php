@@ -41,7 +41,7 @@ class CustomerModel
         $stmt = $this->db->prepare(
             'SELECT id_order, date, statut
              FROM orders
-             WHERE id_customer = :customer_id
+             WHERE id_customer = :customer_id AND deleted_at IS NULL
              ORDER BY date DESC, id_order DESC'
         );
         $stmt->execute(['customer_id' => $customerId]);

@@ -21,7 +21,8 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 		<?php endif; ?>
 
 		<?php if (\app\utils\Auth::aLeRole($utilisateur ?? null, 'gestionnaire')): ?>
-			<p><a class="bouton" href="/products/<?= (int) $product['id_product'] ?>/edit">Modifier</a></p>
+			<p><a class="bouton" href="/products/<?= (int) $product['id_product'] ?>/edit">Modifier</a>
+				<a class="bouton danger" href="/products/<?= (int) $product['id_product'] ?>/delete">Supprimer</a></p>
 		<?php endif; ?>
 
 		<dl>
