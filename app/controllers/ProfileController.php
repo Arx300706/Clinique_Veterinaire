@@ -1,0 +1,126 @@
+<?php
+
+namespace app\controllers;
+
+use app\models\UserModel;
+use app\utils\Auth;
+use app\utils\Session;
+use flight\Engine;
+
+/**
+ * Profil de la personne connectée. L'identifiant vient toujours de la session, jamais de la requête,
+ * et seuls les champs lus ici sont pris en compte : un champ « role » envoyé à la main est ignoré.
+ */
+class ProfileController
+{
+    public function __construct(private Engine $app) {}
+
+    /** GET /profile */
+    public function show(): void
+    {
+        $this->render();
+    }
+
+    /** POST /profile : nom et e-mail */
+    public function update(): void
+    {
+        if (!$this->jetonValide()) {
+            return;
+        }
+
+        $id = (int) Auth::utilisateur($this->app->db())['id_user'];
+        $data = ['nom' => trim($this->champ('nom')), 'email' => trim($this->champ('email'))];
+        $users = new UserModel($this->app->db());
+        $errors = [];
+
+        if ($data['nom'] === '' || mb_strlen($data['nom']) > 100) {
+            $errors['nom'] = 'Le nom est obligatoire (100 caractères maximum).';
+        }
+        if (mb_strlen($data['email']) > 254 || filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = 'Adresse e-mail invalide (254 caractères maximum).';
+        } else {
+            $existant = $users->findByEmail($data['email']);
+            if ($existant !== null && (int) $existant['id_user'] !== $id) {
+                $errors['email'] = 'Un compte existe déjà avec cette adresse.';
+            }
+        }
+
+        if ($errors !== []) {
+            $this->app->response()->status(422);
+            $this->render($data, $errors);
+            return;
+        }
+
+        $users->updateProfile($id, $data['nom'], $data['email']);
+        Session::ajouterMessage('succes', 'Votre profil a été enregistré.');
+        $this->app->redirect('/profile');
+    }
+
+    /** POST /profile/password */
+    public function updatePassword(): void
+    {
+        if (!$this->jetonValide()) {
+            return;
+        }
+
+        $id = (int) Auth::utilisateur($this->app->db())['id_user'];
+        $users = new UserModel($this->app->db());
+        $ancien = $this->champ('ancien');
+        $nouveau = $this->champ('nouveau');
+        $errors = [];
+
+        if (!password_verify($ancien, $users->getPasswordHash($id))) {
+            $errors['ancien'] = 'Ancien mot de passe incorrect.';
+        }
+        // 72 octets : limite de bcrypt
+        if (mb_strlen($nouveau) < 8 || strlen($nouveau) > 72) {
+            $errors['nouveau'] = 'Le mot de passe doit contenir entre 8 et 72 caractères.';
+        }
+        if ($nouveau !== $this->champ('confirmation')) {
+            $errors['confirmation'] = 'Les deux mots de passe sont différents.';
+        }
+
+        if ($errors !== []) {
+            $this->app->response()->status(422);
+            $this->render(null, $errors);
+            return;
+        }
+
+        $users->updatePassword($id, $nouveau);
+        Auth::connecter($id); // nouvel identifiant de session
+        Session::ajouterMessage('succes', 'Votre mot de passe a été changé.');
+        $this->app->redirect('/profile');
+    }
+
+    private function champ(string $nom): string
+    {
+        $valeur = $this->app->request()->data[$nom] ?? '';
+
+        return is_string($valeur) ? $valeur : '';
+    }
+
+    private function jetonValide(): bool
+    {
+        if (Session::consommerJeton($this->app->request()->data['jeton'] ?? null)) {
+            return true;
+        }
+
+        Session::ajouterMessage('erreur', 'Ce formulaire a déjà été envoyé ou a expiré. Recommencez.');
+        $this->app->redirect('/profile');
+
+        return false;
+    }
+
+    private function render(?array $data = null, array $errors = []): void
+    {
+        $utilisateur = Auth::utilisateur($this->app->db());
+        $this->app->render('profile/index', [
+            'data' => $data ?? ['nom' => $utilisateur['nom'], 'email' => $utilisateur['email']],
+            'role' => $utilisateur['role'],
+            'errors' => $errors,
+            'message' => Session::lireMessage(),
+            'jetonProfil' => Session::creerJeton(),
+            'jetonMotDePasse' => Session::creerJeton(),
+        ]);
+    }
+}
