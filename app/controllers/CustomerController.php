@@ -38,6 +38,8 @@ class CustomerController
         $page = ctype_digit($page) ? (int) $page : 1;
         $page = min(max($page, 1), $nbPages);
 
+        Liste::memoriser('/customers', $filtres + ['tri' => $tri, 'ordre' => $ordre, 'page' => $page]);
+
         $this->app->render('customers/liste', [
             'customers' => $model->getPage(self::PAR_PAGE, ($page - 1) * self::PAR_PAGE, $filtres, $tri, $ordre),
             'total' => $total,
@@ -254,6 +256,10 @@ class CustomerController
 
     private function renderForm(?int $id, array $data, array $errors): void
     {
+        if ($errors !== []) {
+            Session::rendreJeton();
+        }
+
         $this->app->render('customers/formulaire', [
             'id' => $id,
             'data' => $data,

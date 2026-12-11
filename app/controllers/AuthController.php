@@ -62,6 +62,7 @@ class AuthController
         }
 
         Auth::connecter((int) $user['id_user']);
+        Session::ajouterMessage('succes', 'Vous êtes connecté.');
         $this->app->redirect($retour);
     }
 
@@ -162,6 +163,10 @@ class AuthController
 
     private function renderLogin(string $email, ?string $erreur, array $errors): void
     {
+        if ($erreur !== null || $errors !== []) {
+            Session::rendreJeton();
+        }
+
         $this->app->render('auth/login', [
             'email' => $email,
             'erreur' => $erreur,
@@ -174,6 +179,10 @@ class AuthController
 
     private function renderRegister(array $data, array $errors): void
     {
+        if ($errors !== []) {
+            Session::rendreJeton();
+        }
+
         $this->app->render('auth/register', [
             'data' => $data,
             'errors' => $errors,

@@ -13,17 +13,12 @@ $escape = static fn ($value): string => htmlspecialchars((string) ($value ?? '')
 	<?php include __DIR__ . '/../partials/menu.php'; ?>
 	<main>
 		<h1>Corbeille</h1>
-		<?php if (!empty($message)): ?>
-			<p role="<?= $message['type'] === 'erreur' ? 'alert' : 'status' ?>">
-				<strong><?= $message['type'] === 'erreur' ? 'Erreur' : 'Succès' ?> :</strong> <?= $escape($message['texte']) ?>
-			</p>
-		<?php endif; ?>
 		<p>Les éléments supprimés ne figurent plus dans les listes. Ici, ils peuvent être effacés pour de bon.</p>
 
 		<?php foreach ($groupes as $type => $groupe): ?>
 			<h2><?= $escape($groupe['titre']) ?></h2>
 			<?php if ($groupe['lignes'] === []): ?>
-				<p class="vide">Rien dans la corbeille.</p>
+				<p class="vide">Rien dans la corbeille. Les éléments supprimés apparaîtront ici.</p>
 			<?php else: ?>
 				<div class="tableau">
 				<table>

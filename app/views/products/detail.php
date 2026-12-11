@@ -1,6 +1,7 @@
 <?php
 $escape = static fn ($value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar';
+$ariane = ['Produits et soins' => \app\utils\Liste::derniere('/products'), $product['nom'] => null];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -14,12 +15,6 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 	<?php include __DIR__ . '/../partials/menu.php'; ?>
 	<main>
 		<h1><?= $escape($product['nom']) ?></h1>
-		<?php if (!empty($message)): ?>
-			<p role="<?= $message['type'] === 'erreur' ? 'alert' : 'status' ?>">
-				<strong><?= $message['type'] === 'erreur' ? 'Erreur' : 'Succès' ?> :</strong> <?= $escape($message['texte']) ?>
-			</p>
-		<?php endif; ?>
-
 		<?php if (\app\utils\Auth::aLeRole($utilisateur ?? null, 'gestionnaire')): ?>
 			<p><a class="bouton" href="/products/<?= (int) $product['id_product'] ?>/edit">Modifier</a>
 				<a class="bouton danger" href="/products/<?= (int) $product['id_product'] ?>/delete">Supprimer</a></p>
@@ -36,7 +31,7 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 			<dd><?= $escape($product['description'] ?? '—') ?></dd>
 		</dl>
 
-		<p><a href="/products">Retour à la liste des produits</a></p>
+		<p><a href="<?= $escape(\app\utils\Liste::derniere('/products')) ?>">Retour à la liste des produits</a></p>
 	</main>
 	<?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>

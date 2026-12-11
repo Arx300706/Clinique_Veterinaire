@@ -19,12 +19,6 @@ $escape = static fn ($value): string => htmlspecialchars(
 	<?php include __DIR__ . '/../partials/menu.php'; ?>
 	<main>
 		<h1>Liste des clients</h1>
-		<?php if (!empty($message)): ?>
-			<p role="<?= $message['type'] === 'erreur' ? 'alert' : 'status' ?>">
-				<strong><?= $message['type'] === 'erreur' ? 'Erreur' : 'Succès' ?> :</strong> <?= $escape($message['texte']) ?>
-			</p>
-		<?php endif; ?>
-
 		<p><a class="bouton" href="/customers/create">Nouveau client</a></p>
 		<form class="filtres" method="get" action="/customers" role="search">
 			<label>Recherche

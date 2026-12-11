@@ -3,6 +3,7 @@ $escape = static fn ($value): string => htmlspecialchars((string) ($value ?? '')
 $invalide = static fn (string $nom): string => isset($errors[$nom]) ? 'aria-invalid="true" aria-describedby="erreur-' . $nom . '"' : '';
 $erreur = static fn (string $nom): string => isset($errors[$nom])
 	? '<br><strong id="erreur-' . $nom . '">Erreur : ' . $escape($errors[$nom]) . '</strong>' : '';
+$ariane = ['Mon profil' => null];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -16,11 +17,6 @@ $erreur = static fn (string $nom): string => isset($errors[$nom])
 	<?php include __DIR__ . '/../partials/menu.php'; ?>
 	<main class="etroit">
 		<h1>Mon profil</h1>
-		<?php if (!empty($message)): ?>
-			<p role="<?= $message['type'] === 'erreur' ? 'alert' : 'status' ?>">
-				<strong><?= $message['type'] === 'erreur' ? 'Erreur' : 'Succès' ?> :</strong> <?= $escape($message['texte']) ?>
-			</p>
-		<?php endif; ?>
 		<?php if ($errors !== []): ?>
 			<p role="alert">Le formulaire contient des erreurs. Corrigez les champs signalés.</p>
 		<?php endif; ?>

@@ -15,9 +15,6 @@ $errors = $errors ?? [];
 	<main class="etroit">
 		<h1>Connexion</h1>
 
-		<?php if (!empty($message)): ?>
-			<p role="<?= $message['type'] === 'erreur' ? 'alert' : 'status' ?>"><strong><?= $message['type'] === 'erreur' ? 'Attention' : 'Succès' ?> :</strong> <?= $escape($message['texte']) ?></p>
-		<?php endif; ?>
 		<?php if (!empty($deconnecte)): ?>
 			<p role="status"><strong>Succès :</strong> Vous êtes déconnecté.</p>
 		<?php endif; ?>

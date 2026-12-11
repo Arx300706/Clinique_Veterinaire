@@ -52,6 +52,20 @@ class Liste
 		return $query === [] ? $chemin : $chemin . '?' . http_build_query($query);
 	}
 
+	/** Retient la dernière vue d'une liste (recherche, filtres, tri, page) pour pouvoir y revenir. */
+	public static function memoriser(string $chemin, array $params): void
+	{
+		Session::demarrer();
+		$_SESSION['listes'][$chemin] = self::url($chemin, $params);
+	}
+
+	public static function derniere(string $chemin): string
+	{
+		Session::demarrer();
+
+		return $_SESSION['listes'][$chemin] ?? $chemin;
+	}
+
 	/** En-tête de colonne cliquable : un second clic inverse le sens. */
 	public static function entete(string $chemin, array $params, string $colonne, string $libelle): string
 	{

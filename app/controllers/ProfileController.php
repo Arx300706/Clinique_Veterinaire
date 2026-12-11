@@ -113,6 +113,10 @@ class ProfileController
 
     private function render(?array $data = null, array $errors = []): void
     {
+        if ($errors !== []) {
+            Session::rendreJeton();
+        }
+
         $utilisateur = Auth::utilisateur($this->app->db());
         $this->app->render('profile/index', [
             'data' => $data ?? ['nom' => $utilisateur['nom'], 'email' => $utilisateur['email']],

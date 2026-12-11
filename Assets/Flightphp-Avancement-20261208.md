@@ -43,7 +43,7 @@
 | 5 | Suppression logique et suppression définitive | Terminé | 11/12/26 |
 | 6 | Tableau de bord | Terminé | 11/12/26 |
 | 7 | Profil et paramètres | Terminé | 11/12/26 |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
+| 8 | Navigation et retours à l'utilisateur | Terminé | 11/12/26 |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
 
@@ -190,15 +190,20 @@ WHERE deleted_at IS NULL
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Message de succès et d'erreur après chaque action
+- [x] Indicateur de chargement ou retour visuel après une action
+- [x] État « liste vide » avec consigne
+- [x] Aucune trace technique affichée à l'utilisateur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** testés dans Chrome (sans fenêtre).
+- Liste des clients avec recherche et tri → fiche → « Clients » dans le fil d'Ariane, puis retour : la recherche, le tri et la page sont conservés.
+- Formulaires client, produit et commande avec une erreur, puis rafraîchissement : la saisie et les messages restent.
+- Création réussie, puis rafraîchissement : pas de second enregistrement, le message de succès ne s'affiche qu'une fois.
+- Création après une erreur corrigée, puis retour : on revient au formulaire, sans la fenêtre « confirmer le nouvel envoi ».
+- Panne provoquée (table retirée sur une copie) : page « Une erreur est survenue », sans détail technique.
 
 ---
 
@@ -252,6 +257,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 5 | Claude (Claude Code) | Coder la suppression logique, la corbeille et la suppression définitive, et remplir le suivi | Test par script : droits (403), listes et recherches, blocages, cascade, clés étrangères | … |
 | 6 | Claude (Claude Code) | Tester le tableau de bord, le compléter et remplir le suivi | Totaux comparés à ceux des listes, droits (403), dates invalides, rendu et saisie de la période dans Chrome sans fenêtre | Ajout du montant total sur la liste des commandes et du survol du graphique ; correction du script qui rechargeait la page pendant la saisie des dates |
 | 7 | Claude (Claude Code) | Coder la page de profil et le changement de mot de passe, et remplir le suivi | Test par script : rôle injecté ignoré, ancien mot de passe faux refusé, saisie invalide, ancien mot de passe refusé après changement | … |
+| 8 | Claude (Claude Code) | Ajouter le fil d'Ariane, les messages et les retours, et remplir le suivi | Parcours dans Chrome sans fenêtre : retour, rafraîchissement, messages, panne provoquée | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

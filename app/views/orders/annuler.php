@@ -3,6 +3,7 @@ use app\models\OrderModel;
 
 $escape = static fn ($value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar';
+$ariane = ['Commandes' => \app\utils\Liste::derniere('/orders'), 'Commande n° ' . (int) $order['id_order'] => '/orders/' . (int) $order['id_order'], 'Annuler' => null];
 ?>
 <!DOCTYPE html>
 <html lang="fr">

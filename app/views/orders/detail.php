@@ -3,6 +3,7 @@ use app\models\OrderModel;
 
 $escape = static fn ($value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar';
+$ariane = ['Commandes' => \app\utils\Liste::derniere('/orders'), 'Commande n° ' . (int) $order['id_order'] => null];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -16,12 +17,6 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 	<?php include __DIR__ . '/../partials/menu.php'; ?>
 	<main>
 		<h1>Commande n° <?= (int) $order['id_order'] ?></h1>
-		<?php if (!empty($message)): ?>
-			<p role="<?= $message['type'] === 'erreur' ? 'alert' : 'status' ?>">
-				<strong><?= $message['type'] === 'erreur' ? 'Erreur' : 'Succès' ?> :</strong> <?= $escape($message['texte']) ?>
-			</p>
-		<?php endif; ?>
-
 		<dl>
 			<dt>Client</dt>
 			<dd><?= $escape($order['client_prenom'] . ' ' . $order['client_nom']) ?></dd>
@@ -73,7 +68,7 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 			<p><a class="bouton danger" href="/orders/<?= (int) $order['id_order'] ?>/delete">Supprimer la commande</a></p>
 		<?php endif; ?>
 
-		<p><a href="/orders">Retour à la liste des commandes</a></p>
+		<p><a href="<?= $escape(\app\utils\Liste::derniere('/orders')) ?>">Retour à la liste des commandes</a></p>
 	</main>
 	<?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>

@@ -5,6 +5,10 @@ $escape = static fn ($value): string => htmlspecialchars((string) ($value ?? '')
 $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar';
 $erreur = static fn (string $nom): string => isset($errors[$nom])
 	? '<br><strong id="erreur-' . $nom . '">Erreur : ' . $escape($errors[$nom]) . '</strong>' : '';
+$ariane = ['Commandes' => \app\utils\Liste::derniere('/orders')]
+	+ ($order === null
+		? ['Nouvelle commande' => null]
+		: ['Commande n° ' . (int) $order['id_order'] => '/orders/' . (int) $order['id_order'], 'Modifier' => null]);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
