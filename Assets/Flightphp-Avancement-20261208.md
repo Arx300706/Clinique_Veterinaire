@@ -39,7 +39,7 @@
 | 1 | Produits et catégories | Terminé | 10/12/26 |
 | 2 | Commandes et lignes de commande | Terminé | 10/12/26 |
 | 3 | Tri, recherche et filtres | Terminé | 11/12/26 |
-| 4 | Formulaires complets | À faire | … |
+| 4 | Formulaires complets | Terminé | 11/12/26 |
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
@@ -112,15 +112,25 @@ Le modèle ajoute la condition au `WHERE` avec une valeur liée (`o.statut = :st
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur (sauf les mots de passe, volontairement effacés)
+- [x] Protection contre le double envoi (bouton désactivé et jeton serveur à usage unique)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Connexion | E-mail obligatoire, valide, 254 caractères maximum ; mot de passe obligatoire ; vérification du mot de passe haché | E-mail invalide sous le champ ; identifiants incorrects avec un message générique sous le mot de passe |
+| Inscription | Nom obligatoire (100 caractères max.) ; e-mail valide, unique (254 caractères max.) ; mot de passe de 8 à 72 octets ; confirmation identique | Message propre au champ ; nom et e-mail conservés, mots de passe effacés |
+| Client (création/modification) | Nom et prénom obligatoires (100 max.) ; téléphone obligatoire (7 à 20 caractères autorisés) ; e-mail facultatif, valide, unique (150 max.) ; adresse facultative (255 max.) | Message sous le champ, valeurs conservées |
+| Produit/soin (création/modification) | Nom obligatoire (150 max.) ; description facultative (500 max.) ; prix positif ou nul avec deux décimales max. ; stock vide ou entier positif/nul ; catégorie existante | Message sous le champ, valeurs conservées |
+| Commande (création/modification) | Client actif existant ; au moins un produit ; produits existants et sans doublon ; quantité entière de 1 à 9999 | Message sous le client ou sur la ligne produit/quantité ; saisie conservée |
+| Statut, suppression, annulation et déconnexion | Pas de champ libre ; vérification du rôle, de l’action permise et d’un jeton CSRF/à usage unique selon le formulaire | Refus générique et redirection ; aucune action non autorisée n’est exécutée |
+| Recherche et filtres | Valeurs GET vérifiées (dates, statut, tri, catégorie) avant l’accès aux données | Valeur inconnue ignorée ou corrigée par le contrôleur ; ces formulaires ne modifient pas les données |
+
+**Fichier explicatif et démarche :** `Assets/Etape-4-Formulaires.md` détaille le rôle des vues, contrôleurs et jetons, les choix de validation, ainsi que les tests HTTP et leurs résultats.
+
+**Tests réalisés :** inscription invalide → HTTP 422 et valeurs non sensibles conservées ; connexion avec e-mail mal formé → HTTP 422 ; e-mail client de plus de 150 caractères → HTTP 422 ; prix produit négatif → HTTP 422 ; client inexistant et quantité 0 sur une commande → erreurs associées aux champs et saisie conservée. Pour l’anti double envoi, le même POST valide et son jeton ont été renvoyés : une seule ligne client existait en base après le test. `php -l` ne signale pas d’erreur sur les contrôleurs et vues concernés. Les données de test ont été supprimées.
 
 ---
 
@@ -230,6 +240,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 1 | Claude (Claude Code) | Coder les produits et catégories et remplir le suivi | Test par script sur une copie du projet : droits (403), 404, saisie invalide, double envoi, création et modification | … |
 | 2 | Claude (Claude Code) | Coder les commandes et leurs lignes et remplir le suivi | Test par script sur une copie du projet : total, prix figé, statuts, droits entre deux utilisateurs, saisie invalide | … |
 | 3 | Claude (Claude Code) | Coder le tri, la recherche et les filtres et remplir le suivi | Test par script des filtres et cas limites, mesure avec 100 000 lignes, essai de la recherche dans Chrome sans fenêtre | … |
+| 4 | GitHub Copilot | Compléter et expliquer la validation des formulaires, documenter l’étape | Tests HTTP des erreurs de connexion, inscription, client, produit et commande ; rejeu d’un POST valide contrôlé en base ; vérification PHP `-l` | Les contrôleurs et vues existants ont été conservés ; ajout d’erreurs liées aux champs pour la connexion et les commandes, règles serveur complémentaires et documentation dans `Assets/Etape-4-Formulaires.md` |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

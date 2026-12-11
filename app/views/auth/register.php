@@ -35,10 +35,13 @@ $champs = [
 					<label for="<?= $nom ?>"><?= $libelle ?></label><br>
 					<?php /* un mot de passe n'est jamais réaffiché */ ?>
 					<input id="<?= $nom ?>" name="<?= $nom ?>" type="<?= $type ?>" required autocomplete="<?= $auto ?>"
+						<?= $nom === 'nom' ? 'maxlength="100"' : '' ?>
+						<?= $nom === 'email' ? 'maxlength="254"' : '' ?>
+						<?= $nom === 'mot_de_passe' ? 'minlength="8" maxlength="72"' : '' ?>
 						value="<?= $type === 'password' ? '' : $escape($data[$nom]) ?>"
-						<?= isset($errors[$nom]) ? 'aria-invalid="true"' : '' ?>>
+						<?= isset($errors[$nom]) ? 'aria-invalid="true" aria-describedby="erreur-' . $nom . '"' : '' ?>>
 					<?php if (isset($errors[$nom])): ?>
-						<br><strong>Erreur : <?= $escape($errors[$nom]) ?></strong>
+						<br><strong id="erreur-<?= $nom ?>">Erreur : <?= $escape($errors[$nom]) ?></strong>
 					<?php endif; ?>
 				</p>
 			<?php endforeach; ?>
