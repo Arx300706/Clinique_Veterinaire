@@ -4,6 +4,7 @@ use app\controllers\AuthController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
 use app\controllers\OrderController;
+use app\controllers\PasswordResetController;
 use app\controllers\ProductController;
 use app\controllers\ProfileController;
 use app\controllers\TrashController;
@@ -31,6 +32,10 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/login', [ AuthController::class, 'login' ]);
 	$router->get('/register', [ AuthController::class, 'registerForm' ]);
 	$router->post('/register', [ AuthController::class, 'register' ]);
+	$router->get('/forgot-password', [ PasswordResetController::class, 'forgotForm' ]);
+	$router->post('/forgot-password', [ PasswordResetController::class, 'forgot' ]);
+	$router->get('/reset-password', [ PasswordResetController::class, 'resetForm' ]);
+	$router->post('/reset-password', [ PasswordResetController::class, 'reset' ]);
 
 	// Pages réservées aux personnes connectées (utilisateur et plus)
 	$router->group('', function (Router $router) use ($app) {

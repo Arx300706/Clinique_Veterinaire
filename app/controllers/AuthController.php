@@ -172,6 +172,7 @@ class AuthController
             'erreur' => $erreur,
             'errors' => $errors,
             'deconnecte' => ($this->app->request()->query['deconnecte'] ?? '') === '1',
+            'reinitialise' => ($this->app->request()->query['reinitialise'] ?? '') === '1',
             'message' => Session::lireMessage(),
             'jeton' => Session::creerJeton(),
         ]);

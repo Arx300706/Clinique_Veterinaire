@@ -2,6 +2,8 @@
 PRAGMA foreign_keys = ON;
 
 -- Nettoyage préalable (ordre inverse des dépendances)
+DROP TABLE IF EXISTS password_reset_requests;
+DROP TABLE IF EXISTS password_resets;
 DROP TABLE IF EXISTS audit_logs;
 DROP TABLE IF EXISTS order_lines;
 DROP TABLE IF EXISTS orders;
@@ -96,3 +98,23 @@ CREATE INDEX idx_orders_customer ON orders(id_customer);
 CREATE INDEX idx_orders_statut ON orders(statut);
 CREATE INDEX idx_orders_user ON orders(id_user);
 CREATE INDEX idx_orders_date ON orders(date);
+
+-- Jetons de réinitialisation du mot de passe : seul le haché du jeton est conservé
+CREATE TABLE password_resets (
+    id_password_reset INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_user INTEGER NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used_at TEXT DEFAULT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
+);
+
+-- Demandes de réinitialisation (compte existant ou non), pour limiter leur nombre
+CREATE TABLE password_reset_requests (
+    id_request INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL,
+    ip TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_reset_requests_date ON password_reset_requests (created_at);

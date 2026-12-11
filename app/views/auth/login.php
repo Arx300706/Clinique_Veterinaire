@@ -18,6 +18,9 @@ $errors = $errors ?? [];
 		<?php if (!empty($deconnecte)): ?>
 			<p role="status"><strong>Succès :</strong> Vous êtes déconnecté.</p>
 		<?php endif; ?>
+		<?php if (!empty($reinitialise)): ?>
+			<p role="status"><strong>Succès :</strong> Mot de passe modifié. Connectez-vous avec le nouveau.</p>
+		<?php endif; ?>
 		<?php if ($erreur !== null): ?>
 			<p role="alert"><strong>Erreur :</strong> <?= $escape($erreur) ?></p>
 		<?php endif; ?>
@@ -39,6 +42,7 @@ $errors = $errors ?? [];
 			<button type="submit">Se connecter</button>
 		</form>
 
+		<p><a href="/forgot-password">Mot de passe oublié ?</a></p>
 		<p><a href="/register">Créer un compte</a></p>
 	</main>
 	<?php include __DIR__ . '/../partials/footer.php'; ?>

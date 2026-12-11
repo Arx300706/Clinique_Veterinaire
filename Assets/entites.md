@@ -83,6 +83,26 @@
 
 ---
 
+### `PasswordReset` (Jetons de réinitialisation du mot de passe, table `password_resets`)
+| Attribut | Type SQLite | Clés | Contraintes | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `id_password_reset` | `INTEGER` | `PRIMARY KEY` | `AUTOINCREMENT` | Identifiant |
+| `id_user` | `INTEGER` | `FOREIGN KEY` | `NOT NULL`, `REFERENCES users(id_user) ON DELETE CASCADE` | Compte concerné |
+| `token_hash` | `TEXT` | — | `NOT NULL`, `UNIQUE` | Haché SHA-256 du jeton (jamais le jeton lui-même) |
+| `expires_at` | `TEXT` | — | `NOT NULL` | Fin de validité (UTC) |
+| `used_at` | `TEXT` | — | `NULL` tant que le jeton est utilisable | Date d'emploi ou d'annulation |
+| `created_at` | `TEXT` | — | `DEFAULT CURRENT_TIMESTAMP` | Création |
+
+### `PasswordResetRequest` (table `password_reset_requests`)
+| Attribut | Type SQLite | Clés | Contraintes | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `id_request` | `INTEGER` | `PRIMARY KEY` | `AUTOINCREMENT` | Identifiant |
+| `email` | `TEXT` | — | `NOT NULL` | Adresse demandée (compte existant ou non) |
+| `ip` | `TEXT` | — | `NOT NULL` | Adresse IP du demandeur |
+| `created_at` | `TEXT` | — | `DEFAULT CURRENT_TIMESTAMP` | Sert à limiter le nombre de demandes par heure |
+
+---
+
 ## 2. Règles d'intégrité et choix techniques retenus
 
 * **Activation des clés étrangères :** En SQLite, exécuter `PRAGMA foreign_keys = ON;` à chaque connexion PDO afin d'appliquer les contraintes référentielles.

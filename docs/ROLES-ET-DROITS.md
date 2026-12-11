@@ -142,7 +142,7 @@ Mise en œuvre prévue (FlightPHP) :
 
 | Route | Méthode | Minimum |
 |---|---|---|
-| `/`, `/login`, `/register`, `/forgot-password` | GET, POST | Visiteur |
+| `/`, `/login`, `/register`, `/forgot-password`, `/reset-password` | GET, POST | Visiteur |
 | `/logout`, `/profile` | GET, POST | Utilisateur |
 | `/customers`, `/customers/@id` | GET | Utilisateur |
 | `/customers/create`, `/customers/@id/edit` | GET, POST | Utilisateur |
