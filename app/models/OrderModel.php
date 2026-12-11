@@ -46,6 +46,16 @@ class OrderModel
         return (int) $stmt->fetchColumn();
     }
 
+    /** Somme des commandes correspondant aux filtres : mêmes conditions que la liste. */
+    public function sum(array $filtres = []): float
+    {
+        [$where, $valeurs] = $this->conditions($filtres);
+        $stmt = $this->db->prepare('SELECT COALESCE(SUM(o.total), 0) FROM orders o JOIN customers c ON c.id_customer = o.id_customer JOIN users u ON u.id_user = o.id_user ' . $where);
+        $stmt->execute($valeurs);
+
+        return (float) $stmt->fetchColumn();
+    }
+
     /** @param array<string, string> $filtres */
     public function getPage(int $limit, int $offset, array $filtres = [], string $tri = 'date', string $ordre = 'asc'): array
     {

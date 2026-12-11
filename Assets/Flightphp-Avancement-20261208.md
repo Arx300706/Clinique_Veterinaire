@@ -41,7 +41,7 @@
 | 3 | Tri, recherche et filtres | Terminé | 11/12/26 |
 | 4 | Formulaires complets | Terminé | 11/12/26 |
 | 5 | Suppression logique et suppression définitive | Terminé | 11/12/26 |
-| 6 | Tableau de bord | À faire | … |
+| 6 | Tableau de bord | Terminé | 11/12/26 |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
@@ -153,19 +153,26 @@ Données liées : **blocage** pour un client qui a encore des commandes et pour 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] | 11/12/26 | ETU 1 |
+| Chiffre d'affaires | [x] | 11/12/26 | ETU 1 |
+| Commandes en attente | [x] | 11/12/26 | ETU 1 |
+| Choix de la période | [x] | 11/12/26 | ETU 1 |
+| Graphique d'évolution adapté à la donnée | [x] | 11/12/26 | ETU 1 |
+| Totaux identiques à ceux des listes | [x] | 11/12/26 | les deux |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** une courbe du chiffre d'affaires livré, jour par jour. La donnée est un montant qui évolue dans le temps : les dates sont sur l'axe horizontal, les jours sans vente apparaissent à zéro, et il n'y a qu'une série, donc une seule couleur et pas de légende. Le survol donne la date et le montant, et un tableau reprend les mêmes valeurs. La période est limitée à 366 jours.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT COUNT(*) AS commandes,
+       SUM(CASE WHEN statut = 'delivered' THEN 1 ELSE 0 END) AS commandes_livrees,
+       COALESCE(SUM(CASE WHEN statut = 'delivered' THEN total ELSE 0 END), 0) AS chiffre_affaires,
+       SUM(CASE WHEN statut IN ('draft', 'validated') THEN 1 ELSE 0 END) AS commandes_en_attente
+FROM orders
+WHERE deleted_at IS NULL
+  AND date(date) >= :du
+  AND date(date) <= :au
 ```
 
 ---
@@ -243,6 +250,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 3 | Claude (Claude Code) | Coder le tri, la recherche et les filtres et remplir le suivi | Test par script des filtres et cas limites, mesure avec 100 000 lignes, essai de la recherche dans Chrome sans fenêtre | … |
 | 4 | GitHub Copilot | Compléter et expliquer la validation des formulaires, documenter l’étape | Tests HTTP des erreurs de connexion, inscription, client, produit et commande ; rejeu d’un POST valide contrôlé en base ; vérification PHP `-l` | Les contrôleurs et vues existants ont été conservés ; ajout d’erreurs liées aux champs pour la connexion et les commandes |
 | 5 | Claude (Claude Code) | Coder la suppression logique, la corbeille et la suppression définitive, et remplir le suivi | Test par script : droits (403), listes et recherches, blocages, cascade, clés étrangères | … |
+| 6 | Claude (Claude Code) | Tester le tableau de bord, le compléter et remplir le suivi | Totaux comparés à ceux des listes, droits (403), dates invalides, rendu et saisie de la période dans Chrome sans fenêtre | Ajout du montant total sur la liste des commandes et du survol du graphique ; correction du script qui rechargeait la page pendant la saisie des dates |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

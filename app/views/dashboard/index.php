@@ -2,7 +2,7 @@
 use app\models\OrderModel;
 
 $escape = static fn ($value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$prix = static fn ($value): string => number_format((float) $value, 2, ',', ' ') . ' Ar';
+$prix = static fn ($value): string => number_format((float) $value, 0, ',', ' ') . ' Ar';
 $debutAffiche = (new DateTimeImmutable($du))->format('d/m/Y');
 $finAffiche = (new DateTimeImmutable($au))->format('d/m/Y');
 $nbPoints = count($series);
@@ -26,6 +26,8 @@ $pointsSvg = implode(' ', $points);
 $joursPourTable = $series;
 $paramsCommandes = http_build_query(['du' => $du, 'au' => $au]);
 $paramsLivrees = http_build_query(['statut' => 'delivered', 'du' => $du, 'au' => $au]);
+$paramsBrouillons = http_build_query(['statut' => 'draft', 'du' => $du, 'au' => $au]);
+$paramsValidees = http_build_query(['statut' => 'validated', 'du' => $du, 'au' => $au]);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -72,6 +74,8 @@ $paramsLivrees = http_build_query(['statut' => 'delivered', 'du' => $du, 'au' =>
 				<h2>Commandes en attente</h2>
 				<p class="valeur"><?= (int) $summary['commandes_en_attente'] ?></p>
 				<p>Brouillons et commandes validées, sur la période.</p>
+				<a href="/orders?<?= $escape($paramsBrouillons) ?>">Voir les brouillons</a> —
+				<a href="/orders?<?= $escape($paramsValidees) ?>">Voir les validées</a>
 			</article>
 			<article class="indicateur">
 				<h2>Commandes de la période</h2>
@@ -104,6 +108,16 @@ $paramsLivrees = http_build_query(['statut' => 'delivered', 'du' => $du, 'au' =>
 					<?php if ($nbPoints === 1): ?>
 						<circle cx="<?= $margeGauche + $zoneLargeur / 2 ?>" cy="<?= $margeHaut + $zoneHauteur - ((float) $series[0]['revenu'] / $revenuMax) * $zoneHauteur ?>" r="5" class="graphique-point" />
 					<?php endif; ?>
+					<?php // Survol : une bande par jour, plus large que le point, avec la date et le montant ?>
+					<?php $pas = $nbPoints > 1 ? $zoneLargeur / ($nbPoints - 1) : $zoneLargeur; ?>
+					<?php foreach ($series as $index => $point): ?>
+						<?php $x = $margeGauche + ($nbPoints > 1 ? $index * $pas : $zoneLargeur / 2); ?>
+						<g class="graphique-jour">
+							<title><?= $escape((new DateTimeImmutable($point['date']))->format('d/m/Y') . ' : ' . $prix($point['revenu'])) ?></title>
+							<rect x="<?= round($x - $pas / 2, 2) ?>" y="<?= $margeHaut ?>" width="<?= round($pas, 2) ?>" height="<?= $zoneHauteur ?>" fill="transparent" />
+							<circle cx="<?= round($x, 2) ?>" cy="<?= round($margeHaut + $zoneHauteur - ((float) $point['revenu'] / $revenuMax) * $zoneHauteur, 2) ?>" r="4" class="graphique-point<?= (float) $point['revenu'] > 0 ? '' : ' vide-jour' ?>" />
+						</g>
+					<?php endforeach; ?>
 					<text x="<?= $margeGauche ?>" y="<?= $hauteur - 10 ?>" class="graphique-texte"><?= $escape((new DateTimeImmutable($du))->format('d/m/Y')) ?></text>
 					<text x="<?= $largeur - $margeDroite ?>" y="<?= $hauteur - 10 ?>" text-anchor="end" class="graphique-texte"><?= $escape((new DateTimeImmutable($au))->format('d/m/Y')) ?></text>
 				</svg>
