@@ -1,5 +1,6 @@
 <?php
 $escape = static fn ($v): string => htmlspecialchars((string) ($v ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$errors = $errors ?? [];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -28,11 +29,15 @@ $escape = static fn ($v): string => htmlspecialchars((string) ($v ?? ''), ENT_QU
 			<input type="hidden" name="jeton" value="<?= $escape($jeton) ?>">
 			<p>
 				<label for="email">E-mail</label><br>
-				<input id="email" name="email" type="email" required autocomplete="username" value="<?= $escape($email) ?>">
+				<input id="email" name="email" type="email" maxlength="254" required autocomplete="username" value="<?= $escape($email) ?>"
+					<?= isset($errors['email']) ? 'aria-invalid="true" aria-describedby="erreur-email"' : '' ?>>
+				<?php if (isset($errors['email'])): ?><br><strong id="erreur-email">Erreur : <?= $escape($errors['email']) ?></strong><?php endif; ?>
 			</p>
 			<p>
 				<label for="mot_de_passe">Mot de passe</label><br>
-				<input id="mot_de_passe" name="mot_de_passe" type="password" required autocomplete="current-password">
+				<input id="mot_de_passe" name="mot_de_passe" type="password" required autocomplete="current-password"
+					<?= isset($errors['mot_de_passe']) ? 'aria-invalid="true" aria-describedby="erreur-mot-de-passe"' : '' ?>>
+				<?php if (isset($errors['mot_de_passe'])): ?><br><strong id="erreur-mot-de-passe">Erreur : <?= $escape($errors['mot_de_passe']) ?></strong><?php endif; ?>
 			</p>
 			<button type="submit">Se connecter</button>
 		</form>

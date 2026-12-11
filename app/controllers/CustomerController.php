@@ -236,7 +236,9 @@ class CustomerController
         }
 
         if ($data['email'] !== '') {
-            if (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
+            if (mb_strlen($data['email']) > 150) {
+                $errors['email'] = 'L’adresse e-mail ne doit pas dépasser 150 caractères.';
+            } elseif (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
                 $errors['email'] = 'Adresse e-mail invalide.';
             } elseif ($this->model()->emailExists($data['email'], $id)) {
                 $errors['email'] = 'Cette adresse e-mail est déjà utilisée (peut-être par un client supprimé).';
