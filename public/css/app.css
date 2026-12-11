@@ -140,6 +140,21 @@ button.secondaire:hover { color: #ffffff; background: var(--primaire-fonce); }
 .filtres label:first-of-type { flex: 3 1 220px; }
 th a { display: inline-block; padding: 8px 0; white-space: nowrap; }
 
+/* Tableau de bord */
+.indicateurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 16px; margin: 24px 0 32px; }
+.indicateur { padding: 16px; border: 1px solid var(--ligne); border-top: 4px solid var(--primaire); border-radius: 8px; }
+.indicateur h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.indicateur p { margin: 8px 0; }
+.indicateur .valeur { font-size: 1.65rem; font-weight: 700; overflow-wrap: anywhere; }
+.graphique { width: 100%; overflow-x: auto; }
+.graphique svg { display: block; width: 100%; min-width: 520px; height: auto; }
+.graphique-grille { stroke: var(--ligne); stroke-width: 1; }
+.graphique-courbe { fill: none; stroke: var(--primaire); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.graphique-point { fill: var(--primaire); }
+.graphique-texte { fill: var(--discret); font: 12px system-ui, sans-serif; }
+details { margin-top: 16px; }
+summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 600; }
+
 /* Menu principal et pied de page */
 header nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 header nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }

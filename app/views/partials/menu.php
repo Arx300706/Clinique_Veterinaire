@@ -3,6 +3,9 @@
 	<nav aria-label="Menu principal">
 		<a href="/">Accueil</a>
 		<?php if (!empty($utilisateur)): ?>
+			<?php if (\app\utils\Auth::aLeRole($utilisateur, 'gestionnaire')): ?>
+				<a href="/dashboard">Tableau de bord</a>
+			<?php endif; ?>
 			<a href="/customers">Clients</a>
 			<a href="/customers/create">Nouveau client</a>
 			<a href="/products">Produits et soins</a>
