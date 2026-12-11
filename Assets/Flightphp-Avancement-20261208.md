@@ -44,8 +44,8 @@
 | 6 | Tableau de bord | Terminé | 11/12/26 |
 | 7 | Profil et paramètres | Terminé | 11/12/26 |
 | 8 | Navigation et retours à l'utilisateur | Terminé | 11/12/26 |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 9 | Design finalisé | En cours | … |
+| 10 | Jalon final et démonstration | En cours | … |
 
 ---
 
@@ -209,10 +209,10 @@ WHERE deleted_at IS NULL
 
 ## Étape 9 : Design finalisé
 
-- [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
-- [ ] Affichage correct sur téléphone
+- [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
+- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [x] Contraste du texte vérifié avec un outil (valeur mesurée : 5,61:1 au minimum, calculée dans Chrome sur le texte affiché ; seuil 4,5:1)
+- [x] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
@@ -224,23 +224,23 @@ WHERE deleted_at IS NULL
 ## Étape 10 : Jalon final et démonstration
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Maquettes et charte ajoutées au dépôt
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] Créer une commande de deux lignes pour ce client
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/Arx300706/Clinique_Veterinaire/commit/dev**
 
 ---
 
@@ -250,18 +250,19 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| 1 | Claude (Claude Code) | Coder les produits et catégories et remplir le suivi | Test par script sur une copie du projet : droits (403), 404, saisie invalide, double envoi, création et modification | … |
-| 2 | Claude (Claude Code) | Coder les commandes et leurs lignes et remplir le suivi | Test par script sur une copie du projet : total, prix figé, statuts, droits entre deux utilisateurs, saisie invalide | … |
-| 3 | Claude (Claude Code) | Coder le tri, la recherche et les filtres et remplir le suivi | Test par script des filtres et cas limites, mesure avec 100 000 lignes, essai de la recherche dans Chrome sans fenêtre | … |
+| 1 | Claude (Claude Code) | Coder les produits et catégories et remplir le suivi | Test par script sur une copie du projet : droits (403), 404, saisie invalide, double envoi, création et modification | Code intégré tel quel, puis complété aux étapes suivantes |
+| 2 | Claude (Claude Code) | Coder les commandes et leurs lignes et remplir le suivi | Test par script sur une copie du projet : total, prix figé, statuts, droits entre deux utilisateurs, saisie invalide | Code intégré tel quel, puis complété aux étapes suivantes |
+| 3 | Claude (Claude Code) | Coder le tri, la recherche et les filtres et remplir le suivi | Test par script des filtres et cas limites, mesure avec 100 000 lignes, essai de la recherche dans Chrome sans fenêtre | Code intégré tel quel, puis complété aux étapes suivantes |
 | 4 | GitHub Copilot | Compléter et expliquer la validation des formulaires, documenter l’étape | Tests HTTP des erreurs de connexion, inscription, client, produit et commande ; rejeu d’un POST valide contrôlé en base ; vérification PHP `-l` | Les contrôleurs et vues existants ont été conservés ; ajout d’erreurs liées aux champs pour la connexion et les commandes |
-| 5 | Claude (Claude Code) | Coder la suppression logique, la corbeille et la suppression définitive, et remplir le suivi | Test par script : droits (403), listes et recherches, blocages, cascade, clés étrangères | … |
+| 5 | Claude (Claude Code) | Coder la suppression logique, la corbeille et la suppression définitive, et remplir le suivi | Test par script : droits (403), listes et recherches, blocages, cascade, clés étrangères | Code intégré tel quel, puis complété aux étapes suivantes |
 | 6 | Claude (Claude Code) | Tester le tableau de bord, le compléter et remplir le suivi | Totaux comparés à ceux des listes, droits (403), dates invalides, rendu et saisie de la période dans Chrome sans fenêtre | Ajout du montant total sur la liste des commandes et du survol du graphique ; correction du script qui rechargeait la page pendant la saisie des dates |
-| 7 | Claude (Claude Code) | Coder la page de profil et le changement de mot de passe, et remplir le suivi | Test par script : rôle injecté ignoré, ancien mot de passe faux refusé, saisie invalide, ancien mot de passe refusé après changement | … |
-| 8 | Claude (Claude Code) | Ajouter le fil d'Ariane, les messages et les retours, et remplir le suivi | Parcours dans Chrome sans fenêtre : retour, rafraîchissement, messages, panne provoquée | … |
+| 7 | Claude (Claude Code) | Coder la page de profil et le changement de mot de passe, et remplir le suivi | Test par script : rôle injecté ignoré, ancien mot de passe faux refusé, saisie invalide, ancien mot de passe refusé après changement | Code intégré tel quel, puis complété aux étapes suivantes |
+| 8 | Claude (Claude Code) | Ajouter le fil d'Ariane, les messages et les retours, et remplir le suivi | Parcours dans Chrome sans fenêtre : retour, rafraîchissement, messages, panne provoquée | Code intégré tel quel, puis complété aux étapes suivantes |
+| 9 et 10 | Claude (Claude Code) | Logo, charte, affichage sur téléphone, README, fiche de test et suivi | Contrastes et largeur mesurés dans Chrome à 375 px, scénario de démonstration joué en entier | En attente de notre test sur téléphone et du test extérieur |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+À l'étape 3, le script de recherche en direct proposé par l'IA s'appliquait à tout formulaire de filtres. À l'étape 6, il interceptait aussi le formulaire de dates du tableau de bord : la page se rechargeait pendant la saisie. Nous l'avons repéré en essayant le tableau de bord, et limité le script aux listes. Un code qui marche sur la page prévue peut casser une autre page : il faut retester les écrans voisins.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
@@ -275,7 +276,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 10/12/26 | … | Produits et catégories, commandes et lignes de commande | Tri, filtres, tableau de bord, profil | Branches `dev` et `main` désynchronisées, conflits dans les fichiers de suivi |
+| 11/12/26 | environ 3 h (d'après les commits) | Tri, recherche et filtres, formulaires, suppression, tableau de bord, profil, navigation, design | Test par une personne extérieure, essai sur un vrai téléphone, note de recherche | Pull requests fusionnées dans la mauvaise branche, identité Git à vérifier avant chaque commit |
 
 ---
 
@@ -283,17 +285,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Modèle de données de départ, validation des formulaires (étape 4, avec GitHub Copilot), tableau de bord (étape 6) |
+| Membre 2 (ETU 2) | Produits, commandes, tri et filtres, suppression et corbeille, profil, navigation et design (étapes 1, 2, 3, 5, 7, 8, 9), compléments du tableau de bord, avec l'aide de Claude |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** les droits sont vérifiés sur le serveur pour chaque action ; le prix d'une commande passée ne change pas ; les totaux du tableau de bord sont les mêmes que ceux des listes ; une suppression ne casse pas l'historique ; la base se recrée avec une commande.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** travailler à deux avec Git (branches, pull requests vers `main` au lieu de `dev`, conflits, identité des commits) ; faire évoluer le schéma sans oublier de recréer la base ; garder le même comportement sur tous les écrans après chaque ajout.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** une route relie une méthode et une adresse à une fonction ; les filtres passent en GET et restent dans l'adresse, les modifications en POST avec un jeton ; on redirige après un enregistrement ; tout ce qui vient du navigateur est revérifié ; les valeurs sont liées dans des requêtes préparées et les colonnes de tri viennent d'une liste autorisée ; les écritures liées se font dans une transaction.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** comment limiter les tentatives de connexion ; faut-il stocker le total d'une commande ou le calculer à chaque affichage ; gestion du fuseau horaire (les dates sont enregistrées en UTC).
