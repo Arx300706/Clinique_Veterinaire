@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 11/12/26 |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
+| 2 | Vérification de l'adresse e-mail | Terminé | 11/12/26 |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
@@ -75,16 +75,18 @@ L'usage unique empêche de le rejouer après emploi pour changer à nouveau le m
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/26 | … |
+| Lien de vérification envoyé à l'inscription | [x] | 11/12/26 | … |
+| Renvoi possible du lien | [x] | 11/12/26 | … |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/26 | … |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/26 | … |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/26 | … |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+Un compte non vérifié peut se connecter, voir et corriger son profil, renvoyer le lien et se déconnecter. Clients, produits, commandes, tableau de bord, corbeille et API sont bloqués (redirection vers `/verify-email`), car ils contiennent des données personnelles de clients : on ne les ouvre pas à une personne qui n'a pas prouvé que l'adresse est la sienne. Le contrôle est fait côté serveur et toute nouvelle page protégée est bloquée par défaut. Les comptes créés avant cette règle sont considérés comme vérifiés.
+
+Lien : jeton aléatoire de 32 octets, haché (SHA-256), valable 24 heures, à usage unique, 3 envois par heure et par compte. L'envoi est simulé (`app/log/mails.log`).
 
 ---
 
@@ -158,6 +160,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | Niveau 3, étape 1 | Claude Code | Réaliser le mot de passe oublié (tables, pages, jeton, limite) et remplir le suivi | Tests automatiques lancés par l'IA sur une copie : message identique, jeton haché, expiration, usage unique, limites, connexion avec le nouveau mot de passe ; tests du niveau 2 rejoués | Aucune par le binôme à ce stade : code à relire et à essayer par les deux membres |
+| Niveau 3, étape 2 | Claude Code | Réaliser la vérification de l'adresse e-mail et remplir le suivi | Tests lancés par l'IA sur une copie : pages bloquées, renvoi, ancien lien refusé, usage unique, expiration, limite, ancienne adresse conservée, mise à jour d'une base existante | Aucune par le binôme à ce stade : code à relire et à essayer par les deux membres |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

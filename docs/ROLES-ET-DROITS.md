@@ -32,6 +32,8 @@ Conséquence : l'administrateur peut aussi tout faire côté activité, ce qui �
 | Voir et modifier son profil | ❌ | ✅ | ✅ | ✅ |
 | Changer son mot de passe | ❌ | 🔸 | 🔸 | 🔸 |
 
+Tant que son adresse e-mail n'est pas vérifiée, un compte connecté n'accède qu'à son profil, au renvoi du lien et à la déconnexion, quel que soit son rôle.
+
 Notes : changer le mot de passe ou l'e-mail exige de saisir le mot de passe actuel. Un utilisateur connecté qui ouvre `/login` ou `/register` est redirigé vers le tableau de bord ou la liste des clients.
 
 ### 2.2 Clients (propriétaires)

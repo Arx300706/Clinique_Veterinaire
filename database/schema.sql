@@ -2,6 +2,7 @@
 PRAGMA foreign_keys = ON;
 
 -- Nettoyage préalable (ordre inverse des dépendances)
+DROP TABLE IF EXISTS email_verifications;
 DROP TABLE IF EXISTS password_reset_requests;
 DROP TABLE IF EXISTS password_resets;
 DROP TABLE IF EXISTS audit_logs;
@@ -19,7 +20,9 @@ CREATE TABLE users (
     email TEXT NOT NULL UNIQUE,
     mot_de_passe TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'utilisateur' CHECK (role IN ('visiteur', 'utilisateur', 'gestionnaire', 'administrateur')),
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- NULL tant que la personne n'a pas ouvert le lien envoyé à son adresse
+    email_verified_at TEXT DEFAULT NULL
 );
 
 -- 2. Clients (propriétaires d'animaux)
@@ -118,3 +121,16 @@ CREATE TABLE password_reset_requests (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX idx_reset_requests_date ON password_reset_requests (created_at);
+
+-- Vérification de l'adresse e-mail : l'adresse à confirmer reste ici tant que le lien n'est pas utilisé
+CREATE TABLE email_verifications (
+    id_email_verification INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_user INTEGER NOT NULL,
+    email TEXT NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used_at TEXT DEFAULT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
+);
+CREATE INDEX idx_email_verifications_user ON email_verifications (id_user, created_at);
