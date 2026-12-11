@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace app\models;
 
+use app\utils\Liste;
 use PDO;
 
 class OrderModel
@@ -17,11 +18,6 @@ class OrderModel
 
     public function __construct(private PDO $db) {}
 
-    public function count(): int
-    {
-        return (int) $this->db->query('SELECT COUNT(*) FROM orders')->fetchColumn();
-    }
-
     /** Client et auteur viennent de la même requête : pas de problème N+1. */
     private const SELECTION =
         'SELECT o.id_order, o.id_customer, o.id_user, o.date, o.statut, o.total,
@@ -30,14 +26,69 @@ class OrderModel
          JOIN customers c ON c.id_customer = o.id_customer
          JOIN users u ON u.id_user = o.id_user';
 
-    public function getPage(int $limit, int $offset): array
+    /** Colonnes triables : clé dans l'adresse => colonne SQL (jamais la saisie elle-même). */
+    public const TRIS = [
+        'numero' => 'o.id_order',
+        'date' => 'o.date',
+        'client' => 'c.nom COLLATE NOCASE',
+        'auteur' => 'u.nom COLLATE NOCASE',
+        'statut' => 'o.statut',
+        'total' => 'o.total',
+    ];
+
+    /** @param array<string, string> $filtres */
+    public function count(array $filtres = []): int
     {
-        $stmt = $this->db->prepare(self::SELECTION . ' ORDER BY o.date DESC, o.id_order DESC LIMIT :nb OFFSET :debut');
+        [$where, $valeurs] = $this->conditions($filtres);
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM orders o JOIN customers c ON c.id_customer = o.id_customer JOIN users u ON u.id_user = o.id_user ' . $where);
+        $stmt->execute($valeurs);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    /** @param array<string, string> $filtres */
+    public function getPage(int $limit, int $offset, array $filtres = [], string $tri = 'date', string $ordre = 'asc'): array
+    {
+        [$where, $valeurs] = $this->conditions($filtres);
+        $colonne = self::TRIS[$tri] ?? self::TRIS['date'];
+        $sens = $ordre === 'desc' ? 'DESC' : 'ASC';
+
+        $stmt = $this->db->prepare(
+            self::SELECTION . ' ' . $where . " ORDER BY $colonne $sens, o.id_order $sens LIMIT :nb OFFSET :debut"
+        );
+        foreach ($valeurs as $nom => $valeur) {
+            $stmt->bindValue($nom, $valeur);
+        }
         $stmt->bindValue('nb', $limit, PDO::PARAM_INT);
         $stmt->bindValue('debut', $offset, PDO::PARAM_INT);
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** @return array{0: string, 1: array<string, string>} clause WHERE et valeurs liées */
+    private function conditions(array $filtres): array
+    {
+        $conditions = [];
+        $valeurs = [];
+        if (($filtres['q'] ?? '') !== '') {
+            $conditions[] = "(o.id_order || ' ' || c.prenom || ' ' || c.nom || ' ' || c.prenom || ' ' || u.nom) LIKE :q ESCAPE '\\'";
+            $valeurs['q'] = Liste::motif($filtres['q']);
+        }
+        if (($filtres['statut'] ?? '') !== '') {
+            $conditions[] = 'o.statut = :statut';
+            $valeurs['statut'] = $filtres['statut'];
+        }
+        if (($filtres['du'] ?? '') !== '') {
+            $conditions[] = 'o.date >= :du';
+            $valeurs['du'] = $filtres['du'];
+        }
+        if (($filtres['au'] ?? '') !== '') {
+            $conditions[] = "o.date < date(:au, '+1 day')";
+            $valeurs['au'] = $filtres['au'];
+        }
+
+        return [$conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions), $valeurs];
     }
 
     public function getById(int $id): ?array

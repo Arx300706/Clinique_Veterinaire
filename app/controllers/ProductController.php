@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\ProductModel;
+use app\utils\Liste;
 use app\utils\Session;
 use flight\Engine;
 
@@ -18,18 +19,38 @@ class ProductController
     public function index(): void
     {
         $model = $this->model();
-        $total = $model->count();
+        $query = $this->app->request()->query;
+
+        $filtres = [];
+        foreach (['q', 'categorie'] as $nom) {
+            $filtres[$nom] = Liste::texte($query, $nom);
+        }
+        $categories = $model->getCategories();
+        if (!in_array($filtres['categorie'], array_map('strval', array_column($categories, 'id_category')), true)) {
+            $filtres['categorie'] = '';
+        }
+
+        $tri = Liste::texte($query, 'tri');
+        $tri = isset(ProductModel::TRIS[$tri]) ? $tri : 'nom';
+        $ordre = Liste::texte($query, 'ordre');
+        $ordre = in_array($ordre, ['asc', 'desc'], true) ? $ordre : 'asc';
+
+        $total = $model->count($filtres);
         $nbPages = max(1, (int) ceil($total / self::PAR_PAGE));
 
-        $page = $this->app->request()->query['page'] ?? '1';
-        $page = is_string($page) && ctype_digit($page) ? (int) $page : 1;
+        // ?page=abc, ?page=0 ou ?page=999 sont ramenés dans l'intervalle valide
+        $page = Liste::texte($query, 'page');
+        $page = ctype_digit($page) ? (int) $page : 1;
         $page = min(max($page, 1), $nbPages);
 
         $this->app->render('products/liste', [
-            'products' => $model->getPage(self::PAR_PAGE, ($page - 1) * self::PAR_PAGE),
+            'products' => $model->getPage(self::PAR_PAGE, ($page - 1) * self::PAR_PAGE, $filtres, $tri, $ordre),
             'total' => $total,
             'page' => $page,
             'nbPages' => $nbPages,
+            'params' => $filtres + ['tri' => $tri, 'ordre' => $ordre],
+            'filtre' => array_filter($filtres, static fn (string $v): bool => $v !== '') !== [],
+            'categories' => $categories,
             'message' => Session::lireMessage(),
         ]);
     }

@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\CustomerModel;
 use app\models\OrderModel;
 use app\utils\Auth;
+use app\utils\Liste;
 use app\utils\OrderRules;
 use app\utils\Session;
 use flight\Engine;
@@ -21,18 +22,39 @@ class OrderController
     public function index(): void
     {
         $model = $this->model();
-        $total = $model->count();
+        $query = $this->app->request()->query;
+
+        $filtres = [];
+        foreach (['q', 'statut', 'du', 'au'] as $nom) {
+            $filtres[$nom] = Liste::texte($query, $nom);
+        }
+        // Une valeur inconnue est ignorée plutôt que de vider la liste sans explication
+        $filtres['du'] = Liste::date($filtres['du']);
+        $filtres['au'] = Liste::date($filtres['au']);
+        if (!isset(OrderModel::STATUTS[$filtres['statut']])) {
+            $filtres['statut'] = '';
+        }
+
+        $tri = Liste::texte($query, 'tri');
+        $tri = isset(OrderModel::TRIS[$tri]) ? $tri : 'date';
+        $ordre = Liste::texte($query, 'ordre');
+        $ordre = in_array($ordre, ['asc', 'desc'], true) ? $ordre : 'desc';
+
+        $total = $model->count($filtres);
         $nbPages = max(1, (int) ceil($total / self::PAR_PAGE));
 
-        $page = $this->app->request()->query['page'] ?? '1';
-        $page = is_string($page) && ctype_digit($page) ? (int) $page : 1;
+        // ?page=abc, ?page=0 ou ?page=999 sont ramenés dans l'intervalle valide
+        $page = Liste::texte($query, 'page');
+        $page = ctype_digit($page) ? (int) $page : 1;
         $page = min(max($page, 1), $nbPages);
 
         $this->app->render('orders/liste', [
-            'orders' => $model->getPage(self::PAR_PAGE, ($page - 1) * self::PAR_PAGE),
+            'orders' => $model->getPage(self::PAR_PAGE, ($page - 1) * self::PAR_PAGE, $filtres, $tri, $ordre),
             'total' => $total,
             'page' => $page,
             'nbPages' => $nbPages,
+            'params' => $filtres + ['tri' => $tri, 'ordre' => $ordre],
+            'filtre' => array_filter($filtres, static fn (string $v): bool => $v !== '') !== [],
             'message' => Session::lireMessage(),
         ]);
     }
