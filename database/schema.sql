@@ -94,3 +94,4 @@ CREATE INDEX idx_products_categorie ON products(id_categorie);
 CREATE INDEX idx_orders_customer ON orders(id_customer);
 CREATE INDEX idx_orders_statut ON orders(statut);
 CREATE INDEX idx_orders_user ON orders(id_user);
+CREATE INDEX idx_orders_date ON orders(date);

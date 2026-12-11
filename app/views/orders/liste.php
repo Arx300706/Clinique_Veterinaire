@@ -1,4 +1,5 @@
 <?php
+use app\utils\Liste;
 use app\models\OrderModel;
 
 $escape = static fn ($value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -23,15 +24,48 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 		<?php endif; ?>
 
 		<p><a class="bouton" href="/orders/create">Nouvelle commande</a></p>
+		<form class="filtres" method="get" action="/orders" role="search">
+			<label>Recherche
+				<input type="search" name="q" maxlength="100" value="<?= $escape($params['q']) ?>" placeholder="Client, auteur ou numéro">
+			</label>
+			<label>Statut
+				<select name="statut">
+					<option value="">Tous</option>
+					<?php foreach (OrderModel::STATUTS as $code => $libelle): ?>
+						<option value="<?= $code ?>" <?= $params['statut'] === $code ? 'selected' : '' ?>><?= $libelle ?></option>
+					<?php endforeach; ?>
+				</select>
+			</label>
+			<label>Du
+				<input type="date" name="du" value="<?= $escape($params['du']) ?>">
+			</label>
+			<label>Au
+				<input type="date" name="au" value="<?= $escape($params['au']) ?>">
+			</label>
+			<input type="hidden" name="tri" value="<?= $escape($params['tri']) ?>">
+			<input type="hidden" name="ordre" value="<?= $escape($params['ordre']) ?>">
+			<button type="submit">Rechercher</button>
+		</form>
+
+		<div id="resultats" aria-live="polite">
 		<p><?= (int) $total ?> commande(s)</p>
 
-		<?php if ($orders === []): ?>
+		<?php if ($orders === [] && $filtre): ?>
+			<p class="vide">Aucun résultat ne correspond à votre recherche. <a href="/orders">Effacer la recherche et les filtres</a></p>
+		<?php elseif ($orders === []): ?>
 			<p class="vide">Aucune commande pour le moment.</p>
 		<?php else: ?>
 			<div class="tableau">
 			<table>
 				<thead>
-					<tr><th scope="col">N°</th><th scope="col">Date</th><th scope="col">Client</th><th scope="col">Créée par</th><th scope="col">Statut</th><th scope="col">Total</th></tr>
+					<tr>
+						<?= Liste::entete('/orders', $params, 'numero', 'N°') ?>
+						<?= Liste::entete('/orders', $params, 'date', 'Date') ?>
+						<?= Liste::entete('/orders', $params, 'client', 'Client') ?>
+						<?= Liste::entete('/orders', $params, 'auteur', 'Créée par') ?>
+						<?= Liste::entete('/orders', $params, 'statut', 'Statut') ?>
+						<?= Liste::entete('/orders', $params, 'total', 'Total') ?>
+					</tr>
 				</thead>
 				<tbody>
 					<?php foreach ($orders as $order): ?>
@@ -48,16 +82,9 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 			</table>
 			</div>
 
-			<nav aria-label="Pagination">
-				<?php if ($page > 1): ?>
-					<a href="/orders?page=<?= $page - 1 ?>">Précédent</a>
-				<?php endif; ?>
-				<span>Page <?= (int) $page ?> sur <?= (int) $nbPages ?></span>
-				<?php if ($page < $nbPages): ?>
-					<a href="/orders?page=<?= $page + 1 ?>">Suivant</a>
-				<?php endif; ?>
-			</nav>
+			<?= Liste::pagination('/orders', $params, $page, $nbPages) ?>
 		<?php endif; ?>
+		</div>
 	</main>
 	<?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>

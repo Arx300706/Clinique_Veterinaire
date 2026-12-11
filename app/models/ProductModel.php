@@ -3,35 +3,66 @@ declare(strict_types=1);
 
 namespace app\models;
 
+use app\utils\Liste;
 use PDO;
 
 class ProductModel
 {
     public function __construct(private PDO $db) {}
 
-    public function count(): int
+    /** Colonnes triables : clé dans l'adresse => colonne SQL (jamais la saisie elle-même). */
+    public const TRIS = [
+        'nom' => 'p.nom COLLATE NOCASE',
+        'categorie' => 'c.nom COLLATE NOCASE',
+        'prix' => 'p.prix',
+        'stock' => 'p.stock',
+    ];
+
+    /** @param array<string, string> $filtres */
+    public function count(array $filtres = []): int
     {
-        return (int) $this->db
-            ->query('SELECT COUNT(*) FROM products WHERE deleted_at IS NULL')
-            ->fetchColumn();
+        [$where, $valeurs] = $this->conditions($filtres);
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM products p ' . $where);
+        $stmt->execute($valeurs);
+
+        return (int) $stmt->fetchColumn();
     }
 
-    /** La catégorie vient de la même requête (jointure) : pas de problème N+1. */
-    public function getPage(int $limit, int $offset): array
+    /** @param array<string, string> $filtres */
+    public function getPage(int $limit, int $offset, array $filtres = [], string $tri = 'nom', string $ordre = 'asc'): array
     {
+        [$where, $valeurs] = $this->conditions($filtres);
+        $colonne = self::TRIS[$tri] ?? self::TRIS['nom'];
+        $sens = $ordre === 'desc' ? 'DESC' : 'ASC';
+
         $stmt = $this->db->prepare(
-            'SELECT p.id_product, p.nom, p.prix, p.stock, c.nom AS categorie
-             FROM products p
-             JOIN categories c ON c.id_category = p.id_categorie
-             WHERE p.deleted_at IS NULL
-             ORDER BY p.nom, p.id_product
-             LIMIT :nb OFFSET :debut'
+            'SELECT p.id_product, p.nom, p.prix, p.stock, c.nom AS categorie FROM products p JOIN categories c ON c.id_category = p.id_categorie' . ' ' . $where . " ORDER BY $colonne $sens, p.id_product $sens LIMIT :nb OFFSET :debut"
         );
+        foreach ($valeurs as $nom => $valeur) {
+            $stmt->bindValue($nom, $valeur);
+        }
         $stmt->bindValue('nb', $limit, PDO::PARAM_INT);
         $stmt->bindValue('debut', $offset, PDO::PARAM_INT);
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** @return array{0: string, 1: array<string, string>} clause WHERE et valeurs liées */
+    private function conditions(array $filtres): array
+    {
+        $conditions = ['p.deleted_at IS NULL'];
+        $valeurs = [];
+        if (($filtres['q'] ?? '') !== '') {
+            $conditions[] = "(p.nom || ' ' || COALESCE(p.description, '')) LIKE :q ESCAPE '\\'";
+            $valeurs['q'] = Liste::motif($filtres['q']);
+        }
+        if (($filtres['categorie'] ?? '') !== '') {
+            $conditions[] = 'p.id_categorie = :categorie';
+            $valeurs['categorie'] = $filtres['categorie'];
+        }
+
+        return [$conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions), $valeurs];
     }
 
     public function getById(int $id): ?array

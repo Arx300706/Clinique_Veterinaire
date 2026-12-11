@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 10/12/26 |
 | 2 | Commandes et lignes de commande | Terminé | 10/12/26 |
-| 3 | Tri, recherche et filtres | À faire | … |
+| 3 | Tri, recherche et filtres | Terminé | 11/12/26 |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
@@ -94,17 +94,19 @@ Avec un deuxième compte « utilisateur », nous avons ouvert la commande créé
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 11/12/26 | ETU 2 |
+| Recherche textuelle avec délai de déclenchement | [x] | 11/12/26 | ETU 2 |
+| Filtres (statut, date, catégorie) | [x] | 11/12/26 | ETU 2 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 11/12/26 | ETU 2 |
+| Message clair quand aucun résultat ne correspond | [x] | 11/12/26 | ETU 2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+La page envoie le filtre en GET : il se retrouve dans l'adresse (`/orders?statut=draft`), envoyé par `app.js` 400 ms après la dernière frappe, ou dès qu'on change une liste.
+Le contrôleur le lit et le vérifie (statut connu, date valide, colonne de tri dans une liste autorisée), puis le passe au modèle.
+Le modèle ajoute la condition au `WHERE` avec une valeur liée (`o.statut = :statut`) : la saisie n'est jamais collée dans le SQL, et le tri, le filtre et `LIMIT/OFFSET` portent sur toute la table.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** 100 000 clients et 100 000 commandes ajoutés sur une copie de la base. Temps de réponse sur le serveur PHP local : liste des clients 31 ms, recherche 126 ms, tri puis page 5 000 395 ms ; liste des commandes 214 ms, filtre statut et dates 37 ms, recherche 588 ms, tri par total page 5 000 786 ms. La recherche et le tri les plus lents parcourent toute la table.
 
 ---
 
@@ -227,6 +229,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | 1 | Claude (Claude Code) | Coder les produits et catégories et remplir le suivi | Test par script sur une copie du projet : droits (403), 404, saisie invalide, double envoi, création et modification | … |
 | 2 | Claude (Claude Code) | Coder les commandes et leurs lignes et remplir le suivi | Test par script sur une copie du projet : total, prix figé, statuts, droits entre deux utilisateurs, saisie invalide | … |
+| 3 | Claude (Claude Code) | Coder le tri, la recherche et les filtres et remplir le suivi | Test par script des filtres et cas limites, mesure avec 100 000 lignes, essai de la recherche dans Chrome sans fenêtre | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
