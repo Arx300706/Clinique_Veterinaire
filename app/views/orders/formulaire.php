@@ -3,6 +3,8 @@ use app\models\OrderModel;
 
 $escape = static fn ($value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar';
+$erreur = static fn (string $nom): string => isset($errors[$nom])
+	? '<br><strong id="erreur-' . $nom . '">Erreur : ' . $escape($errors[$nom]) . '</strong>' : '';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -27,12 +29,13 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 			<?php if ($order === null): ?>
 				<p>
 					<label for="id_customer">Client (obligatoire)</label><br>
-					<select id="id_customer" name="id_customer" required <?= isset($errors['id_customer']) ? 'aria-invalid="true"' : '' ?>>
+					<select id="id_customer" name="id_customer" required <?= isset($errors['id_customer']) ? 'aria-invalid="true" aria-describedby="erreur-id_customer"' : '' ?>>
 						<option value="">— Choisir —</option>
 						<?php foreach ($clients as $c): ?>
 							<option value="<?= (int) $c['id_customer'] ?>" <?= $client === (string) $c['id_customer'] ? 'selected' : '' ?>><?= $escape($c['nom'] . ' ' . $c['prenom']) ?></option>
 						<?php endforeach; ?>
 					</select>
+					<?= $erreur('id_customer') ?>
 				</p>
 			<?php else: ?>
 				<p>Client : <strong><?= $escape($order['client_prenom'] . ' ' . $order['client_nom']) ?></strong></p>
@@ -43,20 +46,22 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 				<?php foreach ($rows as $i => $row): ?>
 					<fieldset class="ligne">
 						<legend>Ligne</legend>
-						<label>Produit ou soin
-							<select name="produit[]">
+						<label for="produit-<?= $i ?>">Produit ou soin</label>
+						<select id="produit-<?= $i ?>" name="produit[]" <?= isset($errors['produit_' . $i]) ? 'aria-invalid="true" aria-describedby="erreur-produit-' . $i . '"' : '' ?>>
 								<option value="">— Aucun —</option>
 								<?php foreach ($produits as $p): ?>
 									<option value="<?= (int) $p['id_product'] ?>" <?= $row['produit'] === (string) $p['id_product'] ? 'selected' : '' ?>><?= $escape($p['nom']) ?> (<?= $prix($p['prix']) ?>)</option>
 								<?php endforeach; ?>
-							</select>
-						</label>
-						<label>Quantité
-							<input name="quantite[]" type="number" min="1" max="9999" step="1" value="<?= $escape($row['quantite']) ?>">
-						</label>
+						</select>
+						<?= $erreur('produit_' . $i) ?>
+						<label for="quantite-<?= $i ?>">Quantité</label>
+						<input id="quantite-<?= $i ?>" name="quantite[]" type="number" min="1" max="9999" step="1" value="<?= $escape($row['quantite']) ?>"
+							<?= isset($errors['quantite_' . $i]) ? 'aria-invalid="true" aria-describedby="erreur-quantite-' . $i . '"' : '' ?>>
+						<?= $erreur('quantite_' . $i) ?>
 					</fieldset>
 				<?php endforeach; ?>
 			</div>
+			<?= $erreur('lignes') ?>
 			<p><button type="button" class="secondaire" id="ajouter-ligne">Ajouter une ligne</button></p>
 			<?php if ($order !== null): ?>
 				<p>Les produits déjà présents gardent leur prix d’origine.</p>

@@ -232,7 +232,7 @@ class OrderController
      * Lit les champs produit[] et quantite[]. Les lignes sans produit sont ignorées.
      *
      * @param array<int> $autorises produits supprimés mais déjà présents sur la commande
-     * @return array{0: array, 1: array<int, int>, 2: array<string, string>} saisie, lignes valides, erreurs
+    * @return array{0: array, 1: array<int, int>, 2: array<string, string>} saisie, lignes valides, erreurs par champ
      */
     private function readLines(array $autorises = []): array
     {
@@ -242,30 +242,31 @@ class OrderController
 
         $rows = [];
         $lines = [];
-        $erreur = null;
+        $errors = [];
         foreach (is_array($produits) ? $produits : [] as $i => $produit) {
             $quantite = is_array($quantites) && is_string($quantites[$i] ?? null) ? trim($quantites[$i]) : '';
             if (!is_string($produit) || $produit === '') {
                 continue;
             }
+            $rowIndex = count($rows);
             $rows[] = ['produit' => $produit, 'quantite' => $quantite];
 
             if (!ctype_digit($produit) || !in_array((int) $produit, array_map('intval', $existants), true)) {
-                $erreur = 'Un des produits choisis n’existe pas.';
+                $errors['produit_' . $rowIndex] = 'Choisissez un produit existant.';
             } elseif (preg_match('/^[1-9]\d{0,3}$/', $quantite) !== 1) {
-                $erreur = 'Chaque quantité doit être un nombre entier entre 1 et 9999.';
+                $errors['quantite_' . $rowIndex] = 'La quantité doit être un entier entre 1 et 9999.';
             } elseif (isset($lines[(int) $produit])) {
-                $erreur = 'Un produit ne doit apparaître que sur une seule ligne : augmentez sa quantité.';
+                $errors['produit_' . $rowIndex] = 'Ce produit est déjà choisi sur une autre ligne.';
             } else {
                 $lines[(int) $produit] = (int) $quantite;
             }
         }
 
         if ($rows === []) {
-            $erreur = 'Ajoutez au moins une ligne à la commande.';
+            $errors['lignes'] = 'Ajoutez au moins une ligne avec un produit.';
         }
 
-        return [$rows, $lines, $erreur === null ? [] : ['lignes' => $erreur]];
+        return [$rows, $lines, $errors];
     }
 
     private function renderForm(?array $order, string $client, array $rows, array $errors): void
