@@ -4,6 +4,7 @@ $escape = static fn ($value): string => htmlspecialchars(
 	ENT_QUOTES | ENT_SUBSTITUTE,
 	'UTF-8'
 );
+$ariane = $customer === null ? [] : ['Clients' => \app\utils\Liste::derniere('/customers'), $customer['prenom'] . ' ' . $customer['nom'] => null];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -21,12 +22,6 @@ $escape = static fn ($value): string => htmlspecialchars(
 			<p>Ce client n’existe pas ou n’est plus disponible.</p>
 		<?php else: ?>
 			<h1>Fiche de <?= $escape($customer['prenom']) ?> <?= $escape($customer['nom']) ?></h1>
-
-			<?php if (!empty($message)): ?>
-				<p role="<?= $message['type'] === 'erreur' ? 'alert' : 'status' ?>">
-					<strong><?= $message['type'] === 'erreur' ? 'Erreur' : 'Succès' ?> :</strong> <?= $escape($message['texte']) ?>
-				</p>
-			<?php endif; ?>
 
 			<p>
 				<a class="bouton" href="/customers/<?= (int) $customer['id_customer'] ?>/edit">Modifier</a>
@@ -49,8 +44,9 @@ $escape = static fn ($value): string => htmlspecialchars(
 
 			<section aria-labelledby="commandes-title">
 				<h2 id="commandes-title">Commandes et consultations</h2>
+				<p><a href="/orders/create?client=<?= (int) $customer['id_customer'] ?>">Nouvelle commande pour ce client</a></p>
 				<?php if ($orders === []): ?>
-					<p class="vide">Aucune commande ou consultation pour ce client.</p>
+					<p class="vide">Aucune commande ou consultation pour ce client. Utilisez « Nouvelle commande pour ce client » pour en créer une.</p>
 				<?php else: ?>
 					<div class="tableau">
 					<table>
@@ -64,9 +60,9 @@ $escape = static fn ($value): string => htmlspecialchars(
 						<tbody>
 							<?php foreach ($orders as $order): ?>
 								<tr>
-									<td><?= $escape($order['id_order']) ?></td>
+									<td><a href="/orders/<?= (int) $order['id_order'] ?>"><?= (int) $order['id_order'] ?></a></td>
 									<td><?= $escape($order['date']) ?></td>
-									<td><?= $escape($order['statut']) ?></td>
+									<td><?= $escape(\app\models\OrderModel::STATUTS[$order['statut']] ?? $order['statut']) ?></td>
 								</tr>
 							<?php endforeach; ?>
 						</tbody>
@@ -76,7 +72,7 @@ $escape = static fn ($value): string => htmlspecialchars(
 			</section>
 		<?php endif; ?>
 
-		<p><a href="/customers">Retour à la liste des clients</a></p>
+		<p><a href="<?= $escape(\app\utils\Liste::derniere('/customers')) ?>">Retour à la liste des clients</a></p>
 	</main>
 	<?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>

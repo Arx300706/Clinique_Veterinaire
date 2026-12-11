@@ -188,8 +188,8 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 
 ---
 
-## Étape 9 : Jalon de fin de séance — En cours [4196+4231]
-- [ ] Dépôt Git propre, historique de commits lisible
+## Étape 9 : Jalon de fin de séance — Terminé [4196+4231]
+- [x] Dépôt Git propre, historique de commits lisible
 - [x] `README` (livrable §8) : installation, lancement, `php database/init.php` et comptes de démo
 - [x] Base SQLite créée par script, validée sur une installation propre
 - [x] Liste des clients affichée depuis la base

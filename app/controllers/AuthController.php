@@ -17,7 +17,7 @@ class AuthController
         if ($this->dejaConnecte()) {
             return;
         }
-        $this->renderLogin('', null);
+        $this->renderLogin('', null, []);
     }
 
     /** POST /login */
@@ -29,12 +29,28 @@ class AuthController
 
         $email = $this->champ('email');
         $motDePasse = $this->champ('mot_de_passe', false);
+
+        $errors = [];
+        if ($email === '' || mb_strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = 'Saisissez une adresse e-mail valide (254 caractères maximum).';
+        }
+        if ($motDePasse === '') {
+            $errors['mot_de_passe'] = 'Le mot de passe est obligatoire.';
+        }
+        if ($errors !== []) {
+            $this->app->response()->status(422);
+            $this->renderLogin($email, null, $errors);
+            return;
+        }
+
         $user = (new UserModel($this->app->db()))->findByEmail($email);
 
         // Même message que l'e-mail existe ou non, pour ne pas révéler les comptes
         if ($user === null || !password_verify($motDePasse, $user['mot_de_passe'])) {
             $this->app->response()->status(401);
-            $this->renderLogin($email, 'E-mail ou mot de passe incorrect.');
+            $this->renderLogin($email, 'E-mail ou mot de passe incorrect.', [
+                'mot_de_passe' => 'E-mail ou mot de passe incorrect.',
+            ]);
             return;
         }
 
@@ -46,6 +62,7 @@ class AuthController
         }
 
         Auth::connecter((int) $user['id_user']);
+        Session::ajouterMessage('succes', 'Vous êtes connecté.');
         $this->app->redirect($retour);
     }
 
@@ -73,8 +90,12 @@ class AuthController
         if ($data['nom'] === '' || mb_strlen($data['nom']) > 100) {
             $errors['nom'] = 'Le nom est obligatoire (100 caractères maximum).';
         }
-        if (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
+        if (mb_strlen($data['email']) > 254) {
+            $errors['email'] = 'L’adresse e-mail ne doit pas dépasser 254 caractères.';
+        } elseif (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
             $errors['email'] = 'Adresse e-mail invalide.';
+        } elseif (mb_strlen($data['email']) > 254) {
+            $errors['email'] = 'L’adresse e-mail ne doit pas dépasser 254 caractères.';
         } elseif ($users->findByEmail($data['email']) !== null) {
             $errors['email'] = 'Un compte existe déjà avec cette adresse.';
         }
@@ -140,12 +161,18 @@ class AuthController
         return $nettoyer ? trim($valeur) : $valeur;
     }
 
-    private function renderLogin(string $email, ?string $erreur): void
+    private function renderLogin(string $email, ?string $erreur, array $errors): void
     {
+        if ($erreur !== null || $errors !== []) {
+            Session::rendreJeton();
+        }
+
         $this->app->render('auth/login', [
             'email' => $email,
             'erreur' => $erreur,
+            'errors' => $errors,
             'deconnecte' => ($this->app->request()->query['deconnecte'] ?? '') === '1',
+            'reinitialise' => ($this->app->request()->query['reinitialise'] ?? '') === '1',
             'message' => Session::lireMessage(),
             'jeton' => Session::creerJeton(),
         ]);
@@ -153,6 +180,10 @@ class AuthController
 
     private function renderRegister(array $data, array $errors): void
     {
+        if ($errors !== []) {
+            Session::rendreJeton();
+        }
+
         $this->app->render('auth/register', [
             'data' => $data,
             'errors' => $errors,

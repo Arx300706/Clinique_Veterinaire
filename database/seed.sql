@@ -14,15 +14,15 @@ INSERT INTO categories (nom, description) VALUES
 ('Alimentation & accessoires', 'Croquettes médicalisées, laisses, colliers et hygiène');
 
 -- 3. Produits et actes vétérinaires (montants en Ariary)
-INSERT INTO products (nom, description, prix, id_categorie) VALUES
-('Consultation générale', 'Examen clinique complet de l''animal (chien, chat, NAC)', 35000, 1),
-('Détartrage ultrason', 'Nettoyage dentaire sous anesthésie légère', 120000, 1),
-('Vaccin antirabique', 'Injection vaccin contre la rage + carnet de santé', 45000, 2),
-('Vaccin CHPPiL (Chien)', 'Rappel annuel polyvalent canin', 60000, 2),
-('Vaccin Typhus-Coryza (Chat)', 'Rappel annuel polyvalent félin', 55000, 2),
-('Pipette antiparasitaire', 'Protection externe puces et tiques (1 mois)', 28000, 3),
-('Comprimé vermifuge', 'Traitement antiparasitaire interne large spectre', 15000, 3),
-('Croquettes digestion sensible 2kg', 'Alimentation diététique pour troubles digestifs', 48000, 4);
+INSERT INTO products (nom, description, prix, id_categorie, stock) VALUES
+('Consultation générale', 'Examen clinique complet de l''animal (chien, chat, NAC)', 35000, 1, NULL),
+('Détartrage ultrason', 'Nettoyage dentaire sous anesthésie légère', 120000, 1, NULL),
+('Vaccin antirabique', 'Injection vaccin contre la rage + carnet de santé', 45000, 2, 40),
+('Vaccin CHPPiL (Chien)', 'Rappel annuel polyvalent canin', 60000, 2, 25),
+('Vaccin Typhus-Coryza (Chat)', 'Rappel annuel polyvalent félin', 55000, 2, 25),
+('Pipette antiparasitaire', 'Protection externe puces et tiques (1 mois)', 28000, 3, 60),
+('Comprimé vermifuge', 'Traitement antiparasitaire interne large spectre', 15000, 3, 100),
+('Croquettes digestion sensible 2kg', 'Alimentation diététique pour troubles digestifs', 48000, 4, 12);
 
 -- 4. Clients (propriétaires)
 INSERT INTO customers (nom, prenom, email, telephone, adresse) VALUES
@@ -45,10 +45,10 @@ INSERT INTO customers (nom, prenom, email, telephone, adresse) VALUES
 -- 5. Commandes / Dossiers de visite
 -- id_user : employé qui a saisi la commande (1 admin, 2 gestionnaire, 3 utilisateur)
 INSERT INTO orders (id_customer, id_user, date, statut) VALUES
-(1, 3, '2026-12-01 09:30:00', 'payee'),
-(2, 3, '2026-12-03 14:15:00', 'payee'),
-(3, 2, '2026-12-06 10:45:00', 'validee'),
-(4, 3, '2026-12-08 08:50:00', 'en_cours');
+(1, 3, '2026-12-01 09:30:00', 'delivered'),
+(2, 3, '2026-12-03 14:15:00', 'delivered'),
+(3, 2, '2026-12-06 10:45:00', 'validated'),
+(4, 3, '2026-12-08 08:50:00', 'draft');
 
 -- 6. Lignes de commande
 INSERT INTO order_lines (id_order, id_product, quantite, prix_unitaire) VALUES
@@ -64,6 +64,10 @@ INSERT INTO order_lines (id_order, id_product, quantite, prix_unitaire) VALUES
 (3, 8, 1, 48000),
 -- Commande 4 (Claire Ramaroson : consultation en cours)
 (4, 1, 1, 35000);
+
+-- Totaux des commandes, calculés à partir des lignes
+UPDATE orders SET total =
+    (SELECT COALESCE(SUM(quantite * prix_unitaire), 0) FROM order_lines WHERE order_lines.id_order = orders.id_order);
 
 -- 7. Journal d'audit (exemples)
 INSERT INTO audit_logs (id_user, action, date, details) VALUES

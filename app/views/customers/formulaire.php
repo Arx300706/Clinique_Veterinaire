@@ -15,6 +15,9 @@ $champs = [
 	'email' => ['E-mail', 'email', false, 150],
 	'adresse' => ['Adresse', 'text', false, 255],
 ];
+$ariane = ['Clients' => \app\utils\Liste::derniere('/customers')]
+	+ ($id === null ? [] : [$data['prenom'] . ' ' . $data['nom'] => '/customers/' . (int) $id])
+	+ [$titre => null];
 ?>
 <!DOCTYPE html>
 <html lang="fr">

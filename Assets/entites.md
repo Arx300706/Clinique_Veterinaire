@@ -42,6 +42,7 @@
 | `nom` | `TEXT` | — | `NOT NULL` | Nom du produit ou de l'acte (ex. *Consultation*, *Vaccin*, *Détartrage*) |
 | `description` | `TEXT` | — | `NULL` (optionnel) | Description détaillée |
 | `prix` | `REAL` | — | `NOT NULL`, `CHECK (prix >= 0)` | Tarif unitaire actuel |
+| `stock` | `INTEGER` | — | `NULL` autorisé (acte), `CHECK (stock >= 0)` | Quantité disponible |
 | `id_categorie` | `INTEGER` | `FOREIGN KEY` | `NOT NULL`, `REFERENCES Category(id_category) ON DELETE RESTRICT` | Catégorie de rattachement |
 | `deleted_at` | `TEXT` | — | `DEFAULT NULL` | Horodatage de suppression logique |
 
@@ -54,7 +55,9 @@
 | `id_customer` | `INTEGER` | `FOREIGN KEY` | `NOT NULL`, `REFERENCES Customer(id_customer) ON DELETE RESTRICT` | Client concerné par la commande |
 | `id_user` | `INTEGER` | `FOREIGN KEY` | `NOT NULL`, `REFERENCES User(id_user) ON DELETE RESTRICT` | Employé qui a saisi la commande (sert à la règle « un utilisateur ne modifie que ses commandes ») |
 | `date` | `TEXT` | — | `NOT NULL`, `DEFAULT CURRENT_TIMESTAMP` | Date et heure de création (format ISO `YYYY-MM-DD HH:MM:SS`) |
-| `statut` | `TEXT` | — | `NOT NULL`, `DEFAULT 'en_cours'`, `CHECK (statut IN ('en_cours', 'validee', 'payee', 'annulee'))` | État d'avancement de la commande |
+| `statut` | `TEXT` | — | `NOT NULL`, `DEFAULT 'draft'`, `CHECK (statut IN ('draft', 'validated', 'delivered', 'cancelled'))` | État d'avancement de la commande |
+| `total` | `REAL` | — | `NOT NULL`, `DEFAULT 0`, `CHECK (total >= 0)` | Somme des lignes |
+| `deleted_at` | `TEXT` | — | `DEFAULT NULL` | Horodatage de suppression logique |
 
 ---
 
@@ -77,6 +80,26 @@
 | `action` | `TEXT` | — | `NOT NULL` | Type d'opération (ex. `CREATE_ORDER`, `DELETE_CUSTOMER`, `UPDATE_ROLE`) |
 | `date` | `TEXT` | — | `NOT NULL`, `DEFAULT CURRENT_TIMESTAMP` | Horodatage de l'action |
 | `details` | `TEXT` | — | `NULL` (optionnel) | Informations complémentaires (entité cible, anciennes/nouvelles valeurs) |
+
+---
+
+### `PasswordReset` (Jetons de réinitialisation du mot de passe, table `password_resets`)
+| Attribut | Type SQLite | Clés | Contraintes | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `id_password_reset` | `INTEGER` | `PRIMARY KEY` | `AUTOINCREMENT` | Identifiant |
+| `id_user` | `INTEGER` | `FOREIGN KEY` | `NOT NULL`, `REFERENCES users(id_user) ON DELETE CASCADE` | Compte concerné |
+| `token_hash` | `TEXT` | — | `NOT NULL`, `UNIQUE` | Haché SHA-256 du jeton (jamais le jeton lui-même) |
+| `expires_at` | `TEXT` | — | `NOT NULL` | Fin de validité (UTC) |
+| `used_at` | `TEXT` | — | `NULL` tant que le jeton est utilisable | Date d'emploi ou d'annulation |
+| `created_at` | `TEXT` | — | `DEFAULT CURRENT_TIMESTAMP` | Création |
+
+### `PasswordResetRequest` (table `password_reset_requests`)
+| Attribut | Type SQLite | Clés | Contraintes | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `id_request` | `INTEGER` | `PRIMARY KEY` | `AUTOINCREMENT` | Identifiant |
+| `email` | `TEXT` | — | `NOT NULL` | Adresse demandée (compte existant ou non) |
+| `ip` | `TEXT` | — | `NOT NULL` | Adresse IP du demandeur |
+| `created_at` | `TEXT` | — | `DEFAULT CURRENT_TIMESTAMP` | Sert à limiter le nombre de demandes par heure |
 
 ---
 

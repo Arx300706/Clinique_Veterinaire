@@ -5,6 +5,7 @@ $escape = static fn ($value): string => htmlspecialchars(
 	'UTF-8'
 );
 $idClient = (int) $customer['id_customer'];
+$ariane = ['Clients' => \app\utils\Liste::derniere('/customers'), $customer['prenom'] . ' ' . $customer['nom'] => '/customers/' . $idClient, 'Supprimer' => null];
 ?>
 <!DOCTYPE html>
 <html lang="fr">

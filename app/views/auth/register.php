@@ -21,9 +21,6 @@ $champs = [
 	<main class="etroit">
 		<h1>Créer un compte</h1>
 
-		<?php if (!empty($message)): ?>
-			<p role="alert"><strong>Attention :</strong> <?= $escape($message['texte']) ?></p>
-		<?php endif; ?>
 		<?php if ($errors !== []): ?>
 			<p role="alert">Le formulaire contient des erreurs.</p>
 		<?php endif; ?>
@@ -35,10 +32,13 @@ $champs = [
 					<label for="<?= $nom ?>"><?= $libelle ?></label><br>
 					<?php /* un mot de passe n'est jamais réaffiché */ ?>
 					<input id="<?= $nom ?>" name="<?= $nom ?>" type="<?= $type ?>" required autocomplete="<?= $auto ?>"
+						<?= $nom === 'nom' ? 'maxlength="100"' : '' ?>
+						<?= $nom === 'email' ? 'maxlength="254"' : '' ?>
+						<?= $nom === 'mot_de_passe' ? 'minlength="8" maxlength="72"' : '' ?>
 						value="<?= $type === 'password' ? '' : $escape($data[$nom]) ?>"
-						<?= isset($errors[$nom]) ? 'aria-invalid="true"' : '' ?>>
+						<?= isset($errors[$nom]) ? 'aria-invalid="true" aria-describedby="erreur-' . $nom . '"' : '' ?>>
 					<?php if (isset($errors[$nom])): ?>
-						<br><strong>Erreur : <?= $escape($errors[$nom]) ?></strong>
+						<br><strong id="erreur-<?= $nom ?>">Erreur : <?= $escape($errors[$nom]) ?></strong>
 					<?php endif; ?>
 				</p>
 			<?php endforeach; ?>

@@ -49,6 +49,21 @@ Ouvrir <http://localhost:8000>.
 
 Par défaut, les erreurs affichent un message simple (le détail va dans `app/log/`). Pour développer avec la barre de débogage : `APP_DEBUG=1 composer start`.
 
+## Fonctions
+
+| Rubrique | Contenu | Accès minimum |
+|---|---|---|
+| Clients | liste avec tri et recherche, fiche, création, modification | utilisateur |
+| Produits et soins | liste avec tri, recherche et catégorie | lecture : utilisateur ; écriture : gestionnaire |
+| Commandes | plusieurs lignes, total, statuts, filtres par statut et date | utilisateur (modification de ses propres brouillons) |
+| Tableau de bord | indicateurs, période, graphique | gestionnaire |
+| Suppression | logique, avec confirmation | gestionnaire |
+| Corbeille | suppression définitive | administrateur |
+| Mon profil | nom, e-mail, mot de passe | utilisateur |
+| Mot de passe oublié | lien à usage unique, valable 30 minutes (envoi simulé : `app/log/mails.log`) | visiteur |
+
+**Après un `git pull`** : si `database/schema.sql` a changé, relancez `php database/init.php`.
+
 ## Comptes de démonstration
 
 Créés par `php database/init.php`. Le mot de passe est le même pour les trois : `password123`.
@@ -75,12 +90,15 @@ app/
 ├── cache/ log/    fichiers générés (non versionnés)
 public/            seul dossier exposé : index.php, css/, js/, img/
 database/          schema.sql, seed.sql, clinique.sqlite (local)
-docs/              maquettes, schéma de données, note de recherche
+docs/              charte, maquettes, rôles et droits, conventions
 Assets/            documents de cadrage (cahier des charges, notes)
 ```
 
 ## Documentation
 
 - [TODO.md](TODO.md) : liste des tâches et répartition
+- [docs/charte.md](docs/charte.md) : charte graphique
+- [docs/test-utilisateur.md](docs/test-utilisateur.md) : fiche de test par une personne extérieure
+- [docs/maquettes/](docs/maquettes/README.md) : maquettes
 - [docs/CONVENTIONS.md](docs/CONVENTIONS.md) : conventions de nommage, de commits et de travail à deux
 - [Assets/](Assets/) : cahier des charges et notes d'avancement

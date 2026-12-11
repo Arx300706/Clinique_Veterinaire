@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace app\models;
 
+use app\utils\Liste;
 use PDO;
 
 class CustomerModel
@@ -40,7 +41,7 @@ class CustomerModel
         $stmt = $this->db->prepare(
             'SELECT id_order, date, statut
              FROM orders
-             WHERE id_customer = :customer_id
+             WHERE id_customer = :customer_id AND deleted_at IS NULL
              ORDER BY date DESC, id_order DESC'
         );
         $stmt->execute(['customer_id' => $customerId]);
@@ -48,27 +49,56 @@ class CustomerModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function count(): int
+    /** Colonnes triables : clé dans l'adresse => colonne SQL (jamais la saisie elle-même). */
+    public const TRIS = [
+        'nom' => 'nom COLLATE NOCASE',
+        'prenom' => 'prenom COLLATE NOCASE',
+        'email' => 'email COLLATE NOCASE',
+        'telephone' => 'telephone',
+        'adresse' => 'adresse COLLATE NOCASE',
+    ];
+
+    /** @param array<string, string> $filtres */
+    public function count(array $filtres = []): int
     {
-        return (int) $this->db
-            ->query('SELECT COUNT(*) FROM customers WHERE deleted_at IS NULL')
-            ->fetchColumn();
+        [$where, $valeurs] = $this->conditions($filtres);
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM customers ' . $where);
+        $stmt->execute($valeurs);
+
+        return (int) $stmt->fetchColumn();
     }
 
-    public function getPage(int $limit, int $offset): array
+    /** @param array<string, string> $filtres */
+    public function getPage(int $limit, int $offset, array $filtres = [], string $tri = 'nom', string $ordre = 'asc'): array
     {
+        [$where, $valeurs] = $this->conditions($filtres);
+        $colonne = self::TRIS[$tri] ?? self::TRIS['nom'];
+        $sens = $ordre === 'desc' ? 'DESC' : 'ASC';
+
         $stmt = $this->db->prepare(
-            'SELECT id_customer, nom, prenom, email, telephone, adresse
-             FROM customers
-             WHERE deleted_at IS NULL
-             ORDER BY nom, prenom, id_customer
-             LIMIT :nb OFFSET :debut'
+            'SELECT id_customer, nom, prenom, email, telephone, adresse FROM customers' . ' ' . $where . " ORDER BY $colonne $sens, id_customer $sens LIMIT :nb OFFSET :debut"
         );
+        foreach ($valeurs as $nom => $valeur) {
+            $stmt->bindValue($nom, $valeur);
+        }
         $stmt->bindValue('nb', $limit, PDO::PARAM_INT);
         $stmt->bindValue('debut', $offset, PDO::PARAM_INT);
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** @return array{0: string, 1: array<string, string>} clause WHERE et valeurs liées */
+    private function conditions(array $filtres): array
+    {
+        $conditions = ['deleted_at IS NULL'];
+        $valeurs = [];
+        if (($filtres['q'] ?? '') !== '') {
+            $conditions[] = "(prenom || ' ' || nom || ' ' || prenom || ' ' || COALESCE(email, '') || ' ' || telephone || ' ' || COALESCE(adresse, '')) LIKE :q ESCAPE '\\'";
+            $valeurs['q'] = Liste::motif($filtres['q']);
+        }
+
+        return [$conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions), $valeurs];
     }
 
     /**

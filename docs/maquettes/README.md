@@ -38,5 +38,6 @@ Seuils WCAG 2.1 : 4,5:1 pour le texte normal ([1.4.3](https://www.w3.org/WAI/WCA
 
 ## Points ouverts
 
-- Pas de logo.
+- Logo et couleur d'accent ajoutés depuis : voir la [charte](../charte.md).
+- Les écrans du niveau 2 (produits, commandes, tableau de bord, profil, corbeille) n'ont pas de maquette.
 - Maquettes de départ (Figma) et notes du test utilisateur à ajouter ici.

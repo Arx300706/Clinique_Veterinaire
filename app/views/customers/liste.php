@@ -1,4 +1,5 @@
 <?php
+use app\utils\Liste;
 $customers = $customers ?? [];
 $escape = static fn ($value): string => htmlspecialchars(
 	(string) ($value ?? ''),
@@ -18,27 +19,33 @@ $escape = static fn ($value): string => htmlspecialchars(
 	<?php include __DIR__ . '/../partials/menu.php'; ?>
 	<main>
 		<h1>Liste des clients</h1>
-		<?php if (!empty($message)): ?>
-			<p role="<?= $message['type'] === 'erreur' ? 'alert' : 'status' ?>">
-				<strong><?= $message['type'] === 'erreur' ? 'Erreur' : 'Succès' ?> :</strong> <?= $escape($message['texte']) ?>
-			</p>
-		<?php endif; ?>
-
 		<p><a class="bouton" href="/customers/create">Nouveau client</a></p>
+		<form class="filtres" method="get" action="/customers" role="search">
+			<label>Recherche
+				<input type="search" name="q" maxlength="100" value="<?= $escape($params['q']) ?>" placeholder="Nom, e-mail, téléphone…">
+			</label>
+			<input type="hidden" name="tri" value="<?= $escape($params['tri']) ?>">
+			<input type="hidden" name="ordre" value="<?= $escape($params['ordre']) ?>">
+			<button type="submit">Rechercher</button>
+		</form>
+
+		<div id="resultats" aria-live="polite">
 		<p><?= (int) $total ?> client(s)</p>
 
-		<?php if ($customers === []): ?>
+		<?php if ($customers === [] && $filtre): ?>
+			<p class="vide">Aucun résultat ne correspond à votre recherche. <a href="/customers">Effacer la recherche et les filtres</a></p>
+		<?php elseif ($customers === []): ?>
 			<p class="vide">Aucun client à afficher pour le moment. Utilisez « Nouveau client » pour en ajouter un.</p>
 		<?php else: ?>
 			<div class="tableau">
 			<table>
 				<thead>
 					<tr>
-						<th scope="col">Nom</th>
-						<th scope="col">Prénom</th>
-						<th scope="col">E-mail</th>
-						<th scope="col">Téléphone</th>
-						<th scope="col">Adresse</th>
+						<?= Liste::entete('/customers', $params, 'nom', 'Nom') ?>
+						<?= Liste::entete('/customers', $params, 'prenom', 'Prénom') ?>
+						<?= Liste::entete('/customers', $params, 'email', 'E-mail') ?>
+						<?= Liste::entete('/customers', $params, 'telephone', 'Téléphone') ?>
+						<?= Liste::entete('/customers', $params, 'adresse', 'Adresse') ?>
 					</tr>
 				</thead>
 				<tbody>
@@ -55,16 +62,9 @@ $escape = static fn ($value): string => htmlspecialchars(
 			</table>
 			</div>
 
-			<nav aria-label="Pagination">
-				<?php if ($page > 1): ?>
-					<a href="/customers?page=<?= $page - 1 ?>">Précédent</a>
-				<?php endif; ?>
-				<span>Page <?= (int) $page ?> sur <?= (int) $nbPages ?></span>
-				<?php if ($page < $nbPages): ?>
-					<a href="/customers?page=<?= $page + 1 ?>">Suivant</a>
-				<?php endif; ?>
-			</nav>
+			<?= Liste::pagination('/customers', $params, $page, $nbPages) ?>
 		<?php endif; ?>
+		</div>
 
 		<p><a href="/">Retour à l’accueil</a></p>
 	</main>

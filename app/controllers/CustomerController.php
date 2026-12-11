@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\CustomerModel;
+use app\utils\Liste;
 use app\utils\Session;
 use flight\Engine;
 
@@ -17,19 +18,35 @@ class CustomerController
     public function index(): void
     {
         $model = $this->model();
-        $total = $model->count();
+        $query = $this->app->request()->query;
+
+        $filtres = [];
+        foreach (['q'] as $nom) {
+            $filtres[$nom] = Liste::texte($query, $nom);
+        }
+
+        $tri = Liste::texte($query, 'tri');
+        $tri = isset(CustomerModel::TRIS[$tri]) ? $tri : 'nom';
+        $ordre = Liste::texte($query, 'ordre');
+        $ordre = in_array($ordre, ['asc', 'desc'], true) ? $ordre : 'asc';
+
+        $total = $model->count($filtres);
         $nbPages = max(1, (int) ceil($total / self::PAR_PAGE));
 
         // ?page=abc, ?page=0 ou ?page=999 sont ramenés dans l'intervalle valide
-        $page = $this->app->request()->query['page'] ?? '1';
-        $page = is_string($page) && ctype_digit($page) ? (int) $page : 1;
+        $page = Liste::texte($query, 'page');
+        $page = ctype_digit($page) ? (int) $page : 1;
         $page = min(max($page, 1), $nbPages);
 
+        Liste::memoriser('/customers', $filtres + ['tri' => $tri, 'ordre' => $ordre, 'page' => $page]);
+
         $this->app->render('customers/liste', [
-            'customers' => $model->getPage(self::PAR_PAGE, ($page - 1) * self::PAR_PAGE),
+            'customers' => $model->getPage(self::PAR_PAGE, ($page - 1) * self::PAR_PAGE, $filtres, $tri, $ordre),
             'total' => $total,
             'page' => $page,
             'nbPages' => $nbPages,
+            'params' => $filtres + ['tri' => $tri, 'ordre' => $ordre],
+            'filtre' => array_filter($filtres, static fn (string $v): bool => $v !== '') !== [],
             'message' => Session::lireMessage(),
         ]);
     }
@@ -221,7 +238,9 @@ class CustomerController
         }
 
         if ($data['email'] !== '') {
-            if (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
+            if (mb_strlen($data['email']) > 150) {
+                $errors['email'] = 'L’adresse e-mail ne doit pas dépasser 150 caractères.';
+            } elseif (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
                 $errors['email'] = 'Adresse e-mail invalide.';
             } elseif ($this->model()->emailExists($data['email'], $id)) {
                 $errors['email'] = 'Cette adresse e-mail est déjà utilisée (peut-être par un client supprimé).';
@@ -237,6 +256,10 @@ class CustomerController
 
     private function renderForm(?int $id, array $data, array $errors): void
     {
+        if ($errors !== []) {
+            Session::rendreJeton();
+        }
+
         $this->app->render('customers/formulaire', [
             'id' => $id,
             'data' => $data,

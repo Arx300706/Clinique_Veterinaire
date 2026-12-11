@@ -2,6 +2,8 @@
 PRAGMA foreign_keys = ON;
 
 -- Nettoyage préalable (ordre inverse des dépendances)
+DROP TABLE IF EXISTS password_reset_requests;
+DROP TABLE IF EXISTS password_resets;
 DROP TABLE IF EXISTS audit_logs;
 DROP TABLE IF EXISTS order_lines;
 DROP TABLE IF EXISTS orders;
@@ -45,6 +47,8 @@ CREATE TABLE products (
     nom TEXT NOT NULL,
     description TEXT,
     prix REAL NOT NULL CHECK (prix >= 0),
+    -- NULL pour un acte (consultation, vaccination) : pas de stock à suivre
+    stock INTEGER CHECK (stock IS NULL OR stock >= 0),
     id_categorie INTEGER NOT NULL,
     deleted_at TEXT DEFAULT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -57,7 +61,10 @@ CREATE TABLE orders (
     id_customer INTEGER NOT NULL,
     id_user INTEGER NOT NULL,
     date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    statut TEXT NOT NULL DEFAULT 'en_cours' CHECK (statut IN ('en_cours', 'validee', 'payee', 'annulee')),
+    statut TEXT NOT NULL DEFAULT 'draft' CHECK (statut IN ('draft', 'validated', 'delivered', 'cancelled')),
+    -- Somme des lignes, recalculée à chaque modification
+    total REAL NOT NULL DEFAULT 0 CHECK (total >= 0),
+    deleted_at TEXT DEFAULT NULL,
     FOREIGN KEY (id_customer) REFERENCES customers(id_customer) ON DELETE RESTRICT,
     FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE RESTRICT
 );
@@ -90,3 +97,24 @@ CREATE INDEX idx_products_categorie ON products(id_categorie);
 CREATE INDEX idx_orders_customer ON orders(id_customer);
 CREATE INDEX idx_orders_statut ON orders(statut);
 CREATE INDEX idx_orders_user ON orders(id_user);
+CREATE INDEX idx_orders_date ON orders(date);
+
+-- Jetons de réinitialisation du mot de passe : seul le haché du jeton est conservé
+CREATE TABLE password_resets (
+    id_password_reset INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_user INTEGER NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used_at TEXT DEFAULT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
+);
+
+-- Demandes de réinitialisation (compte existant ou non), pour limiter leur nombre
+CREATE TABLE password_reset_requests (
+    id_request INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL,
+    ip TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_reset_requests_date ON password_reset_requests (created_at);

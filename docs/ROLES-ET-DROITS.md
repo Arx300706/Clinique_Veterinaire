@@ -55,6 +55,16 @@ Notes : changer le mot de passe ou l'e-mail exige de saisir le mot de passe actu
 
 Un produit déjà utilisé dans une commande n'est pas supprimé définitivement : il est désactivé (voir §5).
 
+### Suppression et données liées
+
+La suppression normale (gestionnaire) remplit `deleted_at`. La suppression définitive (administrateur, depuis la corbeille) suit ces règles :
+
+| Élément | Données liées | Règle |
+|---|---|---|
+| Client | commandes | **bloquée** tant qu'une commande existe, même supprimée |
+| Produit | lignes de commande | **bloquée** tant qu'il figure dans une ligne |
+| Commande (brouillon ou annulée seulement) | ses lignes | **cascade** : les lignes partent avec elle |
+
 ### 2.4 Commandes (consultations / factures)
 
 | Page / action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
@@ -62,11 +72,12 @@ Un produit déjà utilisé dans une commande n'est pas supprimé définitivement
 | Liste et fiche des commandes | ❌ | ✅ | ✅ | ✅ |
 | Créer une commande | ❌ | ✅ | ✅ | ✅ |
 | Modifier une commande | ❌ | 🔸 | ✅ | ✅ |
-| Changer le statut (en cours → payée) | ❌ | 🔸 | ✅ | ✅ |
+| Valider une commande (`draft` → `validated`) | ❌ | 🔸 | ✅ | ✅ |
+| Marquer comme livrée (`validated` → `delivered`) | ❌ | ❌ | ✅ | ✅ |
 | Annuler une commande | ❌ | ❌ | ✅ | ✅ |
 | Supprimer une commande | ❌ | ❌ | ✅ | ✅ |
 
-Condition 🔸 : l'utilisateur ne modifie que **les commandes qu'il a créées**, et seulement tant que leur statut est `en_cours`. Une commande payée ne se modifie plus (sauf gestionnaire).
+Condition 🔸 : l'utilisateur ne modifie que **les commandes qu'il a créées**, et seulement tant que leur statut est `draft`. Le gestionnaire peut encore modifier une commande `validated`. Une commande `delivered` ou `cancelled` ne se modifie plus.
 
 ### 2.5 Pilotage
 
@@ -74,7 +85,8 @@ Condition 🔸 : l'utilisateur ne modifie que **les commandes qu'il a créées**
 |---|:-:|:-:|:-:|:-:|
 | Tableau de bord (indicateurs et graphique) | ❌ | ❌ | ✅ | ✅ |
 | Historique des modifications d'une fiche (niveau 3) | ❌ | ❌ | ✅ | ✅ |
-| Corbeille : voir et restaurer (niveau 3) | ❌ | ❌ | ✅ | ✅ |
+| Corbeille : voir et supprimer définitivement | ❌ | ❌ | ❌ | ✅ |
+| Corbeille : restaurer (niveau 3) | ❌ | ❌ | ✅ | ✅ |
 | Journal des actions, `AuditLog` (niveau 3) | ❌ | ❌ | ❌ | ✅ |
 
 ### 2.6 Administration des comptes
@@ -103,7 +115,7 @@ Principe : on **masque** ce qui est interdit (confort), mais le serveur **vérif
 | Commandes | — | ✅ | ✅ | ✅ |
 | Produits | — | ✅ (lecture) | ✅ | ✅ |
 | Catégories | — | — | ✅ | ✅ |
-| Corbeille | — | — | ✅ | ✅ |
+| Corbeille | — | — | — | ✅ |
 | Utilisateurs (comptes) | — | — | — | ✅ |
 | Journal des actions | — | — | — | ✅ |
 | Mon profil | — | ✅ | ✅ | ✅ |
@@ -118,7 +130,7 @@ Les boutons d'action suivent la même règle : « Supprimer » n'apparaît qu'à
 | Non connecté sur une page protégée | redirection vers `/login` (puis retour à la page demandée) |
 | Connecté mais rôle insuffisant | page **403 – Accès interdit** |
 | Identifiant inexistant (`/customers/9999`) | page **404** |
-| Condition non remplie (commande d'un autre, déjà payée) | **403** |
+| Condition non remplie (commande d'un autre, déjà livrée) | **403** |
 
 Mise en œuvre prévue (FlightPHP) :
 - `AuthMiddleware` : vérifie qu'une session existe.
@@ -130,7 +142,7 @@ Mise en œuvre prévue (FlightPHP) :
 
 | Route | Méthode | Minimum |
 |---|---|---|
-| `/`, `/login`, `/register`, `/forgot-password` | GET, POST | Visiteur |
+| `/`, `/login`, `/register`, `/forgot-password`, `/reset-password` | GET, POST | Visiteur |
 | `/logout`, `/profile` | GET, POST | Utilisateur |
 | `/customers`, `/customers/@id` | GET | Utilisateur |
 | `/customers/create`, `/customers/@id/edit` | GET, POST | Utilisateur |
@@ -142,7 +154,7 @@ Mise en œuvre prévue (FlightPHP) :
 | `/orders/@id/edit` | GET, POST | Utilisateur (+ condition 🔸) |
 | `/orders/@id/cancel`, `/orders/@id/delete` | POST | Gestionnaire |
 | `/dashboard` | GET | Gestionnaire |
-| `/trash/*` | GET, POST | Gestionnaire |
+| `/trash/*` | GET, POST | Administrateur |
 | `/users/*` | GET, POST | Administrateur |
 | `/audit` | GET | Administrateur |
 

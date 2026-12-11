@@ -11,6 +11,8 @@ namespace app\utils;
  */
 class Session
 {
+	private static ?string $dernierJeton = null;
+
 	public static function demarrer(): void
 	{
 		if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -52,8 +54,25 @@ class Session
 			return false;
 		}
 		unset($_SESSION['jetons'][$jeton]);
+		self::$dernierJeton = $jeton;
 
 		return true;
+	}
+
+	/**
+	 * Formulaire refusé : le jeton reste valable, car rien n'a été enregistré.
+	 * Rafraîchir la page d'erreur réaffiche alors les mêmes erreurs avec la saisie.
+	 * La page peut aussi être gardée par le navigateur : le bouton « retour » ne demande pas
+	 * de « confirmer le nouvel envoi du formulaire ».
+	 */
+	public static function rendreJeton(): void
+	{
+		header('Cache-Control: private, max-age=0');
+		header_remove('Pragma');
+
+		if (self::$dernierJeton !== null) {
+			$_SESSION['jetons'][self::$dernierJeton] = true;
+		}
 	}
 
 	public static function ajouterMessage(string $type, string $texte): void
