@@ -75,12 +75,12 @@ L'usage unique empêche de le rejouer après emploi pour changer à nouveau le m
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/26 | … |
-| Lien de vérification envoyé à l'inscription | [x] | 11/12/26 | … |
-| Renvoi possible du lien | [x] | 11/12/26 | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/26 | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/26 | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/26 | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/26 | ETU 1 |
+| Lien de vérification envoyé à l'inscription | [x] | 11/12/26 | ETU 1 |
+| Renvoi possible du lien | [x] | 11/12/26 | ETU 1 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/26 | ETU 1 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/26 | ETU 1 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/26 | ETU 1 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
