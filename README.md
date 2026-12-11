@@ -60,6 +60,7 @@ Par défaut, les erreurs affichent un message simple (le détail va dans `app/lo
 | Suppression | logique, avec confirmation | gestionnaire |
 | Corbeille | suppression définitive | administrateur |
 | Mon profil | nom, e-mail, mot de passe | utilisateur |
+| Mot de passe oublié | lien à usage unique, valable 30 minutes (envoi simulé : `app/log/mails.log`) | visiteur |
 
 **Après un `git pull`** : si `database/schema.sql` a changé, relancez `php database/init.php`.
 
