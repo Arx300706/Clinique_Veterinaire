@@ -65,7 +65,14 @@ Par défaut, les erreurs affichent un message simple (le détail va dans `app/lo
 | Journal d'audit | connexions, suppressions, restaurations et changements de rôle ; consultation réservée à l'administrateur (`/admin/journal`) | administrateur |
 | Gestion des rôles | consultation des comptes et modification des rôles, réservées à l'administrateur (`/admin/users`) | administrateur |
 
-**Après un `git pull`** : si `database/schema.sql` a changé, relancez `php database/init.php`.
+**Après un `git pull`** : `php database/init.php` recrée la base et efface ses données. Pour une ancienne base qui n'a pas encore les colonnes `products.stock`, `orders.total` et `orders.deleted_at`, sauvegardez-la puis exécutez une seule fois la migration non destructive :
+
+```bash
+cp database/clinique.sqlite database/clinique-avant-corbeille.sqlite
+php -r '(new PDO("sqlite:database/clinique.sqlite", null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]))->exec(file_get_contents("database/migration_niveau2_stock_total_corbeille.sql"));'
+```
+
+Les stocks existants sont inconnus et restent `NULL`; les totaux des commandes sont recalculés depuis leurs lignes. Pour une installation neuve, `php database/init.php` crée le schéma courant.
 
 Pour garder vos données lors du passage à la vérification de l'e-mail, lancez plutôt une seule fois :
 
