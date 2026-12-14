@@ -58,10 +58,12 @@ Par défaut, les erreurs affichent un message simple (le détail va dans `app/lo
 | Commandes | plusieurs lignes, total, statuts, filtres par statut et date | utilisateur (modification de ses propres brouillons) |
 | Tableau de bord | indicateurs, période, graphique | gestionnaire |
 | Suppression | logique, avec confirmation | gestionnaire |
-| Corbeille | suppression définitive | administrateur |
+| Corbeille | consultation et restauration (gestionnaire) ; suppression définitive (administrateur) | gestionnaire / administrateur selon l’action |
 | Mon profil | nom, e-mail, mot de passe | utilisateur |
 | Mot de passe oublié | lien à usage unique, valable 30 minutes (envoi simulé : `app/log/mails.log`) | visiteur |
 | Vérification de l'e-mail | lien à usage unique, valable 24 heures (même fichier) ; données de la clinique bloquées tant que l'adresse n'est pas vérifiée | — |
+| Journal d'audit | connexions, suppressions, restaurations et changements de rôle ; consultation réservée à l'administrateur (`/admin/journal`) | administrateur |
+| Gestion des rôles | consultation des comptes et modification des rôles, réservées à l'administrateur (`/admin/users`) | administrateur |
 
 **Après un `git pull`** : si `database/schema.sql` a changé, relancez `php database/init.php`.
 

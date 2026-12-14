@@ -1,5 +1,7 @@
 <?php
 
+use app\controllers\AdminUserController;
+use app\controllers\AuditController;
 use app\controllers\AuthController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
@@ -106,10 +108,18 @@ $router->group('', function (Router $router) use ($app) {
 		$router->post('/orders/@id/delete', [ OrderController::class, 'delete' ])
 			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
 		$router->get('/trash', [ TrashController::class, 'index' ])
-			->addMiddleware(new RoleMiddleware($app, 'administrateur'));
+			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
+		$router->post('/trash/@type/@id/restore', [ TrashController::class, 'restore' ])
+			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
 		$router->get('/trash/@type/@id/delete', [ TrashController::class, 'confirm' ])
 			->addMiddleware(new RoleMiddleware($app, 'administrateur'));
 		$router->post('/trash/@type/@id/delete', [ TrashController::class, 'destroy' ])
+			->addMiddleware(new RoleMiddleware($app, 'administrateur'));
+		$router->get('/admin/journal', [ AuditController::class, 'index' ])
+			->addMiddleware(new RoleMiddleware($app, 'administrateur'));
+		$router->get('/admin/users', [ AdminUserController::class, 'index' ])
+			->addMiddleware(new RoleMiddleware($app, 'administrateur'));
+		$router->post('/admin/users/@id/role', [ AdminUserController::class, 'updateRole' ])
 			->addMiddleware(new RoleMiddleware($app, 'administrateur'));
 	}, [ AuthMiddleware::class ]);
 

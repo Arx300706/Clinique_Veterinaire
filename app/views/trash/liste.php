@@ -31,10 +31,16 @@ $escape = static fn ($value): string => htmlspecialchars((string) ($value ?? '')
 								<td><?= $escape($ligne['libelle']) ?></td>
 								<td><?= $escape($ligne['deleted_at']) ?></td>
 								<td>
-									<?php if ($ligne['blocage'] === null): ?>
-										<a href="/trash/<?= $type ?>/<?= (int) $ligne['id'] ?>/delete">Supprimer définitivement</a>
-									<?php else: ?>
-										Conservé : <?= $escape($ligne['blocage']) ?>
+									<form method="post" action="/trash/<?= $type ?>/<?= (int) $ligne['id'] ?>/restore">
+										<input type="hidden" name="jeton" value="<?= $escape($jetonRestore) ?>">
+										<button type="submit">Restaurer</button>
+									</form>
+									<?php if (\app\utils\Auth::aLeRole($utilisateur, 'administrateur')): ?>
+										<?php if ($ligne['blocage'] === null): ?>
+											<a href="/trash/<?= $type ?>/<?= (int) $ligne['id'] ?>/delete">Supprimer définitivement</a>
+										<?php else: ?>
+											Conservé : <?= $escape($ligne['blocage']) ?>
+										<?php endif; ?>
 									<?php endif; ?>
 								</td>
 							</tr>

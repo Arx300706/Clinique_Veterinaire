@@ -51,6 +51,28 @@ class UserModel
             ->execute(['hash' => password_hash($motDePasse, PASSWORD_DEFAULT), 'id' => $id]);
     }
 
+    /** Comptes affichés dans la page d'administration, sans mot de passe. */
+    public function getAllForAdmin(): array
+    {
+        return $this->db->query(
+            'SELECT id_user, nom, email, role, email_verified_at
+             FROM users ORDER BY nom COLLATE NOCASE, email COLLATE NOCASE'
+        )->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function countAdministrateurs(): int
+    {
+        return (int) $this->db->query("SELECT COUNT(*) FROM users WHERE role = 'administrateur'")->fetchColumn();
+    }
+
+    public function updateRole(int $id, string $role): bool
+    {
+        $stmt = $this->db->prepare('UPDATE users SET role = :role WHERE id_user = :id AND role <> :role');
+        $stmt->execute(['role' => $role, 'id' => $id]);
+
+        return $stmt->rowCount() === 1;
+    }
+
     /** Le rôle est toujours « utilisateur » : il ne vient jamais du formulaire. */
     public function create(string $nom, string $email, string $motDePasse): int
     {

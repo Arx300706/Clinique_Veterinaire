@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\CustomerModel;
+use app\utils\AuditLogger;
 use app\utils\Liste;
 use app\utils\Session;
 use flight\Engine;
@@ -159,7 +160,23 @@ class CustomerController
             return;
         }
 
-        $this->model()->softDelete((int) $id);
+        $db = $this->app->db();
+        $db->beginTransaction();
+        try {
+            if (!$this->model()->softDelete((int) $id)) {
+                $db->rollBack();
+                $this->app->response()->status(404);
+                $this->app->render('errors/404');
+                return;
+            }
+            AuditLogger::enregistrer($this->app, 'customer.soft_delete', 'customer', (int) $id);
+            $db->commit();
+        } catch (\Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
         Session::ajouterMessage('succes', 'Le client a été supprimé.');
         $this->app->redirect('/customers');
     }

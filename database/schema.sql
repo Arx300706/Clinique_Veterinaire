@@ -84,15 +84,29 @@ CREATE TABLE order_lines (
     FOREIGN KEY (id_product) REFERENCES products(id_product) ON DELETE RESTRICT
 );
 
--- 7. Journal des actions (niveau avancé)
+-- 7. Journal des actions sensibles (niveau 3)
 CREATE TABLE audit_logs (
     id_audit_log INTEGER PRIMARY KEY AUTOINCREMENT,
-    id_user INTEGER NOT NULL,
+    actor_user_id INTEGER DEFAULT NULL,
+    actor_role TEXT DEFAULT NULL CHECK (
+        actor_role IS NULL OR actor_role IN (
+            'visiteur', 'utilisateur', 'gestionnaire', 'administrateur', 'inconnu'
+        )
+    ),
     action TEXT NOT NULL,
-    date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    details TEXT,
-    FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE RESTRICT
+    target_type TEXT DEFAULT NULL,
+    target_id INTEGER DEFAULT NULL,
+    result TEXT NOT NULL DEFAULT 'success' CHECK (
+        result IN ('success', 'denied', 'failure', 'unknown')
+    ),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    details TEXT DEFAULT NULL,
+    ip_address TEXT DEFAULT NULL,
+    FOREIGN KEY (actor_user_id) REFERENCES users(id_user) ON DELETE SET NULL
 );
+CREATE INDEX idx_audit_logs_created_at ON audit_logs (created_at);
+CREATE INDEX idx_audit_logs_action ON audit_logs (action);
+CREATE INDEX idx_audit_logs_actor ON audit_logs (actor_user_id, created_at);
 
 -- Index utiles pour les recherches et filtres
 CREATE INDEX idx_customers_nom ON customers(nom);
@@ -134,8 +148,3 @@ CREATE TABLE email_verifications (
     FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
 );
 CREATE INDEX idx_email_verifications_user ON email_verifications (id_user, created_at);
-
-
-php -r '$db=new PDO("sqlite:database/clinique.sqlite"); print_r($db->query("SELECT email, email_verified_at FROM users")->fetchAll(PDO::FETCH_ASSOC));'
-
-php -r '$db=new PDO("sqlite:database/clinique.sqlite"); print_r($db->query("SELECT email, token_hash,expires_at , used_at, created_at  FROM email_verifications")->fetchAll(PDO::FETCH_ASSOC));'
