@@ -134,3 +134,8 @@ CREATE TABLE email_verifications (
     FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
 );
 CREATE INDEX idx_email_verifications_user ON email_verifications (id_user, created_at);
+
+
+php -r '$db=new PDO("sqlite:database/clinique.sqlite"); print_r($db->query("SELECT email, email_verified_at FROM users")->fetchAll(PDO::FETCH_ASSOC));'
+
+php -r '$db=new PDO("sqlite:database/clinique.sqlite"); print_r($db->query("SELECT email, token_hash,expires_at , used_at, created_at  FROM email_verifications")->fetchAll(PDO::FETCH_ASSOC));'

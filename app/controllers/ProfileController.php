@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\UserModel;
+use app\models\EmailVerificationModel;
 use app\utils\Auth;
 use app\utils\Courriel;
 use app\utils\Session;
@@ -61,7 +62,16 @@ class ProfileController
         $users->updateName($id, $data['nom']);
 
         if (!$nouvelEmail) {
-            Session::ajouterMessage('succes', 'Votre profil a été enregistré.');
+            $demandeAnnulee = false;
+            if ($utilisateur['email_verified_at'] !== null) {
+                $demandeAnnulee = (new EmailVerificationModel($this->app->db()))->annulerEnAttente($id);
+            }
+            Session::ajouterMessage(
+                'succes',
+                $demandeAnnulee
+                    ? 'Votre profil a été enregistré et la demande de changement d’adresse a été annulée.'
+                    : 'Votre profil a été enregistré.'
+            );
             $this->app->redirect('/profile');
             return;
         }

@@ -71,6 +71,12 @@ Pour garder vos données lors du passage à la vérification de l'e-mail, lancez
 php -r '(new PDO("sqlite:database/clinique.sqlite"))->exec(file_get_contents("database/migration_verification_email.sql"));'
 ```
 
+Si une ancienne base ne contient pas encore les tables de réinitialisation du mot de passe, les créer sans effacer les données :
+
+```bash
+php -r '(new PDO("sqlite:database/clinique.sqlite"))->exec(file_get_contents("database/migration_password_reset_tables.sql"));'
+```
+
 ## Comptes de démonstration
 
 Créés par `php database/init.php`. Le mot de passe est le même pour les trois : `password123`.

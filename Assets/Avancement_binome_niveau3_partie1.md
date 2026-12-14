@@ -174,8 +174,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
-
+|  11/12/26  | 1h | verification email  | correction confirmation  | lorsque l'on confirme , je profil n'est toujours pas vérifié |
+|…|…|…|…|…|
 ---
 
 ## Répartition du travail pour la partie 1

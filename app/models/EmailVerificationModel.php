@@ -58,6 +58,17 @@ class EmailVerificationModel
         return $email === false ? null : (string) $email;
     }
 
+    /** Annule les liens encore actifs quand la personne abandonne un changement d'adresse. */
+    public function annulerEnAttente(int $idUser): bool
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE email_verifications SET used_at = datetime('now') WHERE id_user = :id AND used_at IS NULL"
+        );
+        $stmt->execute(['id' => $idUser]);
+
+        return $stmt->rowCount() > 0;
+    }
+
     /** Adresse que le jeton permet de confirmer, ou null s'il n'est plus utilisable. */
     public function adresseDuJeton(string $jeton): ?string
     {
