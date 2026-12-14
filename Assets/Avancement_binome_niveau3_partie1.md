@@ -160,7 +160,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | Niveau 3, étape 1 | Claude Code | Réaliser le mot de passe oublié (tables, pages, jeton, limite) et remplir le suivi | Tests automatiques lancés par l'IA sur une copie : message identique, jeton haché, expiration, usage unique, limites, connexion avec le nouveau mot de passe ; tests du niveau 2 rejoués | Aucune par le binôme à ce stade : code à relire et à essayer par les deux membres |
-| Niveau 3, étape 2 | Claude Code | Réaliser la vérification de l'adresse e-mail et remplir le suivi | Tests lancés par l'IA sur une copie : pages bloquées, renvoi, ancien lien refusé, usage unique, expiration, limite, ancienne adresse conservée, mise à jour d'une base existante | Aucune par le binôme à ce stade : code à relire et à essayer par les deux membres |
+| Niveau 3, étape 2 | Claude Code | Réaliser la vérification de l'adresse e-mail et remplir le suivi | Tests lancés par l'IA sur une copie : pages bloquées, renvoi, ancien lien refusé, usage unique, expiration, limite, ancienne adresse conservée, mise à jour d'une base existante | mise à jour de la bases de données ( migration_password_reset_tables.sql) |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
