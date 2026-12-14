@@ -72,7 +72,12 @@ INSERT INTO order_lines (id_order, id_product, quantite, prix_unitaire) VALUES
 UPDATE orders SET total =
     (SELECT COALESCE(SUM(quantite * prix_unitaire), 0) FROM order_lines WHERE order_lines.id_order = orders.id_order);
 
--- 7. Journal d'audit (exemples)
-INSERT INTO audit_logs (id_user, action, date, details) VALUES
-(1, 'SEED_INIT', '2026-12-01 08:00:00', 'Initialisation de la base de données de démonstration'),
-(3, 'CREATE_ORDER', '2026-12-08 08:50:00', 'Création de la commande #4 pour le client #4');
+-- 7. Journal d'audit (exemples de démonstration)
+INSERT INTO audit_logs (
+    actor_user_id, actor_role, action, target_type, target_id,
+    result, created_at, details
+) VALUES
+(1, 'administrateur', 'demo.database_seeded', 'database', NULL,
+ 'success', '2026-12-01 08:00:00', '{"description":"Initialisation de la base de démonstration"}'),
+(3, 'utilisateur', 'demo.order_created', 'order', 4,
+ 'success', '2026-12-08 08:50:00', '{"customer_id":4}');

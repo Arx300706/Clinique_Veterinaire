@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 11/12/26 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 11/12/26 |
-| 3 | Journal des actions sensibles | À faire | … |
+| 3 | Journal des actions sensibles | En cours | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
@@ -94,19 +94,26 @@ Lien : jeton aléatoire de 32 octets, haché (SHA-256), valable 24 heures, à us
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 14/12/26 | ETU 1 |
+| Connexions échouées enregistrées | [x] | 14/12/26 | ETU 1 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 14/12/26 | ETU 1 |
+| Changements de rôle enregistrés | [x] | 14/12/26 | ETU 1 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 14/12/26 | ETU 1 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 14/12/26 | ETU 1 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 14/12/26 | ETU 1 |
+
+L’implémentation et une première vérification technique ont été faites le 14/12/26 avec Codex. Selon la consigne du projet, les cases des fonctions restent à cocher après essai, compréhension et démonstration par les deux membres du binôme.
 
 **Liste des actions journalisées et justification de chacune :**
 
+
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| `auth.login_failed` (et `auth.login_succeeded`) | Repérer des tentatives d’accès anormales et retracer les connexions. Le mot de passe n’est jamais conservé. |
+| `customer.soft_delete`, `product.soft_delete`, `order.soft_delete` | Garder une trace des suppressions logiques et identifier l’élément concerné. |
+| `customer.permanent_delete`, `product.permanent_delete`, `order.permanent_delete` | Garder une trace des suppressions définitives depuis la corbeille. |
+| `customer.restored`, `product.restored`, `order.restored` | Retracer les restaurations effectuées depuis la corbeille. |
+| `user.role_changed` | Savoir qui a modifié les privilèges d’un compte et quels étaient l’ancien et le nouveau rôle. |
 
 ---
 
@@ -161,6 +168,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | Niveau 3, étape 1 | Claude Code | Réaliser le mot de passe oublié (tables, pages, jeton, limite) et remplir le suivi | Tests automatiques lancés par l'IA sur une copie : message identique, jeton haché, expiration, usage unique, limites, connexion avec le nouveau mot de passe ; tests du niveau 2 rejoués | Aucune par le binôme à ce stade : code à relire et à essayer par les deux membres |
 | Niveau 3, étape 2 | Claude Code | Réaliser la vérification de l'adresse e-mail et remplir le suivi | Tests lancés par l'IA sur une copie : pages bloquées, renvoi, ancien lien refusé, usage unique, expiration, limite, ancienne adresse conservée, mise à jour d'une base existante | mise à jour de la bases de données ( migration_password_reset_tables.sql) |
+| Niveau 3, étape 3 | Codex | Corriger et terminer le journal d’audit : schéma, migration, enregistrement des actions, filtres, pagination, accès administrateur et gestion des rôles | tests HTTP sur copie : connexion échouée sans mot de passe dans l’audit, accès admin/403 gestionnaire, changement de rôle, suppression logique, restauration et suppression définitive ; `php -l` sur les fichiers PHP | Correction des noms de colonnes et de `NOW()` ; modèle et contrôleur d’audit ; page `/admin/journal`; journalisation des connexions et suppressions ; page admin des rôles ; restauration journalisée ; mise à jour de `schema.sql`, `seed.sql`, README et droits |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -175,7 +183,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 |  11/12/26  | 1h | verification email  | correction confirmation  | lorsque l'on confirme , je profil n'est toujours pas vérifié |
-|…|…|…|…|…|
+|14/12/26|2h|Implémentation du journal d'audit|Tests et corrections|Problèmes de performance sur les grandes quantités de données|
 ---
 
 ## Répartition du travail pour la partie 1
@@ -185,7 +193,6 @@ Une ligne par séance de travail.
 | Membre 1 (ETU 1) | … |
 | Membre 2 (ETU 2) | … |
 
----
 
 ## Bilan de la partie 1
 

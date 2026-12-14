@@ -193,10 +193,15 @@ class OrderModel
         )->execute(['lignes' => $idOrder, 'id' => $idOrder]);
     }
 
-    public function softDelete(int $idOrder): void
+    public function softDelete(int $idOrder): bool
     {
-        $this->db->prepare('UPDATE orders SET deleted_at = CURRENT_TIMESTAMP WHERE id_order = :id AND deleted_at IS NULL')
-            ->execute(['id' => $idOrder]);
+        $stmt = $this->db->prepare(
+            'UPDATE orders SET deleted_at = CURRENT_TIMESTAMP
+             WHERE id_order = :id AND deleted_at IS NULL'
+        );
+        $stmt->execute(['id' => $idOrder]);
+
+        return $stmt->rowCount() === 1;
     }
 
     /** Ne change le statut que s'il n'a pas bougé entre-temps. */

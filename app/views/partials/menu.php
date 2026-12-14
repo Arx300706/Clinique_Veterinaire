@@ -11,8 +11,12 @@
 			<a href="/customers/create">Nouveau client</a>
 			<a href="/products">Produits et soins</a>
 			<a href="/orders">Commandes</a>
-			<?php if (\app\utils\Auth::aLeRole($utilisateur, 'administrateur')): ?>
+			<?php if (\app\utils\Auth::aLeRole($utilisateur, 'gestionnaire')): ?>
 				<a href="/trash">Corbeille</a>
+			<?php endif; ?>
+			<?php if (\app\utils\Auth::aLeRole($utilisateur, 'administrateur')): ?>
+				<a href="/admin/users">Comptes et rôles</a>
+				<a href="/admin/journal">Journal d’audit</a>
 			<?php endif; ?>
 		<?php else: ?>
 			<a href="/login">Connexion</a>

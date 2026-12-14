@@ -87,8 +87,8 @@ Condition 🔸 : l'utilisateur ne modifie que **les commandes qu'il a créées**
 |---|:-:|:-:|:-:|:-:|
 | Tableau de bord (indicateurs et graphique) | ❌ | ❌ | ✅ | ✅ |
 | Historique des modifications d'une fiche (niveau 3) | ❌ | ❌ | ✅ | ✅ |
-| Corbeille : voir et supprimer définitivement | ❌ | ❌ | ❌ | ✅ |
-| Corbeille : restaurer (niveau 3) | ❌ | ❌ | ✅ | ✅ |
+| Corbeille : voir et restaurer | ❌ | ❌ | ✅ | ✅ |
+| Corbeille : supprimer définitivement | ❌ | ❌ | ❌ | ✅ |
 | Journal des actions, `AuditLog` (niveau 3) | ❌ | ❌ | ❌ | ✅ |
 
 ### 2.6 Administration des comptes
@@ -117,7 +117,7 @@ Principe : on **masque** ce qui est interdit (confort), mais le serveur **vérif
 | Commandes | — | ✅ | ✅ | ✅ |
 | Produits | — | ✅ (lecture) | ✅ | ✅ |
 | Catégories | — | — | ✅ | ✅ |
-| Corbeille | — | — | — | ✅ |
+| Corbeille | — | — | ✅ (restaurer) | ✅ (restaurer et supprimer définitivement) |
 | Utilisateurs (comptes) | — | — | — | ✅ |
 | Journal des actions | — | — | — | ✅ |
 | Mon profil | — | ✅ | ✅ | ✅ |
@@ -156,9 +156,12 @@ Mise en œuvre prévue (FlightPHP) :
 | `/orders/@id/edit` | GET, POST | Utilisateur (+ condition 🔸) |
 | `/orders/@id/cancel`, `/orders/@id/delete` | POST | Gestionnaire |
 | `/dashboard` | GET | Gestionnaire |
-| `/trash/*` | GET, POST | Administrateur |
-| `/users/*` | GET, POST | Administrateur |
-| `/audit` | GET | Administrateur |
+| `/trash` | GET | Gestionnaire |
+| `/trash/@type/@id/restore` | POST | Gestionnaire |
+| `/trash/@type/@id/delete` | GET, POST | Administrateur |
+| `/admin/journal` | GET | Administrateur |
+| `/admin/users` | GET | Administrateur |
+| `/admin/users/@id/role` | POST | Administrateur |
 
 Les suppressions passent en **POST** (jamais en GET) avec jeton CSRF, pour qu'un simple lien ne puisse pas supprimer une donnée.
 
@@ -178,5 +181,5 @@ Les suppressions passent en **POST** (jamais en GET) avec jeton CSRF, pour qu'un
 
 **Conséquence pour la démonstration.** Le scénario du cahier des charges demande de « tenter une action interdite », puis de supprimer et de consulter le tableau de bord. Il faut donc deux comptes de démonstration :
 1. S'inscrire (compte `utilisateur`), créer un client et une commande, filtrer une liste.
-2. Avec ce compte, tenter une action interdite (ouvrir `/users` ou supprimer un client) : page 403.
+2. Avec ce compte, tenter une action interdite (ouvrir `/admin/users` ou supprimer un client) : page 403.
 3. Se reconnecter en gestionnaire : supprimer avec confirmation, consulter le tableau de bord.

@@ -62,11 +62,23 @@ class TrashModel
         return $nombre === 0 ? null : sprintf($requetes[$type][1], $nombre);
     }
 
+    /** Restaure une ligne supprimée logiquement. */
+    public function restore(string $type, int $id): bool
+    {
+        [$table, $cle] = self::TYPES[$type];
+        $stmt = $this->db->prepare("UPDATE $table SET deleted_at = NULL WHERE $cle = :id AND deleted_at IS NOT NULL");
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->rowCount() === 1;
+    }
+
     /** N'efface qu'une ligne déjà supprimée logiquement. Les clés étrangères restent le dernier filet. */
-    public function destroy(string $type, int $id): void
+    public function destroy(string $type, int $id): bool
     {
         [$table, $cle] = self::TYPES[$type];
         $stmt = $this->db->prepare("DELETE FROM $table WHERE $cle = :id AND deleted_at IS NOT NULL");
         $stmt->execute(['id' => $id]);
+
+        return $stmt->rowCount() === 1;
     }
 }

@@ -87,10 +87,15 @@ class ProductModel
     }
 
     /** Suppression logique : les commandes déjà saisies gardent leurs lignes. */
-    public function softDelete(int $id): void
+    public function softDelete(int $id): bool
     {
-        $this->db->prepare('UPDATE products SET deleted_at = CURRENT_TIMESTAMP WHERE id_product = :id AND deleted_at IS NULL')
-            ->execute(['id' => $id]);
+        $stmt = $this->db->prepare(
+            'UPDATE products SET deleted_at = CURRENT_TIMESTAMP
+             WHERE id_product = :id AND deleted_at IS NULL'
+        );
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->rowCount() === 1;
     }
 
     /** @param array<string, mixed> $data Données déjà validées. */
