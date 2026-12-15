@@ -16,7 +16,7 @@
 | 0 | Préparation | Fait | 30 | abc1234 |
 | 1 | Isoler le modèle | Fait | 0 | ... |
 | 2 | Première route API v1 | Fait | 60 | 5bec34b |
-| 3 | Codes HTTP et erreurs JSON | Fait | | (commit à faire) |
+| 3 | Codes HTTP et erreurs JSON | Fait | 10 | 957c7ae |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
