@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (nom, prénom) | mioraduroc |
+| ETU 1 (numéro étudiant du membre 1) | 4231 |
+| Membre 2 (nom, prénom) | Arx300706 |
+| ETU 2 (numéro étudiant du membre 2) | 4196 |
+| Contexte choisi (gargote, papeterie, autre) | autre (clinique vétérinaire) |
+| Nom du projet | Clinique Vétérinaire |
+| Adresse du dépôt Git | https://github.com/Arx300706/Clinique_Veterinaire |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,13 +22,13 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis
+- [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [x] Vérification de l'adresse e-mail fonctionnelle
+- [x] Journal des actions sensibles consultable par l'administrateur
+- [x] Historique des changements de statut visible dans le détail d'une commande
+- [x] Les tests de sécurité de la partie 1 sont réussis
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** …
+**Points de la partie 1 encore fragiles à corriger avant de continuer :** la connexion n'a pas de limite de tentatives (seul le mot de passe oublié en a une) ; les dates sont enregistrées en UTC alors que les ventes se font à l'heure de Madagascar ; l'envoi d'e-mail est simulé (`app/log/mails.log`) ; l'interface n'a pas encore été essayée sur un vrai téléphone.
 
 ---
 
@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | Terminé | 15/12/26 |
 | 2 | Alertes du tableau de bord | À faire | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
@@ -49,19 +49,23 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 15/12/26 | ETU 2 |
+| Restauration d'un élément | [x] | 15/12/26 | ETU 1 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 15/12/26 | ETU 2 |
+| Restauration et suppression définitive écrites dans le journal | [x] | 15/12/26 | ETU 1 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 15/12/26 | … |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+Supprimer un client ou un produit ne supprime jamais ses commandes ni leurs lignes : elles restent en place. Restaurer un client ou un produit ne restaure donc rien d'autre, et ne pose aucun problème. Une commande, elle, ne peut être restaurée que si son client n'est pas dans la corbeille : sinon elle réapparaîtrait avec un client introuvable dans les listes. L'écran affiche alors « restaurez-le d'abord » à la place du bouton, et un envoi forcé à la main est refusé côté serveur.
+
+Pour la suppression définitive, la règle existante est gardée : un client ayant encore une commande (même supprimée), un produit présent dans une ligne de commande et une commande ayant un historique de statuts ne peuvent pas être effacés, afin de conserver l'historique.
+
+Contrôlé le 15/12/26 sur une copie à base recréée : accès à la corbeille (visiteur renvoyé vers la connexion, utilisateur `403`), suppression puis restauration d'une commande, restauration d'une commande refusée tant que son client est dans la corbeille puis acceptée après la restauration du client, restauration sans jeton refusée, suppression définitive refusée au gestionnaire (`403`) et à l'administrateur pour un client ayant des commandes, acceptée pour un produit jamais commandé, et chaque action écrite dans le journal.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Non. Une suppression définitive est irréversible : la faire seul, sans que personne la voie, risque de faire disparaître une donnée dont la clinique a encore besoin. Beaucoup d'éléments ne pourraient de toute façon pas être effacés (clients avec commandes, commandes avec historique). Mieux vaut que l'administrateur décide élément par élément, avec une page de confirmation, et que l'action soit écrite dans le journal. Un vidage automatique pourrait être envisagé plus tard, mais seulement avec un délai long, un rappel avant effacement et une trace dans le journal.
 
 ---
 
@@ -165,6 +169,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
+| Niveau 3, partie 2, étape 1 | Claude Code | Vérifier la corbeille existante, ajouter la règle de restauration d'une commande et remplir le suivi | Tests lancés par l'IA sur une copie à base recréée (accès par rôle, restauration, règle des données liées, jetons, suppression définitive, journal) | Aucune par le binôme à ce stade : à rejouer par les deux membres |
 | … | … | … | … | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**

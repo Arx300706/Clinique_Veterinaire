@@ -21,6 +21,7 @@ class TrashController
             $lignes = $model->getAll($type);
             foreach ($lignes as &$ligne) {
                 $ligne['blocage'] = $model->blocage($type, (int) $ligne['id']);
+                $ligne['blocageRestauration'] = $model->blocageRestauration($type, (int) $ligne['id']);
             }
             unset($ligne);
             $groupes[$type] = ['titre' => $titre, 'lignes' => $lignes];
@@ -106,6 +107,13 @@ class TrashController
         }
 
         $idCible = (int) $id;
+        $blocage = $this->model()->blocageRestauration($type, $idCible);
+        if ($blocage !== null) {
+            Session::ajouterMessage('erreur', 'Restauration impossible. ' . $blocage);
+            $this->app->redirect('/trash');
+            return;
+        }
+
         $cible = ['customers' => 'customer', 'products' => 'product', 'orders' => 'order'][$type];
         $db = $this->app->db();
         $db->beginTransaction();

@@ -7,8 +7,10 @@ use PDO;
 
 /**
  * Lignes supprimées logiquement (deleted_at rempli) et leur suppression définitive.
- * Règle pour les données liées : on bloque tant que l'historique des commandes dépend de la ligne ;
+ * Suppression définitive : on bloque tant que l'historique des commandes dépend de la ligne ;
  * seules les lignes d'une commande partent avec elle (ON DELETE CASCADE).
+ * Restauration : supprimer un client ou un produit ne supprime jamais ses commandes ou leurs lignes,
+ * donc il n'y a rien d'autre à restaurer ; seule une commande exige que son client soit actif.
  */
 class TrashModel
 {
@@ -61,6 +63,24 @@ class TrashModel
         $nombre = (int) $stmt->fetchColumn();
 
         return $nombre === 0 ? null : sprintf($requetes[$type][1], $nombre);
+    }
+
+    /** Pourquoi la restauration est refusée, ou null si elle est permise. */
+    public function blocageRestauration(string $type, int $id): ?string
+    {
+        if ($type !== 'orders') {
+            return null;
+        }
+
+        $stmt = $this->db->prepare(
+            "SELECT c.prenom || ' ' || c.nom FROM orders o
+             JOIN customers c ON c.id_customer = o.id_customer
+             WHERE o.id_order = :id AND c.deleted_at IS NOT NULL"
+        );
+        $stmt->execute(['id' => $id]);
+        $client = $stmt->fetchColumn();
+
+        return $client === false ? null : 'Le client « ' . $client . ' » est dans la corbeille : restaurez-le d’abord.';
     }
 
     /** Restaure une ligne supprimée logiquement. */

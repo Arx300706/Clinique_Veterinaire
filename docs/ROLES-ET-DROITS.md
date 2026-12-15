@@ -67,6 +67,8 @@ La suppression normale (gestionnaire) remplit `deleted_at`. La suppression défi
 | Produit | lignes de commande | **bloquée** tant qu'il figure dans une ligne |
 | Commande (brouillon ou annulée seulement) | ses lignes | **cascade** : les lignes partent avec elle |
 
+Restauration (gestionnaire ou administrateur) : supprimer un client ou un produit ne supprime pas ses commandes ni leurs lignes, donc restaurer un client ou un produit ne restaure rien d'autre. Une commande ne peut être restaurée que si son client n'est pas dans la corbeille : il faut restaurer le client d'abord.
+
 ### 2.4 Commandes (consultations / factures)
 
 | Page / action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
