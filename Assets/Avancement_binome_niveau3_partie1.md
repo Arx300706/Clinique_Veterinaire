@@ -38,10 +38,10 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 11/12/26 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 11/12/26 |
-| 3 | Journal des actions sensibles | En cours | … |
-| 4 | Historique des changements de statut des commandes | En cours | … |
+| 3 | Journal des actions sensibles | Terminé | 14/12/26 |
+| 4 | Historique des changements de statut des commandes | Terminé | 15/12/26 |
 | 5 | Tests de sécurité de la partie 1 | Terminé | 15/12/26 |
-| 6 | Jalon de la partie 1 | À faire | … |
+| 6 | Jalon de la partie 1 | Terminé | 15/12/26 |
 
 ---
 
@@ -163,10 +163,14 @@ L’écriture automatique, les règles côté serveur et l’affichage chronolog
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+
+**Contrôle du 15/12/26** (lancé par l'IA sur une copie du dépôt, base recréée par `php database/init.php`) : la base se crée sans erreur (intégrité `ok`, clés étrangères actives), tous les fichiers PHP passent `php -l`, `php tests/email_verification_test.php` réussit, les tests de l'étape 5 donnent les mêmes résultats, et le parcours de démonstration fonctionne (inscription, vérification de l'e-mail, connexion, création avec erreur puis corrigée, modification, `403` pour un utilisateur, suppression confirmée par un gestionnaire, déconnexion, changement de rôle journalisé par l'administrateur). À rejouer à la main par les deux membres avant la démonstration.
+
+**Démonstration conseillée (3 minutes) :** 1) mot de passe oublié : demander un lien, l'ouvrir depuis `app/log/mails.log` ; 2) s'inscrire, constater le blocage, ouvrir le lien de vérification ; 3) en administrateur, changer un rôle puis montrer la ligne dans `/admin/journal`.
 
 **Adresse du dernier commit : …**
 
@@ -183,6 +187,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Niveau 3, étape 3 | Codex | Corriger et terminer le journal d’audit : schéma, migration, enregistrement des actions, filtres, pagination, accès administrateur et gestion des rôles | tests HTTP sur copie : connexion échouée sans mot de passe dans l’audit, accès admin/403 gestionnaire, changement de rôle, suppression logique, restauration et suppression définitive ; `php -l` sur les fichiers PHP | Correction des noms de colonnes et de `NOW()` ; modèle et contrôleur d’audit ; page `/admin/journal`; journalisation des connexions et suppressions ; page admin des rôles ; restauration journalisée ; mise à jour de `schema.sql`, `seed.sql`, README et droits |
 | Niveau 3, étape 4 | Codex | Aligner l’historique des statuts sur les valeurs réelles de la base, enregistrer chaque transition, appliquer les droits et afficher la chronologie | Relecture du code et comparaison avec les statuts de la base ; essai fonctionnel par les deux membres  | Règles `en_cours` → `validee` → `payee`, annulation `annulee`, écriture transactionnelle de l’historique, affichage dans le détail, mise à jour des règles, schéma, seed et indicateurs du tableau de bord |
 | Niveau 3, étape 5 | Claude Code | Exécuter les six tests de sécurité et remplir le tableau | Tests lancés par l'IA sur une copie à base recréée ; résultats relevés (codes HTTP, état de la base, e-mails écrits) | Aucune par le binôme à ce stade : à rejouer par les deux membres |
+| Niveau 3, étape 6 | Claude Code | Vérifier l'ensemble de la partie 1 (base, syntaxe, parcours, attaques courantes) et mettre à jour le jalon et le `TODO.md` | Tests lancés par l'IA sur une copie ; un test mal écrit par l'IA (champ `csrf` au lieu de `jeton`) a d'abord laissé croire à un défaut de journalisation, écarté en relisant le contrôleur | Aucune par le binôme à ce stade : à rejouer par les deux membres |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -196,7 +201,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-|  11/12/26  | 1h | verification email  | correction confirmation  | lorsque l'on confirme , je profil n'est toujours pas vérifié |
+|  11/12/26  | 1h | verification email  | correction confirmation  | lorsque l'on confirme , le profil n'est toujours pas vérifié |
 |14/12/26|2h|Implémentation du journal d'audit|Tests et corrections|Problèmes de performance sur les grandes quantités de données|
 |15/12/26|—|Implémentation de l’historique des statuts et alignement avec la base|Essais, compréhension et démonstration par les deux membres|Aucun blocage identifié|
 ---

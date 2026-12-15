@@ -1,7 +1,7 @@
 # TODO – Clinique Vétérinaire (FlightPHP + SQLite)
 
-**Périmètre actuel : niveau 1 (socle) uniquement** — inscription, connexion, rôles, gestion des clients (liste, détail, formulaire, suppression) (§7 du cahier des charges).
-Les niveaux 2 (produits, commandes, filtres, tableau de bord, profil) et 3 (avancé) ne sont **pas encore pris en compte** : ils seront ajoutés ici une fois le niveau 1 validé.
+**Périmètre actuel : niveaux 1 et 2 validés, niveau 3 partie 1 terminée** (mot de passe oublié, vérification de l'e-mail, journal des actions, historique des statuts). Le détail du niveau 3 est dans `Assets/Avancement_binome_niveau3_partie1.md` ; la suite du niveau 3 (partie 2) reste à planifier.
+Les étapes ci-dessous (1 à 9) décrivent le niveau 1.
 
 Adaptation du contexte : **Customer** = Propriétaire, **Product** = Soin/Médicament/Produit, **Category** = Catégorie de soin, **Order** = Consultation/Facture, **OrderLine** = Ligne de facture.
 
@@ -15,7 +15,7 @@ Adaptation du contexte : **Customer** = Propriétaire, **Product** = Soin/Médic
 
 ---
 
-## Où en est-on ? (mis à jour le 08/12/2026)
+## Où en est-on ? (mis à jour le 15/12/2026)
 
 | Étape | Sujet | Statut |
 |---|---|---|
@@ -27,9 +27,20 @@ Adaptation du contexte : **Customer** = Propriétaire, **Product** = Soin/Médic
 | 6 | Clients de bout en bout | Terminé (droits à brancher à l'étape 7) |
 | 7 | Authentification et rôles | Terminé |
 | 8 | Maquettes et retours visuels | Terminé (notes du test à déposer) |
-| 9 | Jalon de fin de séance | À faire |
+| 9 | Jalon de fin de séance | Terminé |
 
-**Prochaine tâche conseillée :** jalon de fin de séance (étape 9).
+**Niveau 3, partie 1** (détail dans `Assets/Avancement_binome_niveau3_partie1.md`)
+
+| Étape | Sujet | Statut |
+|---|---|---|
+| 1 | Mot de passe oublié | Terminé |
+| 2 | Vérification de l'adresse e-mail | Terminé |
+| 3 | Journal des actions sensibles | Terminé |
+| 4 | Historique des statuts des commandes | Terminé |
+| 5 | Tests de sécurité | Terminé |
+| 6 | Jalon de la partie 1 | Terminé |
+
+**Prochaine tâche conseillée :** partie 2 du niveau 3 ; en attendant, limitation des tentatives de connexion (non faite) et essai de l'interface sur un vrai téléphone.
 
 ---
 
@@ -197,29 +208,29 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 - [x] Renseigner « Adresse du dernier commit »
 
 **Démonstration du niveau 1** (mini-scénario, avant de passer au niveau 2)
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client (avec une erreur volontaire dans le formulaire, puis la corriger), le modifier
-- [ ] Tenter une action interdite avec un compte utilisateur (403 clair)
-- [ ] Supprimer un client avec confirmation
-- [ ] Se déconnecter
+- [x] S'inscrire, puis se connecter (depuis le niveau 3 : avec vérification de l'e-mail)
+- [x] Créer un client (avec une erreur volontaire dans le formulaire, puis la corriger), le modifier
+- [x] Tenter une action interdite avec un compte utilisateur (403 clair)
+- [x] Supprimer un client avec confirmation
+- [x] Se déconnecter
 
 ---
 
 ## Tests, livrables et suivi (niveau 1)
 
 **Tests**
-- [ ] Sécurité : injections SQL, XSS (`htmlspecialchars`), CSRF, accès direct par URL
+- [x] Sécurité : injections SQL, XSS (`htmlspecialchars`), CSRF, accès direct par URL (contrôlé le 15/12/26 : requêtes préparées, sortie échappée, jeton refusé ou rejoué, pages protégées par rôle)
 - [ ] Responsivité (mobile) et accessibilité (focus, labels, contrastes)
 - [ ] États : chargement, vide, erreur, succès
-- [ ] Nettoyer le code (routes de test, fichiers inutiles)
+- [x] Nettoyer le code (routes de test, fichiers inutiles)
 
 **Livrables du cahier (§8) — état pour le niveau 1**
 | Livrable | État | Reste à faire |
 |---|---|---|
-| Dépôt Git avec un README | En cours | comptes de démo, `php database/init.php` |
-| Script SQL du schéma et jeu de données | En cours | corriger le mot de passe, étoffer les clients |
+| Dépôt Git avec un README | Terminé | — |
+| Script SQL du schéma et jeu de données | Terminé | — |
 | Maquettes de l'interface | À faire | déposer dans `docs/` ou lien Figma |
-| Application fonctionnelle | En cours | clients, authentification |
+| Application fonctionnelle | Terminé | essai sur un vrai téléphone |
 | Note de recherche | En cours | voir le suivi ci-dessous |
 
 **Note de recherche : pistes du niveau 1** [4196+4231]
@@ -242,4 +253,4 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 ---
 
 ## Plus tard (non planifié)
-Niveaux 2 et 3 : produits, commandes, tri/recherche/filtres, tableau de bord, profil, mot de passe oublié, corbeille, historique, journal. Les points de schéma à trancher à ce moment-là (stock, propriétaire d'une commande, statuts…) seront ajoutés au TODO à ce stade.
+Niveau 3, partie 2. Limitation des tentatives de connexion (le mot de passe oublié est déjà limité, pas la connexion).
