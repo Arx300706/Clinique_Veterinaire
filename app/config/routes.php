@@ -123,9 +123,3 @@ $router->group('', function (Router $router) use ($app) {
 	}, [ AuthMiddleware::class ]);
 
 }, [SecurityHeadersMiddleware::class]);
-
-// Page introuvable (404)
-$app->map('notFound', function () use ($app) {
-	$app->response()->status(404);
-	$app->render('errors/404');
-});

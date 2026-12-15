@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace app\api\v1;
 
+use app\api\Reponse;
 use app\models\OrderModel;
 use flight\Engine;
 
@@ -17,7 +18,7 @@ class CommandeControllerV1
 		$total = $model->count();
 		$commandes = $total === 0 ? [] : $model->getPage($total, 0, [], 'numero', 'asc');
 
-		$this->app->json($commandes, 200);
+		Reponse::ok($commandes);
 	}
 
 	/** GET /api/v1/commandes/@id */
@@ -26,11 +27,11 @@ class CommandeControllerV1
 		$commande = ctype_digit($id) ? $this->model()->getById((int) $id) : null;
 
 		if ($commande === null) {
-			$this->app->json(['erreur' => 'Commande introuvable'], 404);
+			Reponse::erreur('Commande introuvable', 404);
 			return;
 		}
 
-		$this->app->json($commande, 200);
+		Reponse::ok($commande);
 	}
 
 	private function model(): OrderModel

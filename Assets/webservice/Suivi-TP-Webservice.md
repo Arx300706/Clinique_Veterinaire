@@ -15,8 +15,8 @@
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | Fait | 30 | abc1234 |
 | 1 | Isoler le modèle | Fait | 0 | ... |
-| 2 | Première route API v1 | À faire | 60 | feat(api): GET /api/v1/commandes |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
+| 2 | Première route API v1 | Fait | 60 | 5bec34b |
+| 3 | Codes HTTP et erreurs JSON | Fait | | (commit à faire) |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
@@ -34,14 +34,36 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 ### Partie 2 — `GET /api/v1/commandes`
 
 ```
-(commande + réponse)
+$ curl -i http://localhost:8000/api/v1/commandes
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+[{"id_order":1,"id_customer":1,"id_user":3,"date":"2026-12-01 09:30:00","statut":"delivered","total":110000,"client_nom":"Ravelo", ...}, ...]
 ```
 
 ### Partie 3 — 404 JSON
 
 ```
-(commande + réponse)
+$ curl -i http://localhost:8000/api/v1/commandes/99999
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"erreur":"Commande introuvable"}
+
+$ curl -i http://localhost:8000/api/v1/inconnu
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"erreur":"Route introuvable"}
+
+$ curl -i http://localhost:8000/api/v9/commandes      # version inexistante
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"erreur":"Route introuvable"}
 ```
+
+Une URL hors `/api` (ex. `/pas-api`) renvoie toujours la page 404 HTML.
 
 ### Partie 4 — POST / PUT / DELETE
 
@@ -86,7 +108,11 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 **Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
 
-…
+Elle renvoie un tableau vide `[]` avec le statut 200. C'est du JSON valide : une liste vide n'est pas une erreur.
+
+**Partie 2 — Comparez la page `/commandes` et la réponse JSON : quelles données sont identiques, lesquelles diffèrent ?**
+
+Les données viennent du même modèle (`OrderModel`), donc elles sont identiques. Seul le format change : HTML pour la page, JSON pour l'API.
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
@@ -119,7 +145,7 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 |--------|------------|-----------------------------------------------|
-| | | |
+| 3 | `curl` sur `/api/v1/commandes` était redirigé (303) vers `/login` par `AuthMiddleware` | Middleware d'authentification retiré du groupe `/api/v1` ; l'API est donc ouverte (à revoir si on veut la protéger) |
 | | | |
 | | | |
 
