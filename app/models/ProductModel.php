@@ -10,6 +10,9 @@ class ProductModel
 {
     public function __construct(private PDO $db) {}
 
+    /** Stock bas : à ce nombre d'unités ou moins. Les actes (stock vide) n'ont pas de stock à surveiller. */
+    public const SEUIL_STOCK_BAS = 15;
+
     /** Colonnes triables : clé dans l'adresse => colonne SQL (jamais la saisie elle-même). */
     public const TRIS = [
         'nom' => 'p.nom COLLATE NOCASE',
@@ -60,6 +63,10 @@ class ProductModel
         if (($filtres['categorie'] ?? '') !== '') {
             $conditions[] = 'p.id_categorie = :categorie';
             $valeurs['categorie'] = $filtres['categorie'];
+        }
+        if (($filtres['stock_bas'] ?? '') === '1') {
+            // Constante du code, jamais une saisie : on peut l'écrire dans la requête
+            $conditions[] = 'p.stock IS NOT NULL AND p.stock <= ' . self::SEUIL_STOCK_BAS;
         }
 
         return [$conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions), $valeurs];

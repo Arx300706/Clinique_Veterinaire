@@ -18,6 +18,9 @@ class OrderModel
 
     public function __construct(private PDO $db) {}
 
+    /** Une commande non payée et non annulée depuis plus de ce nombre de jours est « en retard ». */
+    public const JOURS_RETARD = 7;
+
     /** Client et auteur viennent de la même requête : pas de problème N+1. */
     private const SELECTION =
         'SELECT o.id_order, o.id_customer, o.id_user, o.date, o.statut, o.total,
@@ -88,6 +91,10 @@ class OrderModel
         if (($filtres['statut'] ?? '') !== '') {
             $conditions[] = 'o.statut = :statut';
             $valeurs['statut'] = $filtres['statut'];
+        }
+        if (($filtres['retard'] ?? '') === '1') {
+            // Constante du code, jamais une saisie : on peut l'écrire dans la requête
+            $conditions[] = "o.statut IN ('en_cours', 'validee') AND o.date < datetime('now', '-" . self::JOURS_RETARD . " days')";
         }
         if (($filtres['du'] ?? '') !== '') {
             $conditions[] = 'o.date >= :du';

@@ -58,6 +58,43 @@ $paramsValidees = http_build_query(['statut' => 'validee', 'du' => $du, 'au' => 
 			<a class="bouton secondaire" href="/dashboard">Période par défaut</a>
 		</form>
 
+		<section class="alertes" aria-labelledby="alertes-title">
+			<h2 id="alertes-title">Alertes</h2>
+			<p>Les alertes ne dépendent pas de la période choisie : elles montrent l’état actuel.</p>
+			<?php $stock = $alertes['stock']; $retard = $alertes['retard']; ?>
+			<?php if ($stock['total'] === 0 && $retard['total'] === 0): ?>
+				<p class="alerte-ok" role="status"><span aria-hidden="true">✔</span> Aucune alerte : tous les stocks sont suffisants et aucune commande n’est en retard.</p>
+			<?php endif; ?>
+
+			<?php if ($stock['total'] > 0): ?>
+				<article class="alerte">
+					<h3><span aria-hidden="true">📦</span> Alerte stock bas : <?= (int) $stock['total'] ?> produit(s)</h3>
+					<p>Stock de <?= (int) \app\models\ProductModel::SEUIL_STOCK_BAS ?> unités ou moins (les actes, sans stock, ne sont pas comptés).</p>
+					<ul>
+						<?php foreach ($stock['lignes'] as $p): ?>
+							<li><a href="/products/<?= (int) $p['id_product'] ?>"><?= $escape($p['nom']) ?></a> : <?= (int) $p['stock'] ?> en stock</li>
+						<?php endforeach; ?>
+					</ul>
+					<a href="/products?stock_bas=1">Voir les <?= (int) $stock['total'] ?> produit(s) en stock bas</a>
+				</article>
+			<?php endif; ?>
+
+			<?php if ($retard['total'] > 0): ?>
+				<article class="alerte">
+					<h3><span aria-hidden="true">⏰</span> Alerte commandes en retard : <?= (int) $retard['total'] ?> commande(s)</h3>
+					<p>Commandes en cours ou validées, non payées depuis plus de <?= (int) OrderModel::JOURS_RETARD ?> jours.</p>
+					<ul>
+						<?php foreach ($retard['lignes'] as $o): ?>
+							<li><a href="/orders/<?= (int) $o['id_order'] ?>">Commande n° <?= (int) $o['id_order'] ?></a>,
+								<?= $escape($o['client_prenom'] . ' ' . $o['client_nom']) ?> :
+								<?= $escape(mb_strtolower(OrderModel::STATUTS[$o['statut']] ?? $o['statut'])) ?> depuis le <?= $escape((new DateTimeImmutable($o['date']))->format('d/m/Y')) ?></li>
+						<?php endforeach; ?>
+					</ul>
+					<a href="/orders?retard=1">Voir les <?= (int) $retard['total'] ?> commande(s) en retard</a>
+				</article>
+			<?php endif; ?>
+		</section>
+
 		<section class="indicateurs" aria-label="Indicateurs de la période">
 			<article class="indicateur">
 				<h2>Commandes aujourd’hui</h2>
