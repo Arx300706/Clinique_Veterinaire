@@ -39,7 +39,7 @@
 | 1 | Corbeille et restauration | Terminé | 15/12/26 |
 | 2 | Alertes du tableau de bord | Terminé | 15/12/26 |
 | 3 | Préférences de l'utilisateur | Terminé | 15/12/26 |
-| 4 | Gestion de la perte de connexion | À faire | … |
+| 4 | Gestion de la perte de connexion | Terminé | 15/12/26 |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
@@ -113,11 +113,11 @@ La condition de commande en retard est écrite de la même façon, dans la base 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 15/12/26 | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 15/12/26 | … |
-| Activation et désactivation des notifications | [x] | 15/12/26 | … |
-| Préférences enregistrées côté serveur | [x] | 15/12/26 | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 15/12/26 | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 15/12/26 | ETU 2 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 15/12/26 | ETU 2 |
+| Activation et désactivation des notifications | [x] | 15/12/26 | ETU 2 |
+| Préférences enregistrées côté serveur | [x] | 15/12/26 | ETU 2 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 15/12/26 | ETU 2 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
@@ -137,15 +137,34 @@ Les notifications : un e-mail (simulé, `app/log/mails.log`) est envoyé à l'au
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 15/12/26 | ETU 1 |
+| Saisie du formulaire conservée après l'échec | [x] | 15/12/26 | ETU 1 |
+| Bouton pour réessayer | [x] | 15/12/26 | ETU 1 |
+| Détection de l'état en ligne ou hors ligne | [x] | 15/12/26 | ETU 1 |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 15/12/26 | ETU 1 |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+Principe : les formulaires (envois en POST) partent avec `fetch` au lieu de recharger la page (`public/js/app.js`). Si l'envoi échoue, la page n'est pas remplacée par la page d'erreur du navigateur : la saisie reste en place, un message (`role="alert"`) explique la cause et un bouton « Réessayer » renvoie le formulaire. Si l'envoi aboutit, la réponse du serveur remplace la page, comme une navigation normale (message de succès compris). Le bandeau d'état en bas de l'écran suit les événements `offline` et `online` du navigateur. Sans JavaScript, les formulaires partent normalement. Les textes sont dans les fichiers de langue (français et anglais).
+
+Test réalisé le 15/12/26 par l'IA, dans un vrai Chrome piloté par le protocole DevTools (le même mécanisme que les outils du navigateur), sur une copie à base recréée. À refaire à la main : onglet Réseau des outils du navigateur (F12), réglage « Hors connexion » (Offline), puis remplir « Nouveau client » et envoyer.
+
+| Situation simulée | Résultat constaté |
+|---|---|
+| Réseau coupé avant l'envoi (mode hors ligne) | Bandeau « hors ligne » ; envoi refusé avec un message clair ; saisie conservée ; bouton d'envoi de nouveau utilisable ; rien créé en base. |
+| Réseau rétabli puis « Réessayer » | Bandeau « Connexion rétablie » ; client créé une seule fois, fiche affichée avec le message de succès. |
+| Serveur arrêté (réseau « en ligne ») | Message « le serveur est injoignable », saisie conservée ; après redémarrage du serveur, « Réessayer » crée le client une seule fois. |
+| Réponse perdue : le serveur enregistre mais le navigateur ne reçoit rien (connexion coupée après l'envoi) | Le navigateur signale un échec alors que la ligne existe déjà ; « Réessayer » est refusé par le serveur (« Ce formulaire a déjà été envoyé… Vérifiez la liste ») ; toujours une seule ligne. |
+| Interface en anglais | Message et bouton affichés en anglais (« You are offline… », « Try again »). |
+| Parcours normaux avec le nouveau mode d'envoi | Connexion, création d'un client, commande à plusieurs lignes (champs répétés), erreurs de validation du serveur, « Ajouter une ligne » et recherche en direct encore actives après le remplacement de la page, déconnexion, retour arrière : 30 contrôles réussis au total. |
+
+**Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
+
+Quand la connexion coupe après l'envoi, le serveur a peut-être déjà enregistré la ligne alors que le navigateur n'a reçu aucune réponse : la personne croit que ça a échoué, réessaie, et la ligne est créée deux fois.
+Pour l'éviter, chaque formulaire contient un jeton qui ne sert qu'une fois (`Session::consommerJeton`) : si le premier envoi était arrivé, le serveur refuse le second et demande de vérifier la liste ; s'il n'était pas arrivé, le jeton est encore valable et le second envoi réussit.
+Le bouton d'envoi est aussi désactivé pendant un envoi pour éviter le double clic.
+
+**Limites connues :** délai d'attente fixé à 20 secondes (au-delà, l'envoi est considéré comme échoué, avec un message qui invite à vérifier la liste) ; le bandeau d'état repose sur ce que le navigateur sait de son réseau (`navigator.onLine`) : un Wi-Fi connecté mais sans accès à Internet est détecté seulement à l'échec de l'envoi ; la barre de débogage Tracy (mode développement) n'est pas rechargée après un envoi ; pas de file d'attente hors ligne : rien n'est envoyé automatiquement au retour du réseau, la personne doit cliquer sur « Réessayer ».
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
@@ -197,6 +216,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Niveau 3, partie 2, étape 1 | Claude Code | Vérifier la corbeille existante, ajouter la règle de restauration d'une commande et remplir le suivi | Tests lancés par l'IA sur une copie à base recréée (accès par rôle, restauration, règle des données liées, jetons, suppression définitive, journal) | Aucune par le binôme à ce stade : à rejouer par les deux membres |
 | Niveau 3, partie 2, étape 2 | Claude Code | Réaliser les alertes de stock bas et de commandes en retard, avec liens vers les listes filtrées, et remplir le suivi | Tests lancés par l'IA sur une copie à base recréée (seuils, statuts, corbeille, droits, paramètres invalides, cohérence avec les listes) et rendu vérifié dans Chrome | Aucune par le binôme à ce stade : à rejouer par les deux membres |
 | Niveau 3, partie 2, étape 3 | Claude Code | Réaliser les préférences (table, langue en deux langues, notifications) et remplir le suivi | Tests lancés par l'IA sur une copie à base migrée (valeurs piégées, persistance entre navigateurs, notifications, contraintes) et rendu vérifié dans Chrome | Aucune par le binôme à ce stade : à rejouer par les deux membres |
+| Niveau 3, partie 2, étape 4 | Claude Code | Gérer la perte de connexion (message, saisie conservée, réessayer, état en ligne, pas de doublon) et remplir le suivi | Tests lancés par l'IA dans un vrai Chrome piloté (réseau coupé, serveur arrêté, réponse perdue, parcours normaux, deux langues) sur une copie à base recréée | Aucune par le binôme à ce stade : à rejouer par les deux membres avec les outils du navigateur |
 | … | … | … | … | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**

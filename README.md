@@ -59,6 +59,7 @@ Par défaut, les erreurs affichent un message simple (le détail va dans `app/lo
 | Tableau de bord | indicateurs, période, graphique, alertes (stock de 15 unités ou moins, commandes non payées depuis plus de 7 jours) | gestionnaire |
 | Suppression | logique, avec confirmation | gestionnaire |
 | Corbeille | consultation et restauration (gestionnaire) ; suppression définitive (administrateur) | gestionnaire / administrateur selon l’action |
+| Perte de connexion | message clair, saisie conservée, bouton « Réessayer », bandeau hors ligne ; un nouvel essai ne crée pas de doublon (jeton de formulaire à usage unique) | tous |
 | Mon profil | nom, e-mail, mot de passe, préférences (langue français ou anglais, notifications par e-mail) | utilisateur |
 | Mot de passe oublié | lien à usage unique, valable 30 minutes (envoi simulé : `app/log/mails.log`) | visiteur |
 | Vérification de l'e-mail | lien à usage unique, valable 24 heures (même fichier) ; données de la clinique bloquées tant que l'adresse n'est pas vérifiée | — |

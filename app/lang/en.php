@@ -93,4 +93,12 @@ return [
 	'dash.jour_par_jour' => 'See the amounts day by day',
 	'dash.col_date' => 'Date',
 	'dash.col_ca' => 'Revenue collected',
+
+	'reseau.envoi' => 'Sending…',
+	'reseau.hors_ligne_bandeau' => 'You are offline. What you typed stays in the forms; you can send it as soon as the connection is back.',
+	'reseau.retabli' => 'Connection restored. You can try again.',
+	'reseau.hors_ligne' => 'You are offline: nothing was sent. What you typed is kept; try again when the connection is back.',
+	'reseau.echec' => 'Sending failed: the server cannot be reached. What you typed is kept. If you try again and a message says the form was already sent, the first attempt went through: check the list.',
+	'reseau.delai' => 'The server is taking too long to answer. It may have received your submission: check the list before trying again. What you typed is kept.',
+	'reseau.reessayer' => 'Try again',
 ];

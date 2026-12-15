@@ -93,4 +93,12 @@ return [
 	'dash.jour_par_jour' => 'Voir les montants jour par jour',
 	'dash.col_date' => 'Date',
 	'dash.col_ca' => 'Chiffre d’affaires encaissé',
+
+	'reseau.envoi' => 'Envoi en cours…',
+	'reseau.hors_ligne_bandeau' => 'Vous êtes hors ligne. Vos saisies restent dans les formulaires ; vous pourrez les envoyer dès que la connexion reviendra.',
+	'reseau.retabli' => 'Connexion rétablie. Vous pouvez réessayer.',
+	'reseau.hors_ligne' => 'Vous êtes hors ligne : rien n’a été envoyé. Votre saisie est conservée, réessayez quand la connexion sera rétablie.',
+	'reseau.echec' => 'L’envoi a échoué : le serveur est injoignable. Votre saisie est conservée. Si vous réessayez et qu’un message dit que le formulaire a déjà été envoyé, c’est que l’envoi avait abouti : vérifiez la liste.',
+	'reseau.delai' => 'Le serveur met trop de temps à répondre. Il a peut-être reçu votre envoi : vérifiez la liste avant de réessayer. Votre saisie est conservée.',
+	'reseau.reessayer' => 'Réessayer',
 ];
