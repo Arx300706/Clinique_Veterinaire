@@ -195,22 +195,31 @@ Le bouton d'envoi est aussi désactivé pendant un envoi pour éviter le double 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Note de recherche complète, sources incluses
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Note de recherche complète, sources incluses
+
+**Constats du jalon (vérifiés le 15/12/26 sur une copie propre de `dev`) :**
+
+- **Dépôt Git : non coché.** L'arbre de travail est propre, mais l'historique n'est pas encore lisible partout : certains messages sont vagues (« etape 3 ok ! », « fichier avancement », « Etapes 5 »), les auteurs apparaissent sous plusieurs identités (`Miora`, `mioraduroc`, `mioraduro`, `Your Name <you@example.com>` pour les 10 premiers commits) et la branche `main` est en retard sur `dev` (25 commits non fusionnés au 15/12/26). À faire : fusionner `dev` dans `main` par une pull request et fixer `user.name` / `user.email` dans chaque dépôt local.
+- **README :** installation, lancement, fonctions, comptes de démonstration, migrations et limites connues sont présents et correspondent au code (vérifié en recréant la base).
+- **`schema.sql` et `seed.sql` :** `php database/init.php --yes` sur une copie sans base crée toutes les tables, y compris `user_preferences`, `email_verifications` et `order_status_history`, sans erreur (3 utilisateurs, 8 produits, 4 commandes, aucune violation de clé étrangère).
+- **Note de recherche :** rédigée dans [docs/NOTE-DE-RECHERCHE.md](../docs/NOTE-DE-RECHERCHE.md) : justification de chaque outil, authentification, données envoyées, suppression, jetons, perte de connexion, points ouverts et 17 sources (documentations officielles, OWASP, MDN, W3C ; adresses vérifiées le 15/12/26). Le contenu décrit le code réel du dépôt, mais les sources n'ont été vérifiées que pour leur accessibilité : chaque membre doit les lire et savoir expliquer chaque section avant la démonstration.
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
-- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
-- [ ] Simuler une perte de connexion pendant un envoi de formulaire
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
+- [x] Vérifier une adresse e-mail à l'inscription
+- [x] Changer le statut d'une commande et consulter son historique
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
+- [x] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
+- [x] Changer la langue et vérifier qu'elle est conservée après reconnexion
+- [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
+- [x] Simuler une perte de connexion pendant un envoi de formulaire
 
-**Adresse du dernier commit : …**
+**Résultat du scénario :** rejoué de bout en bout par l'IA sur une copie propre, base recréée, sans erreur. Détails : lien de réinitialisation suivi, nouveau mot de passe accepté, réutilisation du lien refusée (410) ; inscription, accès aux données bloqué puis ouvert après vérification ; commande 4 passée de « en cours » à « validée » avec une ligne d'historique ; produit supprimé, présent dans la corbeille (`/trash/products/4/restore`), restauré ; alerte « stock bas » avec lien `/products?stock_bas=1` ; langue anglaise conservée après déconnexion et reconnexion ; journal avec `product.soft_delete`, `product.restored` et les connexions ; 30 contrôles dans un vrai Chrome piloté (réseau coupé, serveur arrêté, réponse perdue : 23 + 7, tous réussis). Les membres du binôme doivent encore le rejouer à la main avant la démonstration, chacun sur au moins quatre des huit points.
+
+**Adresse du dernier commit :** `6799f2e` sur la branche `dev` (<https://github.com/Arx300706/Clinique_Veterinaire/commit/6799f2e>) : à remplacer par le dernier commit réel après la fusion de ce suivi.
 
 ---
 
@@ -224,11 +233,12 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Niveau 3, partie 2, étape 2 | Claude Code | Réaliser les alertes de stock bas et de commandes en retard, avec liens vers les listes filtrées, et remplir le suivi | Tests lancés par l'IA sur une copie à base recréée (seuils, statuts, corbeille, droits, paramètres invalides, cohérence avec les listes) et rendu vérifié dans Chrome | Aucune par le binôme à ce stade : à rejouer par les deux membres |
 | Niveau 3, partie 2, étape 3 | Claude Code | Réaliser les préférences (table, langue en deux langues, notifications) et remplir le suivi | Tests lancés par l'IA sur une copie à base migrée (valeurs piégées, persistance entre navigateurs, notifications, contraintes) et rendu vérifié dans Chrome | Aucune par le binôme à ce stade : à rejouer par les deux membres |
 | Niveau 3, partie 2, étape 4 | Claude Code | Gérer la perte de connexion (message, saisie conservée, réessayer, état en ligne, pas de doublon) et remplir le suivi | Tests lancés par l'IA dans un vrai Chrome piloté (réseau coupé, serveur arrêté, réponse perdue, parcours normaux, deux langues) sur une copie à base recréée | Aucune par le binôme à ce stade : à rejouer par les deux membres avec les outils du navigateur |
-| … | … | … | … | … |
+| Niveau 3, partie 2, étape 5 | Claude Code | Contrôle qualité final : secrets, droits de chaque route, base recréée, liste des limites dans le `README` | Appel de chaque route avec 4 profils sur une copie propre, recherche de motifs de secrets dans les fichiers suivis et dans tout l'historique, `init.php` puis `foreign_key_check` | Aucune par le binôme à ce stade : à rejouer, relecture sur téléphone à faire à la main |
+| Niveau 3, partie 2, étape 6 | Claude Code | Rejouer le scénario de démonstration et remplir le jalon, le journal, la répartition et le bilan | Scénario rejoué sur une copie propre (8 points) et 30 contrôles dans Chrome piloté ; état du dépôt lu avec `git log` | Le bilan et la notion expliquée sont à réécrire avec les mots du binôme |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Lors de l'étape 4, les premiers tests dans Chrome affichaient 6 échecs. Le test cherchait le bouton « Réessayer » avec `document.querySelector('[data-reessayer]')`, mais la balise `<script>` portait déjà un attribut de ce nom (le texte du bouton) : le test tombait sur la mauvaise balise. Le défaut venait du choix du nom d'attribut et pas du test seul. L'IA a renommé l'attribut du bouton en `data-action="reessayer"` et relancé : 23 contrôles réussis sur 23. Dans le même esprit, un contrôle de contraste annonçait 13,1 et 5,2 alors que le calcul donne 12,9 et 5,3 : le chiffre a été corrigé après recalcul. Ces erreurs ont été repérées parce que les résultats ont été rejoués et recalculés, et non pris tels quels.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
@@ -242,7 +252,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 15/12/26 | à compléter | Étapes 1 à 6 de la partie 2 : corbeille et règle de restauration, alertes, préférences et langue, perte de connexion, contrôle qualité, jalon (code et tests faits avec l'IA, mises en dépôt par les deux membres) | Relecture sur téléphone, relecture de la note de recherche, fusion de `dev` dans `main`, rejeu à la main du scénario, réécriture du bilan avec les mots du binôme | Identité Git à vérifier avant chaque commit ; une pull request oubliée sans `git push` ; commits répartis sous plusieurs noms |
 
 ---
 
@@ -250,19 +260,21 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Mise en dépôt des étapes 1 à 4 (corbeille, alertes, préférences, perte de connexion) : commits et pull requests #25 à #28, d'après l'historique Git. |
+| Membre 2 (ETU 2) | Étape 5 (contrôle qualité, section « Fonctions non terminées et limites connues » du `README`) : commit `6799f2e`. Étape 6 (jalon et bilan) : à mettre en dépôt. |
+
+Le travail n'est pas réparti à parts égales : le code et les tests de cette partie ont été produits avec l'IA, et l'historique Git montre surtout qui a mis les fichiers en dépôt. Pour que les deux membres sachent présenter l'ensemble, chacun doit relire le code des étapes qu'il n'a pas commitées, rejouer à la main au moins quatre points du scénario de l'étape 6 et savoir expliquer en démonstration comment fonctionnent la corbeille, les alertes, les préférences et la perte de connexion.
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** …
+**Points réussis :** une application complète de gestion de clinique (clients, produits, commandes avec historique des statuts, tableau de bord avec alertes) ; trois rôles avec contrôle des droits sur chaque route ; mot de passe oublié et vérification de l'e-mail avec jetons hachés à usage unique ; journal d'audit ; suppression logique avec corbeille ; préférences en deux langues ; gestion de la perte de connexion sans doublon. Les contrôles ont été faits sur des copies propres, jamais sur la vraie base.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** le travail en binôme avec Git (pull requests fusionnées dans la mauvaise branche, identités d'auteur différentes, oubli de `git push`) ; garantir qu'un formulaire envoyé deux fois ne crée pas de doublon ; faire cohabiter la vérification de l'e-mail, les rôles et les préférences sans casser les parcours existants ; tester la perte de connexion, qui demande un vrai navigateur.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** à rédiger par le binôme avec ses propres mots. Pistes tirées du projet : une route associe une adresse et une méthode (GET ou POST) à un contrôleur, et un middleware vérifie la connexion et le rôle avant lui ; les données d'un formulaire arrivent dans la requête et ne sont jamais crues sans contrôle (jeton CSRF, liste de valeurs autorisées) ; les requêtes SQL préparées empêchent l'injection ; la suppression logique (`deleted_at`) permet la corbeille.
 
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** à compléter par le binôme. Constat de cette partie : chaque résultat de l'IA a été contrôlé par des tests sur une copie de la base, et deux erreurs de l'IA (nom d'attribut ambigu, chiffres de contraste) ont été repérées de cette façon. Reste à faire : comprendre et expliquer soi-même le code produit, ce que le journal de séance ne montre pas encore.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** la note de recherche (rédigée à partir du code, à relire et à compléter par le binôme) ; la fusion de `dev` dans `main` et l'historique Git à nettoyer ; le test sur un vrai téléphone ; l'envoi réel d'e-mails (aujourd'hui simulé) ; la traduction complète de l'interface ; le cookie de session sans l'option `Secure` ; les tests automatisés à conserver dans le dépôt.

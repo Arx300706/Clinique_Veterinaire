@@ -67,7 +67,7 @@ Adaptation du contexte : **Customer** = Propriétaire, **Product** = Soin/Médic
 - [x] `public/index.php` + `.htaccess` + lancement `php -S` / `composer start`
 - [x] Une première route répond dans le navigateur
 - [x] Explication du chemin d'une requête rédigée
-- [ ] **Justifier le choix des outils** (§2) : FlightPHP, SQLite, PDO, Composer, Tracy → à écrire dans la note de recherche
+- [x] **Justifier le choix des outils** (§2) : FlightPHP, SQLite, PDO, Composer, Tracy → `docs/NOTE-DE-RECHERCHE.md`
 
 ---
 
@@ -231,7 +231,7 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 | Script SQL du schéma et jeu de données | Terminé | — |
 | Maquettes de l'interface | À faire | déposer dans `docs/` ou lien Figma |
 | Application fonctionnelle | Terminé | essai sur un vrai téléphone |
-| Note de recherche | En cours | voir le suivi ci-dessous |
+| Note de recherche | Rédigée (`docs/NOTE-DE-RECHERCHE.md`) | relecture par le binôme |
 
 **Note de recherche : pistes du niveau 1** [4196+4231]
 - [x] Authentification : mot de passe ; session ou jeton
@@ -243,8 +243,8 @@ Une case = une ligne du tableau de l'étape 6 du fichier de suivi.
 - [x] Suppression : logique ou définitive, donnée liée (étape 6)
 - [x] Retour utilisateur : états d'écran, erreur sans détail technique (étape 8)
 - [x] Design : les 8 pistes du §6 (étape 8)
-- [ ] Justification de chaque choix technique (étape 3)
-- [ ] Section « Points ouverts / non résolus »
+- [x] Justification de chaque choix technique (étape 3)
+- [x] Section « Points ouverts / non résolus »
 
 **Fichier de suivi `Flightphp-Avancement-20260712.md`**
 - [ ] Étapes 6 à 9 remplies, journal de séance, répartition globale, bilan
