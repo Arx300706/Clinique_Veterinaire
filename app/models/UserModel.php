@@ -11,7 +11,13 @@ class UserModel
 
     public function findById(int $id): ?array
     {
-        $stmt = $this->db->prepare('SELECT id_user, nom, email, role, email_verified_at FROM users WHERE id_user = :id');
+        // Les préférences viennent de la même requête (pas de requête en plus par page) ; sans ligne : valeurs par défaut
+        $stmt = $this->db->prepare(
+            "SELECT u.id_user, u.nom, u.email, u.role, u.email_verified_at,
+                    COALESCE(p.langue, 'fr') AS langue, COALESCE(p.notifications, 1) AS notifications
+             FROM users u LEFT JOIN user_preferences p ON p.id_user = u.id_user
+             WHERE u.id_user = :id"
+        );
         $stmt->execute(['id' => $id]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 

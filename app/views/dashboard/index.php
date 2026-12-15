@@ -30,107 +30,107 @@ $paramsEnCours = http_build_query(['statut' => 'en_cours', 'du' => $du, 'au' => 
 $paramsValidees = http_build_query(['statut' => 'validee', 'du' => $du, 'au' => $au]);
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= \app\utils\Lang::code() ?>">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Tableau de bord — Clinique Vétérinaire</title>
+	<title><?= \app\utils\Lang::e('dash.titre') ?> — Clinique Vétérinaire</title>
 	<?php include __DIR__ . '/../partials/head.php'; ?>
 </head>
 <body>
 	<?php include __DIR__ . '/../partials/menu.php'; ?>
 	<main>
-		<h1>Tableau de bord</h1>
-		<p>Période analysée : du <?= $escape($debutAffiche) ?> au <?= $escape($finAffiche) ?>.</p>
+		<h1><?= \app\utils\Lang::e('dash.titre') ?></h1>
+		<p><?= \app\utils\Lang::e('dash.periode', ['du' => $debutAffiche, 'au' => $finAffiche]) ?></p>
 
 		<?php if ($erreur !== null): ?>
 			<p role="alert"><?= $escape($erreur) ?></p>
 		<?php endif; ?>
 
 		<form class="filtres" method="get" action="/dashboard">
-			<label for="du">Du
+			<label for="du"><?= \app\utils\Lang::e('dash.du') ?>
 				<input id="du" name="du" type="date" value="<?= $escape($du) ?>" required>
 			</label>
-			<label for="au">Au
+			<label for="au"><?= \app\utils\Lang::e('dash.au') ?>
 				<input id="au" name="au" type="date" value="<?= $escape($au) ?>" required>
 			</label>
-			<button type="submit">Afficher la période</button>
-			<a class="bouton secondaire" href="/dashboard">Période par défaut</a>
+			<button type="submit"><?= \app\utils\Lang::e('dash.afficher') ?></button>
+			<a class="bouton secondaire" href="/dashboard"><?= \app\utils\Lang::e('dash.defaut') ?></a>
 		</form>
 
 		<section class="alertes" aria-labelledby="alertes-title">
-			<h2 id="alertes-title">Alertes</h2>
-			<p>Les alertes ne dépendent pas de la période choisie : elles montrent l’état actuel.</p>
+			<h2 id="alertes-title"><?= \app\utils\Lang::e('dash.alertes') ?></h2>
+			<p><?= \app\utils\Lang::e('dash.alertes_note') ?></p>
 			<?php $stock = $alertes['stock']; $retard = $alertes['retard']; ?>
 			<?php if ($stock['total'] === 0 && $retard['total'] === 0): ?>
-				<p class="alerte-ok" role="status"><span aria-hidden="true">✔</span> Aucune alerte : tous les stocks sont suffisants et aucune commande n’est en retard.</p>
+				<p class="alerte-ok" role="status"><span aria-hidden="true">✔</span> <?= \app\utils\Lang::e('dash.aucune_alerte') ?></p>
 			<?php endif; ?>
 
 			<?php if ($stock['total'] > 0): ?>
 				<article class="alerte">
-					<h3><span aria-hidden="true">📦</span> Alerte stock bas : <?= (int) $stock['total'] ?> produit(s)</h3>
-					<p>Stock de <?= (int) \app\models\ProductModel::SEUIL_STOCK_BAS ?> unités ou moins (les actes, sans stock, ne sont pas comptés).</p>
+					<h3><span aria-hidden="true">📦</span> <?= \app\utils\Lang::e('dash.stock_titre', ['n' => (int) $stock['total']]) ?></h3>
+					<p><?= \app\utils\Lang::e('dash.stock_regle', ['seuil' => \app\models\ProductModel::SEUIL_STOCK_BAS]) ?></p>
 					<ul>
 						<?php foreach ($stock['lignes'] as $p): ?>
-							<li><a href="/products/<?= (int) $p['id_product'] ?>"><?= $escape($p['nom']) ?></a> : <?= (int) $p['stock'] ?> en stock</li>
+							<li><a href="/products/<?= (int) $p['id_product'] ?>"><?= $escape($p['nom']) ?></a><?= \app\utils\Lang::e('dash.stock_ligne', ['n' => (int) $p['stock']]) ?></li>
 						<?php endforeach; ?>
 					</ul>
-					<a href="/products?stock_bas=1">Voir les <?= (int) $stock['total'] ?> produit(s) en stock bas</a>
+					<a href="/products?stock_bas=1"><?= \app\utils\Lang::e('dash.stock_voir', ['n' => (int) $stock['total']]) ?></a>
 				</article>
 			<?php endif; ?>
 
 			<?php if ($retard['total'] > 0): ?>
 				<article class="alerte">
-					<h3><span aria-hidden="true">⏰</span> Alerte commandes en retard : <?= (int) $retard['total'] ?> commande(s)</h3>
-					<p>Commandes en cours ou validées, non payées depuis plus de <?= (int) OrderModel::JOURS_RETARD ?> jours.</p>
+					<h3><span aria-hidden="true">⏰</span> <?= \app\utils\Lang::e('dash.retard_titre', ['n' => (int) $retard['total']]) ?></h3>
+					<p><?= \app\utils\Lang::e('dash.retard_regle', ['jours' => OrderModel::JOURS_RETARD]) ?></p>
 					<ul>
 						<?php foreach ($retard['lignes'] as $o): ?>
-							<li><a href="/orders/<?= (int) $o['id_order'] ?>">Commande n° <?= (int) $o['id_order'] ?></a>,
+							<li><a href="/orders/<?= (int) $o['id_order'] ?>"><?= \app\utils\Lang::e('dash.retard_ligne', ['n' => (int) $o['id_order']]) ?></a>,
 								<?= $escape($o['client_prenom'] . ' ' . $o['client_nom']) ?> :
-								<?= $escape(mb_strtolower(OrderModel::STATUTS[$o['statut']] ?? $o['statut'])) ?> depuis le <?= $escape((new DateTimeImmutable($o['date']))->format('d/m/Y')) ?></li>
+								<?= \app\utils\Lang::e('dash.retard_depuis', ['statut' => mb_strtolower(\app\utils\Lang::t('statut.' . $o['statut'])), 'date' => (new DateTimeImmutable($o['date']))->format('d/m/Y')]) ?></li>
 						<?php endforeach; ?>
 					</ul>
-					<a href="/orders?retard=1">Voir les <?= (int) $retard['total'] ?> commande(s) en retard</a>
+					<a href="/orders?retard=1"><?= \app\utils\Lang::e('dash.retard_voir', ['n' => (int) $retard['total']]) ?></a>
 				</article>
 			<?php endif; ?>
 		</section>
 
-		<section class="indicateurs" aria-label="Indicateurs de la période">
+		<section class="indicateurs" aria-label="<?= \app\utils\Lang::e('dash.indicateurs') ?>">
 			<article class="indicateur">
-				<h2>Commandes aujourd’hui</h2>
+				<h2><?= \app\utils\Lang::e('dash.aujourdhui') ?></h2>
 				<p class="valeur"><?= (int) $summary['commandes_aujourdhui'] ?></p>
-				<p>Tous statuts, hors commandes supprimées.</p>
+				<p><?= \app\utils\Lang::e('dash.tous_statuts') ?></p>
 			</article>
 			<article class="indicateur">
-				<h2>Chiffre d’affaires</h2>
+				<h2><?= \app\utils\Lang::e('dash.ca') ?></h2>
 				<p class="valeur"><?= $prix($summary['chiffre_affaires']) ?></p>
-				<p>Commandes payées sur la période.</p>
-				<a href="/orders?<?= $escape($paramsPayees) ?>">Voir ces commandes payées</a>
+				<p><?= \app\utils\Lang::e('dash.ca_note') ?></p>
+				<a href="/orders?<?= $escape($paramsPayees) ?>"><?= \app\utils\Lang::e('dash.ca_voir') ?></a>
 			</article>
 			<article class="indicateur">
-				<h2>Commandes en attente</h2>
+				<h2><?= \app\utils\Lang::e('dash.attente') ?></h2>
 				<p class="valeur"><?= (int) $summary['commandes_en_attente'] ?></p>
-				<p>Commandes en cours et validées, sur la période.</p>
-				<a href="/orders?<?= $escape($paramsEnCours) ?>">Voir celles en cours</a> —
-				<a href="/orders?<?= $escape($paramsValidees) ?>">Voir les validées</a>
+				<p><?= \app\utils\Lang::e('dash.attente_note') ?></p>
+				<a href="/orders?<?= $escape($paramsEnCours) ?>"><?= \app\utils\Lang::e('dash.voir_en_cours') ?></a> —
+				<a href="/orders?<?= $escape($paramsValidees) ?>"><?= \app\utils\Lang::e('dash.voir_validees') ?></a>
 			</article>
 			<article class="indicateur">
-				<h2>Commandes de la période</h2>
+				<h2><?= \app\utils\Lang::e('dash.periode_cmd') ?></h2>
 				<p class="valeur"><?= (int) $summary['commandes'] ?></p>
-				<p>Tous statuts, hors commandes supprimées.</p>
-				<a href="/orders?<?= $escape($paramsCommandes) ?>">Comparer avec la liste</a>
+				<p><?= \app\utils\Lang::e('dash.tous_statuts') ?></p>
+				<a href="/orders?<?= $escape($paramsCommandes) ?>"><?= \app\utils\Lang::e('dash.comparer') ?></a>
 			</article>
 		</section>
 
 		<section aria-labelledby="graphique-title">
-			<h2 id="graphique-title">Évolution du chiffre d’affaires encaissé</h2>
-			<p>Chaque point correspond au total des commandes payées ce jour-là. Les jours sans vente restent à zéro.</p>
+			<h2 id="graphique-title"><?= \app\utils\Lang::e('dash.graphique') ?></h2>
+			<p><?= \app\utils\Lang::e('dash.graphique_note') ?></p>
 			<?php if ((float) $summary['chiffre_affaires'] === 0.0): ?>
-				<p class="vide">Aucune commande payée sur cette période. Choisissez d’autres dates ci-dessus.</p>
+				<p class="vide"><?= \app\utils\Lang::e('dash.graphique_vide') ?></p>
 			<?php endif; ?>
 			<div class="graphique">
 				<svg viewBox="0 0 <?= $largeur ?> <?= $hauteur ?>" role="img" aria-labelledby="graphique-title graphique-description">
-					<desc id="graphique-description">Courbe du chiffre d’affaires des commandes payées du <?= $escape($debutAffiche) ?> au <?= $escape($finAffiche) ?>. Total : <?= $escape($prix($summary['chiffre_affaires'])) ?>.</desc>
+					<desc id="graphique-description"><?= \app\utils\Lang::e('dash.graphique_desc', ['du' => $debutAffiche, 'au' => $finAffiche, 'total' => $prix($summary['chiffre_affaires'])]) ?></desc>
 					<?php for ($graduation = 0; $graduation <= 4; $graduation++): ?>
 						<?php
 						$yGraduation = $margeHaut + $graduation * $zoneHauteur / 4;
@@ -161,10 +161,10 @@ $paramsValidees = http_build_query(['statut' => 'validee', 'du' => $du, 'au' => 
 			</div>
 
 			<details>
-				<summary>Voir les montants jour par jour</summary>
+				<summary><?= \app\utils\Lang::e('dash.jour_par_jour') ?></summary>
 				<div class="tableau">
 					<table>
-						<thead><tr><th scope="col">Date</th><th scope="col">Chiffre d’affaires encaissé</th></tr></thead>
+						<thead><tr><th scope="col"><?= \app\utils\Lang::e('dash.col_date') ?></th><th scope="col"><?= \app\utils\Lang::e('dash.col_ca') ?></th></tr></thead>
 						<tbody>
 							<?php foreach ($joursPourTable as $jour): ?>
 								<tr><td><?= $escape((new DateTimeImmutable($jour['date']))->format('d/m/Y')) ?></td><td><?= $prix($jour['revenu']) ?></td></tr>

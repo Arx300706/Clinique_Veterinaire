@@ -2,10 +2,12 @@
 
 namespace app\controllers;
 
+use app\models\PreferenceModel;
 use app\models\UserModel;
 use app\models\EmailVerificationModel;
 use app\utils\Auth;
 use app\utils\Courriel;
+use app\utils\Lang;
 use app\utils\Session;
 use app\utils\VerificationEmail;
 use flight\Engine;
@@ -126,6 +128,30 @@ class ProfileController
         $this->app->redirect('/profile');
     }
 
+    /** POST /profile/preferences : langue et notifications. L'identifiant vient de la session, jamais du formulaire. */
+    public function updatePreferences(): void
+    {
+        if (!$this->jetonValide()) {
+            return;
+        }
+
+        $langue = $this->champ('langue');
+        // La liste des langues est dans le code : une valeur inventée est refusée, rien n'est enregistré
+        if (!isset(Lang::LANGUES[$langue])) {
+            Session::ajouterMessage('erreur', Lang::t('prefs.langue_invalide'));
+            $this->app->redirect('/profile');
+            return;
+        }
+
+        $id = (int) Auth::utilisateur($this->app->db())['id_user'];
+        (new PreferenceModel($this->app->db()))->enregistrer($id, $langue, $this->champ('notifications') === '1');
+
+        // Le message s'affiche déjà dans la nouvelle langue
+        Lang::definir($langue);
+        Session::ajouterMessage('succes', Lang::t('prefs.ok'));
+        $this->app->redirect('/profile');
+    }
+
     private function champ(string $nom): string
     {
         $valeur = $this->app->request()->data[$nom] ?? '';
@@ -155,6 +181,8 @@ class ProfileController
         $this->app->render('profile/index', [
             'data' => $data ?? ['nom' => $utilisateur['nom'], 'email' => $utilisateur['email']],
             'role' => $utilisateur['role'],
+            'preferences' => ['langue' => $utilisateur['langue'], 'notifications' => (int) $utilisateur['notifications'] === 1],
+            'jetonPreferences' => Session::creerJeton(),
             'errors' => $errors,
             'message' => Session::lireMessage(),
             'jetonProfil' => Session::creerJeton(),

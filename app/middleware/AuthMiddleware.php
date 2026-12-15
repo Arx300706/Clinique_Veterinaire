@@ -11,7 +11,7 @@ use flight\Engine;
 class AuthMiddleware
 {
 	/** Seules pages ouvertes tant que l'adresse n'est pas vérifiée : tout le reste est fermé par défaut. */
-	private const SANS_VERIFICATION = ['/logout', '/verify-email', '/verify-email/resend', '/profile', '/profile/password'];
+	private const SANS_VERIFICATION = ['/logout', '/verify-email', '/verify-email/resend', '/profile', '/profile/password', '/profile/preferences'];
 
 	public function __construct(private Engine $app) {}
 

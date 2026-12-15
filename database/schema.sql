@@ -2,6 +2,7 @@
 PRAGMA foreign_keys = ON;
 
 -- Nettoyage préalable (ordre inverse des dépendances)
+DROP TABLE IF EXISTS user_preferences;
 DROP TABLE IF EXISTS email_verifications;
 DROP TABLE IF EXISTS password_reset_requests;
 DROP TABLE IF EXISTS password_resets;
@@ -172,3 +173,13 @@ CREATE TABLE email_verifications (
     FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
 );
 CREATE INDEX idx_email_verifications_user ON email_verifications (id_user, created_at);
+
+-- Préférences de chaque compte (une ligne par compte, créée à la première modification)
+-- Sans ligne, les valeurs par défaut s'appliquent : français, notifications activées.
+CREATE TABLE user_preferences (
+    id_user INTEGER PRIMARY KEY,
+    langue TEXT NOT NULL DEFAULT 'fr' CHECK (langue IN ('fr', 'en')),
+    notifications INTEGER NOT NULL DEFAULT 1 CHECK (notifications IN (0, 1)),
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
+);
