@@ -1,16 +1,16 @@
 <?php
 
-use app\controllers\AdminUserController;
-use app\controllers\AuditController;
-use app\controllers\AuthController;
-use app\controllers\CustomerController;
-use app\controllers\DashboardController;
-use app\controllers\EmailVerificationController;
-use app\controllers\OrderController;
-use app\controllers\PasswordResetController;
-use app\controllers\ProductController;
-use app\controllers\ProfileController;
-use app\controllers\TrashController;
+use app\controllers\web\AdminUserController;
+use app\controllers\web\AuditController;
+use app\controllers\web\AuthController;
+use app\controllers\web\CustomerController;
+use app\controllers\web\DashboardController;
+use app\controllers\web\EmailVerificationController;
+use app\controllers\web\OrderController;
+use app\controllers\web\PasswordResetController;
+use app\controllers\web\ProductController;
+use app\controllers\web\ProfileController;
+use app\controllers\web\TrashController;
 use app\middleware\AuthMiddleware;
 use app\middleware\RoleMiddleware;
 use app\middleware\SecurityHeadersMiddleware;
@@ -65,7 +65,6 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/customers/@id', [ CustomerController::class, 'show' ]);
 		$router->get('/customers/@id/edit', [ CustomerController::class, 'editForm' ]);
 		$router->post('/customers/@id/edit', [ CustomerController::class, 'update' ]);
-		$router->get('/api/customers', [ CustomerController::class, 'getAll' ]);
 
 		// Suppression : gestionnaire et administrateur seulement
 		$router->get('/customers/@id/delete', [ CustomerController::class, 'confirmDelete' ])

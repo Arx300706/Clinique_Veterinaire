@@ -1,20 +1,17 @@
 <?php
 declare(strict_types=1);
 
-namespace app\controllers;
+namespace app\controllers\web;
 
 use app\models\PasswordResetModel;
 use app\models\UserModel;
 use app\utils\Auth;
 use app\utils\Courriel;
 use app\utils\Session;
-use flight\Engine;
 
 /** Mot de passe oublié (niveau 3, étape 1). */
-class PasswordResetController
+class PasswordResetController extends BaseController
 {
-    public function __construct(private Engine $app) {}
-
     /** GET /forgot-password */
     public function forgotForm(): void
     {
@@ -100,17 +97,6 @@ class PasswordResetController
             Auth::deconnecter();
         }
         $this->app->redirect('/login?reinitialise=1');
-    }
-
-    private function jetonValide(string $retour): bool
-    {
-        if (Session::consommerJeton($this->app->request()->data['jeton'] ?? null)) {
-            return true;
-        }
-        Session::ajouterMessage('erreur', 'Le formulaire a expiré ou a déjà été envoyé. Recommencez.');
-        $this->app->redirect($retour);
-
-        return false;
     }
 
     private function champ(string $nom): string

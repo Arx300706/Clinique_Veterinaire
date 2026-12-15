@@ -1,20 +1,17 @@
 <?php
 
-namespace app\controllers;
+namespace app\controllers\web;
 
 use app\models\CustomerModel;
 use app\utils\AuditLogger;
 use app\utils\Liste;
 use app\utils\Session;
-use flight\Engine;
 
-class CustomerController
+class CustomerController extends BaseController
 {
     private const PAR_PAGE = 10;
 
     private const CHAMPS = ['nom', 'prenom', 'email', 'telephone', 'adresse'];
-
-    public function __construct(private Engine $app) {}
 
     public function index(): void
     {
@@ -76,7 +73,7 @@ class CustomerController
     /** POST /customers/create */
     public function store(): void
     {
-        if (!$this->checkToken('/customers')) {
+        if (!$this->jetonValide('/customers')) {
             return;
         }
 
@@ -116,7 +113,7 @@ class CustomerController
             $this->renderCustomerNotFound();
             return;
         }
-        if (!$this->checkToken('/customers/' . (int) $id)) {
+        if (!$this->jetonValide('/customers/' . (int) $id)) {
             return;
         }
 
@@ -156,7 +153,7 @@ class CustomerController
             $this->renderCustomerNotFound();
             return;
         }
-        if (!$this->checkToken('/customers')) {
+        if (!$this->jetonValide('/customers')) {
             return;
         }
 
@@ -203,19 +200,6 @@ class CustomerController
         }
 
         return $this->model()->getById((int) $id);
-    }
-
-    /** Refuse un formulaire sans jeton valide (envoi en double, page expirée, requête forgée). */
-    private function checkToken(string $retour): bool
-    {
-        if (Session::consommerJeton($this->app->request()->data['jeton'] ?? null)) {
-            return true;
-        }
-
-        Session::ajouterMessage('erreur', 'Ce formulaire a déjà été envoyé ou a expiré. Vérifiez la liste avant de recommencer.');
-        $this->app->redirect($retour);
-
-        return false;
     }
 
     /** @return array<string, string> */

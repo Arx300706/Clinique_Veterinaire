@@ -1,17 +1,14 @@
 <?php
 declare(strict_types=1);
 
-namespace app\controllers;
+namespace app\controllers\web;
 
 use app\models\AuditLogModel;
-use flight\Engine;
 
 /** Consultation du journal d'audit (route protégée par RoleMiddleware administrateur). */
-class AuditController
+class AuditController extends BaseController
 {
     private const PAR_PAGE = 25;
-
-    public function __construct(private Engine $app) {}
 
     public function index(): void
     {

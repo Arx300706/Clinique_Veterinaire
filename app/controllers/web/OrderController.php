@@ -1,6 +1,6 @@
 <?php
 
-namespace app\controllers;
+namespace app\controllers\web;
 
 use app\models\CustomerModel;
 use app\models\OrderModel;
@@ -9,15 +9,12 @@ use app\utils\Auth;
 use app\utils\Liste;
 use app\utils\OrderRules;
 use app\utils\Session;
-use flight\Engine;
 
-class OrderController
+class OrderController extends BaseController
 {
     private const PAR_PAGE = 10;
 
     private const LIGNES_VIDES = 3;
-
-    public function __construct(private Engine $app) {}
 
     /** GET /orders */
     public function index(): void
@@ -96,7 +93,7 @@ class OrderController
     /** POST /orders/create */
     public function store(): void
     {
-        if (!$this->checkToken('/orders')) {
+        if (!$this->jetonValide('/orders')) {
             return;
         }
 
@@ -151,7 +148,7 @@ class OrderController
             $this->interdit();
             return;
         }
-        if (!$this->checkToken('/orders/' . (int) $id)) {
+        if (!$this->jetonValide('/orders/' . (int) $id)) {
             return;
         }
 
@@ -182,7 +179,7 @@ class OrderController
             $this->interdit();
             return;
         }
-        if (!$this->checkToken('/orders/' . (int) $id)) {
+        if (!$this->jetonValide('/orders/' . (int) $id)) {
             return;
         }
 
@@ -217,7 +214,7 @@ class OrderController
             $this->interdit();
             return;
         }
-        if (!$this->checkToken('/orders/' . (int) $id)) {
+        if (!$this->jetonValide('/orders/' . (int) $id)) {
             return;
         }
 
@@ -259,7 +256,7 @@ class OrderController
             $this->interdit();
             return;
         }
-        if (!$this->checkToken('/orders/' . (int) $id)) {
+        if (!$this->jetonValide('/orders/' . (int) $id)) {
             return;
         }
 
@@ -283,16 +280,6 @@ class OrderController
         Session::ajouterMessage('succes', 'La commande a été supprimée.');
         $this->app->redirect('/orders');
     }
-
-    // private function appliquer(int $id, string $ancien, string $nouveau): void
-    // {
-    //     if ($this->model()->changeStatus($id, $ancien, $nouveau)) {
-    //         Session::ajouterMessage('succes', 'Nouveau statut : ' . OrderModel::STATUTS[$nouveau] . '.');
-    //     } else {
-    //         Session::ajouterMessage('erreur', 'La commande a changé entre-temps. Vérifiez son statut.');
-    //     }
-    //     $this->app->redirect('/orders/' . $id);
-    // }
 
     private function appliquer(int $id, string $ancien, string $nouveau): void
     {
@@ -408,29 +395,5 @@ class OrderController
         }
 
         return $this->model()->getById((int) $id);
-    }
-
-    private function introuvable(): void
-    {
-        $this->app->response()->status(404);
-        $this->app->render('errors/404');
-    }
-
-    private function interdit(): void
-    {
-        $this->app->response()->status(403);
-        $this->app->render('errors/403');
-    }
-
-    private function checkToken(string $retour): bool
-    {
-        if (Session::consommerJeton($this->app->request()->data['jeton'] ?? null)) {
-            return true;
-        }
-
-        Session::ajouterMessage('erreur', 'Ce formulaire a déjà été envoyé ou a expiré. Vérifiez avant de recommencer.');
-        $this->app->redirect($retour);
-
-        return false;
     }
 }

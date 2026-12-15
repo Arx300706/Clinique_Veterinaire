@@ -1,17 +1,14 @@
 <?php
 
-namespace app\controllers;
+namespace app\controllers\web;
 
 use app\models\TrashModel;
 use app\utils\AuditLogger;
 use app\utils\Session;
-use flight\Engine;
 
 /** Corbeille : gestionnaire et administrateur; suppression définitive réservée à l’administrateur. */
-class TrashController
+class TrashController extends BaseController
 {
-    public function __construct(private Engine $app) {}
-
     /** GET /trash */
     public function index(): void
     {
@@ -62,9 +59,7 @@ class TrashController
             $this->introuvable();
             return;
         }
-        if (!Session::consommerJeton($this->app->request()->data['jeton'] ?? null)) {
-            Session::ajouterMessage('erreur', 'Ce formulaire a déjà été envoyé ou a expiré.');
-            $this->app->redirect('/trash');
+        if (!$this->jetonValide('/trash')) {
             return;
         }
         if ($this->refuser($type, (int) $id)) {
@@ -99,9 +94,7 @@ class TrashController
             $this->introuvable();
             return;
         }
-        if (!Session::consommerJeton($this->app->request()->data['jeton'] ?? null)) {
-            Session::ajouterMessage('erreur', 'Ce formulaire a déjà été envoyé ou a expiré.');
-            $this->app->redirect('/trash');
+        if (!$this->jetonValide('/trash')) {
             return;
         }
 
@@ -153,11 +146,5 @@ class TrashController
         }
 
         return $this->model()->getById($type, (int) $id);
-    }
-
-    private function introuvable(): void
-    {
-        $this->app->response()->status(404);
-        $this->app->render('errors/404');
     }
 }

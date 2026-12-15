@@ -1,6 +1,6 @@
 <?php
 
-namespace app\controllers;
+namespace app\controllers\web;
 
 use app\models\UserModel;
 use app\models\EmailVerificationModel;
@@ -8,16 +8,13 @@ use app\utils\Auth;
 use app\utils\Courriel;
 use app\utils\Session;
 use app\utils\VerificationEmail;
-use flight\Engine;
 
 /**
  * Profil de la personne connectée. L'identifiant vient toujours de la session, jamais de la requête,
  * et seuls les champs lus ici sont pris en compte : un champ « role » envoyé à la main est ignoré.
  */
-class ProfileController
+class ProfileController extends BaseController
 {
-    public function __construct(private Engine $app) {}
-
     /** GET /profile */
     public function show(): void
     {
@@ -27,7 +24,7 @@ class ProfileController
     /** POST /profile : nom et e-mail */
     public function update(): void
     {
-        if (!$this->jetonValide()) {
+        if (!$this->jetonValide('/profile')) {
             return;
         }
 
@@ -93,7 +90,7 @@ class ProfileController
     /** POST /profile/password */
     public function updatePassword(): void
     {
-        if (!$this->jetonValide()) {
+        if (!$this->jetonValide('/profile')) {
             return;
         }
 
@@ -131,18 +128,6 @@ class ProfileController
         $valeur = $this->app->request()->data[$nom] ?? '';
 
         return is_string($valeur) ? $valeur : '';
-    }
-
-    private function jetonValide(): bool
-    {
-        if (Session::consommerJeton($this->app->request()->data['jeton'] ?? null)) {
-            return true;
-        }
-
-        Session::ajouterMessage('erreur', 'Ce formulaire a déjà été envoyé ou a expiré. Recommencez.');
-        $this->app->redirect('/profile');
-
-        return false;
     }
 
     private function render(?array $data = null, array $errors = []): void

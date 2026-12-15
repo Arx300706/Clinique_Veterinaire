@@ -1,18 +1,15 @@
 <?php
 
-namespace app\controllers;
+namespace app\controllers\web;
 
 use app\models\UserModel;
 use app\utils\Auth;
 use app\utils\AuditLogger;
 use app\utils\Session;
 use app\utils\VerificationEmail;
-use flight\Engine;
 
-class AuthController
+class AuthController extends BaseController
 {
-    public function __construct(private Engine $app) {}
-
     /** GET /login */
     public function loginForm(): void
     {
@@ -153,17 +150,6 @@ class AuthController
         $this->app->redirect('/customers');
 
         return true;
-    }
-
-    private function jetonValide(string $retour): bool
-    {
-        if (Session::consommerJeton($this->app->request()->data['jeton'] ?? null)) {
-            return true;
-        }
-        Session::ajouterMessage('erreur', 'Le formulaire a expiré ou a déjà été envoyé. Recommencez.');
-        $this->app->redirect($retour);
-
-        return false;
     }
 
     private function champ(string $nom, bool $nettoyer = true): string

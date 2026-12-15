@@ -1,20 +1,17 @@
 <?php
 
-namespace app\controllers;
+namespace app\controllers\web;
 
 use app\models\ProductModel;
 use app\utils\AuditLogger;
 use app\utils\Liste;
 use app\utils\Session;
-use flight\Engine;
 
-class ProductController
+class ProductController extends BaseController
 {
     private const PAR_PAGE = 10;
 
     private const CHAMPS = ['nom', 'description', 'prix', 'stock', 'id_categorie'];
-
-    public function __construct(private Engine $app) {}
 
     /** GET /products */
     public function index(): void
@@ -82,7 +79,7 @@ class ProductController
     /** POST /products/create */
     public function store(): void
     {
-        if (!$this->checkToken('/products')) {
+        if (!$this->jetonValide('/products')) {
             return;
         }
 
@@ -122,7 +119,7 @@ class ProductController
             $this->introuvable();
             return;
         }
-        if (!$this->checkToken('/products/' . (int) $id)) {
+        if (!$this->jetonValide('/products/' . (int) $id)) {
             return;
         }
 
@@ -165,7 +162,7 @@ class ProductController
             $this->introuvable();
             return;
         }
-        if (!$this->checkToken('/products')) {
+        if (!$this->jetonValide('/products')) {
             return;
         }
 
@@ -202,24 +199,6 @@ class ProductController
         }
 
         return $this->model()->getById((int) $id);
-    }
-
-    private function introuvable(): void
-    {
-        $this->app->response()->status(404);
-        $this->app->render('errors/404');
-    }
-
-    private function checkToken(string $retour): bool
-    {
-        if (Session::consommerJeton($this->app->request()->data['jeton'] ?? null)) {
-            return true;
-        }
-
-        Session::ajouterMessage('erreur', 'Ce formulaire a déjà été envoyé ou a expiré. Vérifiez la liste avant de recommencer.');
-        $this->app->redirect($retour);
-
-        return false;
     }
 
     /** @return array<string, string> */

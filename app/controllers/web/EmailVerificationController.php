@@ -1,19 +1,16 @@
 <?php
 declare(strict_types=1);
 
-namespace app\controllers;
+namespace app\controllers\web;
 
 use app\models\EmailVerificationModel;
 use app\utils\Auth;
 use app\utils\Session;
 use app\utils\VerificationEmail;
-use flight\Engine;
 
 /** Vérification de l'adresse e-mail (niveau 3, étape 2). */
-class EmailVerificationController
+class EmailVerificationController extends BaseController
 {
-    public function __construct(private Engine $app) {}
-
     /** GET /verify-email : état du compte et bouton de renvoi */
     public function notice(): void
     {
@@ -86,16 +83,5 @@ class EmailVerificationController
             $reussi ? 'Votre adresse e-mail est vérifiée.' : 'Ce lien n’est plus valable ou cette adresse n’est plus disponible.'
         );
         $this->app->redirect(Auth::utilisateur($this->app->db()) === null ? '/login' : '/profile');
-    }
-
-    private function jetonValide(string $retour): bool
-    {
-        if (Session::consommerJeton($this->app->request()->data['jeton'] ?? null)) {
-            return true;
-        }
-        Session::ajouterMessage('erreur', 'Le formulaire a expiré ou a déjà été envoyé. Recommencez.');
-        $this->app->redirect($retour);
-
-        return false;
     }
 }

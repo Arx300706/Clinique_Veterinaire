@@ -1,21 +1,18 @@
 <?php
 declare(strict_types=1);
 
-namespace app\controllers;
+namespace app\controllers\web;
 
 use app\models\DashboardModel;
 use app\utils\Liste;
-use flight\Engine;
 use DateInterval;
 use DatePeriod;
 use DateTimeImmutable;
 
 /** Tableau de bord réservé au gestionnaire et à l'administrateur (voir routes.php). */
-class DashboardController
+class DashboardController extends BaseController
 {
     private const PERIODE_MAX_JOURS = 366;
-
-    public function __construct(private Engine $app) {}
 
     /** GET /dashboard */
     public function index(): void

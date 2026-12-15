@@ -1,20 +1,17 @@
 <?php
 declare(strict_types=1);
 
-namespace app\controllers;
+namespace app\controllers\web;
 
 use app\models\AuditLogModel;
 use app\models\UserModel;
 use app\utils\Auth;
 use app\utils\Session;
-use flight\Engine;
 
 /** Gestion minimale des rôles, réservée à l'administrateur. */
-class AdminUserController
+class AdminUserController extends BaseController
 {
     private const ROLES = ['utilisateur', 'gestionnaire', 'administrateur'];
-
-    public function __construct(private Engine $app) {}
 
     public function index(): void
     {
@@ -97,11 +94,5 @@ class AdminUserController
 
         Session::ajouterMessage('succes', 'Le rôle du compte a été modifié et journalisé.');
         $this->app->redirect('/admin/users');
-    }
-
-    private function introuvable(): void
-    {
-        $this->app->response()->status(404);
-        $this->app->render('errors/404');
     }
 }

@@ -23,15 +23,8 @@ class CommandeControllerV1
 	/** GET /api/v1/commandes/@id */
 	public function lire(string $id): void
 	{
-        // TODO : trouver la commande, répondre 200 avec l'objet
-        //        ou 404 si elle n'existe pas (voir partie 3)
+		$commande = ctype_digit($id) ? $this->model()->getById((int) $id) : null;
 
-		if (!ctype_digit($id) || (int) $id < 1) {
-			$this->app->json(['erreur' => 'Commande introuvable'], 404);
-			return;
-		}
-
-		$commande = $this->model()->getById((int) $id);
 		if ($commande === null) {
 			$this->app->json(['erreur' => 'Commande introuvable'], 404);
 			return;
