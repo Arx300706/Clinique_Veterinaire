@@ -1,3 +1,3 @@
 <footer>
-	<p>Clinique Vétérinaire — projet ITUniversity, 2026</p>
+	<p><?= \app\utils\Lang::e('footer.texte') ?></p>
 </footer>

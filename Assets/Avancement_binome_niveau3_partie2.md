@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 15/12/26 |
 | 2 | Alertes du tableau de bord | Terminé | 15/12/26 |
-| 3 | Préférences de l'utilisateur | À faire | … |
+| 3 | Préférences de l'utilisateur | Terminé | 15/12/26 |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
@@ -113,15 +113,23 @@ La condition de commande en retard est écrite de la même façon, dans la base 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 15/12/26 | … |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 15/12/26 | … |
+| Activation et désactivation des notifications | [x] | 15/12/26 | … |
+| Préférences enregistrées côté serveur | [x] | 15/12/26 | … |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 15/12/26 | … |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Un fichier de langue par langue dans `app/lang/` (`fr.php` et `en.php`), chacun renvoyant un tableau « clé => texte », et une petite classe `Lang` (`app/utils/Lang.php`) : `Lang::t('menu.accueil')` donne le texte dans la langue de la personne connectée, avec des paramètres du type `{n}` pour les nombres et les noms. Les pages n'écrivent plus le texte à la main : elles appellent une clé.
+
+Pourquoi des fichiers PHP plutôt qu'un tableau dans la base ou du texte écrit dans les vues : ajouter une langue revient à ajouter un fichier, sans toucher aux pages ; le texte reste hors de la base (rien à migrer, pas de requête en plus) ; une clé absente d'une langue retombe sur le français, puis sur la clé elle-même, donc une traduction oubliée n'efface jamais un texte. Les noms de fichier viennent d'une liste fixe dans le code (`Lang::LANGUES`), jamais d'une saisie.
+
+Préférences : table `user_preferences` (une ligne par compte, clé étrangère vers `users`, `ON DELETE CASCADE`, contraintes `CHECK` sur la langue et les notifications). Sans ligne, les valeurs par défaut s'appliquent (français, notifications activées) : les comptes existants n'ont donc rien à migrer. Les préférences sont lues dans la même requête que le compte (`LEFT JOIN`), donc sans requête en plus par page, et elles suivent le compte, pas le navigateur.
+
+Les notifications : un e-mail (simulé, `app/log/mails.log`) est envoyé à l'auteur d'une commande quand quelqu'un d'autre en change le statut, dans la langue de l'auteur, seulement si les notifications sont activées et si son adresse est vérifiée. Les e-mails de sécurité (vérification de l'adresse, mot de passe oublié) sont toujours envoyés, quel que soit ce réglage.
+
+**Limites connues :** seuls le menu, le pied de page, les libellés des messages, la page de profil et le tableau de bord sont traduits ; les autres pages (clients, produits, commandes, formulaires, messages de validation) restent en français. Un visiteur non connecté voit le français, puisque la langue est liée au compte. Contrôlé le 15/12/26 par l'IA sur une copie : mise à jour d'une base existante par script, passage à l'anglais, même langue depuis un second navigateur après déconnexion, langues inventées ou tableaux refusés sans rien modifier, jeton obligatoire, rôle non modifiable par ce formulaire, contrainte de la base, tableau de bord en anglais, e-mail de notification en anglais et en français, aucune notification si elles sont désactivées, si l'adresse n'est pas vérifiée ou si l'acteur est l'auteur.
 
 ---
 
@@ -188,6 +196,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | Niveau 3, partie 2, étape 1 | Claude Code | Vérifier la corbeille existante, ajouter la règle de restauration d'une commande et remplir le suivi | Tests lancés par l'IA sur une copie à base recréée (accès par rôle, restauration, règle des données liées, jetons, suppression définitive, journal) | Aucune par le binôme à ce stade : à rejouer par les deux membres |
 | Niveau 3, partie 2, étape 2 | Claude Code | Réaliser les alertes de stock bas et de commandes en retard, avec liens vers les listes filtrées, et remplir le suivi | Tests lancés par l'IA sur une copie à base recréée (seuils, statuts, corbeille, droits, paramètres invalides, cohérence avec les listes) et rendu vérifié dans Chrome | Aucune par le binôme à ce stade : à rejouer par les deux membres |
+| Niveau 3, partie 2, étape 3 | Claude Code | Réaliser les préférences (table, langue en deux langues, notifications) et remplir le suivi | Tests lancés par l'IA sur une copie à base migrée (valeurs piégées, persistance entre navigateurs, notifications, contraintes) et rendu vérifié dans Chrome | Aucune par le binôme à ce stade : à rejouer par les deux membres |
 | … | … | … | … | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**

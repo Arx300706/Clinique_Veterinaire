@@ -6,6 +6,7 @@ namespace app\controllers;
 use app\models\DashboardModel;
 use app\models\OrderModel;
 use app\models\ProductModel;
+use app\utils\Lang;
 use app\utils\Liste;
 use flight\Engine;
 use DateInterval;
@@ -34,7 +35,7 @@ class DashboardController
 
         $datesInvalides = ($duSaisi !== '' && $duValide === '') || ($auSaisi !== '' && $auValide === '');
         if ($datesInvalides) {
-            $erreur = 'Les dates doivent être valides et au format AAAA-MM-JJ. La période par défaut est affichée.';
+            $erreur = Lang::t('dash.erreur_dates');
         }
 
         $du = !$datesInvalides && $duValide !== '' ? $duValide : $debutMois;
@@ -46,7 +47,7 @@ class DashboardController
         if ($debut > $fin || $nbJours > self::PERIODE_MAX_JOURS) {
             $du = $debutMois;
             $au = $aujourdhui;
-            $erreur = 'Choisissez une période valide de 366 jours maximum. La période du mois en cours est affichée.';
+            $erreur = Lang::t('dash.erreur_periode');
         }
 
         $model = new DashboardModel($this->app->db());

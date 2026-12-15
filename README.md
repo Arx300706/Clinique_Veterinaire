@@ -59,7 +59,7 @@ Par défaut, les erreurs affichent un message simple (le détail va dans `app/lo
 | Tableau de bord | indicateurs, période, graphique, alertes (stock de 15 unités ou moins, commandes non payées depuis plus de 7 jours) | gestionnaire |
 | Suppression | logique, avec confirmation | gestionnaire |
 | Corbeille | consultation et restauration (gestionnaire) ; suppression définitive (administrateur) | gestionnaire / administrateur selon l’action |
-| Mon profil | nom, e-mail, mot de passe | utilisateur |
+| Mon profil | nom, e-mail, mot de passe, préférences (langue français ou anglais, notifications par e-mail) | utilisateur |
 | Mot de passe oublié | lien à usage unique, valable 30 minutes (envoi simulé : `app/log/mails.log`) | visiteur |
 | Vérification de l'e-mail | lien à usage unique, valable 24 heures (même fichier) ; données de la clinique bloquées tant que l'adresse n'est pas vérifiée | — |
 | Journal d'audit | connexions, suppressions, restaurations et changements de rôle ; consultation réservée à l'administrateur (`/admin/journal`) | administrateur |
@@ -78,6 +78,12 @@ Pour garder vos données lors du passage à la vérification de l'e-mail, lancez
 
 ```bash
 php -r '(new PDO("sqlite:database/clinique.sqlite"))->exec(file_get_contents("database/migration_verification_email.sql"));'
+```
+
+Pour ajouter les préférences (langue, notifications) sans effacer les données :
+
+```bash
+php -r '(new PDO("sqlite:database/clinique.sqlite"))->exec(file_get_contents("database/migration_preferences.sql"));'
 ```
 
 Si une ancienne base ne contient pas encore les tables de réinitialisation du mot de passe, les créer sans effacer les données :

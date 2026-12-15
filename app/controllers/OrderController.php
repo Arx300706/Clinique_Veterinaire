@@ -4,8 +4,11 @@ namespace app\controllers;
 
 use app\models\CustomerModel;
 use app\models\OrderModel;
+use app\models\UserModel;
 use app\utils\AuditLogger;
 use app\utils\Auth;
+use app\utils\Courriel;
+use app\utils\Lang;
 use app\utils\Liste;
 use app\utils\OrderRules;
 use app\utils\Session;
@@ -312,6 +315,7 @@ class OrderController
                 'succes',
                 'Nouveau statut : ' . OrderModel::STATUTS[$nouveau] . '.'
             );
+            $this->prevenirAuteur($id, $nouveau, $utilisateur);
         } else {
             Session::ajouterMessage(
                 'erreur',
@@ -320,6 +324,33 @@ class OrderController
         }
 
         $this->app->redirect('/orders/' . $id);
+    }
+
+    /**
+     * E-mail (simulé) à l'auteur de la commande, dans sa langue, s'il a activé les notifications,
+     * si son adresse est vérifiée et si ce n'est pas lui qui a fait le changement.
+     */
+    private function prevenirAuteur(int $idCommande, string $nouveauStatut, array $acteur): void
+    {
+        $commande = $this->model()->getById($idCommande);
+        if ($commande === null || (int) $commande['id_user'] === (int) $acteur['id_user']) {
+            return;
+        }
+        $auteur = (new UserModel($this->app->db()))->findById((int) $commande['id_user']);
+        if ($auteur === null || (int) $auteur['notifications'] !== 1 || $auteur['email_verified_at'] === null) {
+            return;
+        }
+
+        $langue = $auteur['langue'];
+        Courriel::envoyer(
+            $auteur['email'],
+            Lang::t('mail.statut.sujet', ['n' => $idCommande], $langue),
+            Lang::t('mail.statut.corps', [
+                'n' => $idCommande,
+                'acteur' => $acteur['nom'],
+                'statut' => Lang::t('statut.' . $nouveauStatut, [], $langue),
+            ], $langue)
+        );
     }
 
     /**

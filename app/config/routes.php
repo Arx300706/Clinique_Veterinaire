@@ -55,6 +55,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/profile', [ ProfileController::class, 'show' ]);
 		$router->post('/profile', [ ProfileController::class, 'update' ]);
 		$router->post('/profile/password', [ ProfileController::class, 'updatePassword' ]);
+		$router->post('/profile/preferences', [ ProfileController::class, 'updatePreferences' ]);
 		$router->get('/dashboard', [ DashboardController::class, 'index' ])
 			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
 

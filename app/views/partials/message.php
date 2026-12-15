@@ -7,6 +7,6 @@ $flash = is_array($message ?? null) ? $message : \app\utils\Session::lireMessage
 ?>
 <?php if ($flash !== null): ?>
 	<p class="flash" role="<?= $flash['type'] === 'erreur' ? 'alert' : 'status' ?>">
-		<strong><?= $flash['type'] === 'erreur' ? 'Erreur' : 'Succès' ?> :</strong> <?= htmlspecialchars($flash['texte'], ENT_QUOTES, 'UTF-8') ?>
+		<strong><?= \app\utils\Lang::e($flash['type'] === 'erreur' ? 'flash.erreur' : 'flash.succes') ?> :</strong> <?= htmlspecialchars($flash['texte'], ENT_QUOTES, 'UTF-8') ?>
 	</p>
 <?php endif; ?>
