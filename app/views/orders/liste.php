@@ -36,10 +36,16 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 			<label>Au
 				<input type="date" name="au" value="<?= $escape($params['au']) ?>">
 			</label>
+			<?php if ($params['retard'] === '1'): ?><input type="hidden" name="retard" value="1"><?php endif; ?>
 			<input type="hidden" name="tri" value="<?= $escape($params['tri']) ?>">
 			<input type="hidden" name="ordre" value="<?= $escape($params['ordre']) ?>">
 			<button type="submit">Rechercher</button>
 		</form>
+
+		<?php if ($params['retard'] === '1'): ?>
+			<p class="filtre-actif">Filtre actif : commandes en retard (en cours ou validées depuis plus de <?= (int) OrderModel::JOURS_RETARD ?> jours).
+				<a href="<?= $escape(Liste::url('/orders', $params, ['retard' => '', 'page' => ''])) ?>">Retirer ce filtre</a></p>
+		<?php endif; ?>
 
 		<div id="resultats" aria-live="polite">
 		<p><?= (int) $total ?> commande(s), montant total : <strong><?= $prix($montant) ?></strong></p>

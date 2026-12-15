@@ -56,7 +56,7 @@ Par défaut, les erreurs affichent un message simple (le détail va dans `app/lo
 | Clients | liste avec tri et recherche, fiche, création, modification | utilisateur |
 | Produits et soins | liste avec tri, recherche et catégorie | lecture : utilisateur ; écriture : gestionnaire |
 | Commandes | plusieurs lignes, total, statuts, filtres par statut et date | utilisateur (modification de ses propres brouillons) |
-| Tableau de bord | indicateurs, période, graphique | gestionnaire |
+| Tableau de bord | indicateurs, période, graphique, alertes (stock de 15 unités ou moins, commandes non payées depuis plus de 7 jours) | gestionnaire |
 | Suppression | logique, avec confirmation | gestionnaire |
 | Corbeille | consultation et restauration (gestionnaire) ; suppression définitive (administrateur) | gestionnaire / administrateur selon l’action |
 | Mon profil | nom, e-mail, mot de passe | utilisateur |

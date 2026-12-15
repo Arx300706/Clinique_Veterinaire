@@ -26,9 +26,10 @@ class OrderController
         $query = $this->app->request()->query;
 
         $filtres = [];
-        foreach (['q', 'statut', 'du', 'au'] as $nom) {
+        foreach (['q', 'statut', 'du', 'au', 'retard'] as $nom) {
             $filtres[$nom] = Liste::texte($query, $nom);
         }
+        $filtres['retard'] = $filtres['retard'] === '1' ? '1' : '';
         // Une valeur inconnue est ignorée plutôt que de vider la liste sans explication
         $filtres['du'] = Liste::date($filtres['du']);
         $filtres['au'] = Liste::date($filtres['au']);

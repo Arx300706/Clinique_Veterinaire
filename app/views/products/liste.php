@@ -30,10 +30,16 @@ $prix = static fn ($v): string => number_format((float) $v, 0, ',', ' ') . ' Ar'
 					<?php endforeach; ?>
 				</select>
 			</label>
+			<?php if ($params['stock_bas'] === '1'): ?><input type="hidden" name="stock_bas" value="1"><?php endif; ?>
 			<input type="hidden" name="tri" value="<?= $escape($params['tri']) ?>">
 			<input type="hidden" name="ordre" value="<?= $escape($params['ordre']) ?>">
 			<button type="submit">Rechercher</button>
 		</form>
+
+		<?php if ($params['stock_bas'] === '1'): ?>
+			<p class="filtre-actif">Filtre actif : produits en stock bas (<?= (int) \app\models\ProductModel::SEUIL_STOCK_BAS ?> unités ou moins).
+				<a href="<?= $escape(Liste::url('/products', $params, ['stock_bas' => '', 'page' => ''])) ?>">Retirer ce filtre</a></p>
+		<?php endif; ?>
 
 		<div id="resultats" aria-live="polite">
 		<p><?= (int) $total ?> produit(s)</p>

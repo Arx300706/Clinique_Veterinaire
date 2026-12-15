@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 15/12/26 |
-| 2 | Alertes du tableau de bord | À faire | … |
+| 2 | Alertes du tableau de bord | Terminé | 15/12/26 |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
@@ -73,22 +73,39 @@ Non. Une suppression définitive est irréversible : la faire seul, sans que per
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 15/12/26 | … |
+| Alerte de commandes en retard | [x] | 15/12/26 | … |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 15/12/26 | … |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 15/12/26 | … |
+| Calcul des alertes réalisé côté base de données | [x] | 15/12/26 | … |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : valeur fixe de 15 unités, inclus (`ProductModel::SEUIL_STOCK_BAS`). Un produit est en alerte à 15 unités ou moins, y compris à 0. Les actes (consultation, détartrage) n'ont pas de stock (`NULL`) et ne sont jamais comptés, tout comme les produits dans la corbeille. Une valeur unique évite d'ajouter une colonne, une migration et un champ de formulaire ; elle est facile à changer à un seul endroit. Limite connue : un seuil par produit serait plus fin, car 15 flacons de vaccin et 15 sacs de croquettes ne se consomment pas au même rythme.
+- Critère d'une commande en retard : une commande non supprimée, au statut « en cours » ou « validée » (donc ni payée ni annulée), dont la date de création date de plus de 7 jours (`OrderModel::JOURS_RETARD`). Une commande payée ou annulée est terminée et ne peut pas être « en retard ». Les 7 jours sont un choix du binôme, à confirmer avec le contexte de la clinique. Les dates sont en UTC (point déjà connu de la partie 1) : l'écart de 3 heures avec Madagascar peut décaler l'alerte au plus de quelques heures.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+-- Nombre de produits en alerte (le nombre affiché sur le tableau de bord)
+SELECT COUNT(*) FROM products p
+WHERE p.deleted_at IS NULL
+  AND p.stock IS NOT NULL AND p.stock <= 15;
+
+-- Les cinq produits les plus bas, affichés dans l'alerte
+SELECT p.id_product, p.nom, p.prix, p.stock, c.nom AS categorie
+FROM products p JOIN categories c ON c.id_category = p.id_categorie
+WHERE p.deleted_at IS NULL
+  AND p.stock IS NOT NULL AND p.stock <= 15
+ORDER BY p.stock ASC, p.id_product ASC
+LIMIT 5;
 ```
+
+La condition de commande en retard est écrite de la même façon, dans la base : `o.statut IN ('en_cours', 'validee') AND o.date < datetime('now', '-7 days')`.
+
+**Cohérence entre l'alerte et la liste :** le tableau de bord et les listes (`/products?stock_bas=1`, `/orders?retard=1`) utilisent les mêmes conditions SQL, écrites une seule fois dans `ProductModel` et `OrderModel`. Le nombre de l'alerte et le nombre de lignes de la liste ne peuvent donc pas différer.
+
+**Contrôle du 15/12/26** (lancé par l'IA sur une copie à base recréée) : seuil testé à 15 (alerte), 16 (pas d'alerte), 0 (alerte), stock vide (pas d'alerte) et produit supprimé (pas d'alerte) ; commande en retard testée selon le statut (payée, annulée : non), l'ancienneté (6 jours : non, 8 jours : oui) et la corbeille (non) ; message « Aucune alerte » quand rien ne se déclenche ; tableau de bord refusé à un simple utilisateur (`403`) ; paramètres d'adresse inventés (`stock_bas=abc`, tableaux, injection SQL, page 999) sans erreur. Contrastes calculés : texte sur fond d'alerte 12,9:1 et lien sur fond d'alerte 5,3:1 (minimum de 4,5:1 pour du texte, WCAG 2.1, critère 1.4.3).
 
 ---
 
@@ -170,6 +187,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | Niveau 3, partie 2, étape 1 | Claude Code | Vérifier la corbeille existante, ajouter la règle de restauration d'une commande et remplir le suivi | Tests lancés par l'IA sur une copie à base recréée (accès par rôle, restauration, règle des données liées, jetons, suppression définitive, journal) | Aucune par le binôme à ce stade : à rejouer par les deux membres |
+| Niveau 3, partie 2, étape 2 | Claude Code | Réaliser les alertes de stock bas et de commandes en retard, avec liens vers les listes filtrées, et remplir le suivi | Tests lancés par l'IA sur une copie à base recréée (seuils, statuts, corbeille, droits, paramètres invalides, cohérence avec les listes) et rendu vérifié dans Chrome | Aucune par le binôme à ce stade : à rejouer par les deux membres |
 | … | … | … | … | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**

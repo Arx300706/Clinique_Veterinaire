@@ -23,9 +23,10 @@ class ProductController
         $query = $this->app->request()->query;
 
         $filtres = [];
-        foreach (['q', 'categorie'] as $nom) {
+        foreach (['q', 'categorie', 'stock_bas'] as $nom) {
             $filtres[$nom] = Liste::texte($query, $nom);
         }
+        $filtres['stock_bas'] = $filtres['stock_bas'] === '1' ? '1' : '';
         $categories = $model->getCategories();
         if (!in_array($filtres['categorie'], array_map('strval', array_column($categories, 'id_category')), true)) {
             $filtres['categorie'] = '';
