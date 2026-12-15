@@ -56,13 +56,42 @@ Par défaut, les erreurs affichent un message simple (le détail va dans `app/lo
 | Clients | liste avec tri et recherche, fiche, création, modification | utilisateur |
 | Produits et soins | liste avec tri, recherche et catégorie | lecture : utilisateur ; écriture : gestionnaire |
 | Commandes | plusieurs lignes, total, statuts, filtres par statut et date | utilisateur (modification de ses propres brouillons) |
-| Tableau de bord | indicateurs, période, graphique | gestionnaire |
+| Tableau de bord | indicateurs, période, graphique, alertes (stock de 15 unités ou moins, commandes non payées depuis plus de 7 jours) | gestionnaire |
 | Suppression | logique, avec confirmation | gestionnaire |
-| Corbeille | suppression définitive | administrateur |
-| Mon profil | nom, e-mail, mot de passe | utilisateur |
+| Corbeille | consultation et restauration (gestionnaire) ; suppression définitive (administrateur) | gestionnaire / administrateur selon l’action |
+| Perte de connexion | message clair, saisie conservée, bouton « Réessayer », bandeau hors ligne ; un nouvel essai ne crée pas de doublon (jeton de formulaire à usage unique) | tous |
+| Mon profil | nom, e-mail, mot de passe, préférences (langue français ou anglais, notifications par e-mail) | utilisateur |
 | Mot de passe oublié | lien à usage unique, valable 30 minutes (envoi simulé : `app/log/mails.log`) | visiteur |
+| Vérification de l'e-mail | lien à usage unique, valable 24 heures (même fichier) ; données de la clinique bloquées tant que l'adresse n'est pas vérifiée | — |
+| Journal d'audit | connexions, suppressions, restaurations et changements de rôle ; consultation réservée à l'administrateur (`/admin/journal`) | administrateur |
+| Gestion des rôles | consultation des comptes et modification des rôles, réservées à l'administrateur (`/admin/users`) | administrateur |
 
-**Après un `git pull`** : si `database/schema.sql` a changé, relancez `php database/init.php`.
+**Après un `git pull`** : `php database/init.php` recrée la base et efface ses données. Pour une ancienne base qui n'a pas encore les colonnes `products.stock`, `orders.total` et `orders.deleted_at`, sauvegardez-la puis exécutez une seule fois la migration non destructive :
+
+```bash
+cp database/clinique.sqlite database/clinique-avant-corbeille.sqlite
+php -r '(new PDO("sqlite:database/clinique.sqlite", null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]))->exec(file_get_contents("database/migration_niveau2_stock_total_corbeille.sql"));'
+```
+
+Les stocks existants sont inconnus et restent `NULL`; les totaux des commandes sont recalculés depuis leurs lignes. Pour une installation neuve, `php database/init.php` crée le schéma courant.
+
+Pour garder vos données lors du passage à la vérification de l'e-mail, lancez plutôt une seule fois :
+
+```bash
+php -r '(new PDO("sqlite:database/clinique.sqlite"))->exec(file_get_contents("database/migration_verification_email.sql"));'
+```
+
+Pour ajouter les préférences (langue, notifications) sans effacer les données :
+
+```bash
+php -r '(new PDO("sqlite:database/clinique.sqlite"))->exec(file_get_contents("database/migration_preferences.sql"));'
+```
+
+Si une ancienne base ne contient pas encore les tables de réinitialisation du mot de passe, les créer sans effacer les données :
+
+```bash
+php -r '(new PDO("sqlite:database/clinique.sqlite"))->exec(file_get_contents("database/migration_password_reset_tables.sql"));'
+```
 
 ## Comptes de démonstration
 

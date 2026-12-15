@@ -140,13 +140,15 @@ class CustomerModel
     }
 
     /** Suppression logique : la ligne reste, les commandes du client aussi. */
-    public function softDelete(int $id): void
+    public function softDelete(int $id): bool
     {
         $stmt = $this->db->prepare(
             'UPDATE customers SET deleted_at = CURRENT_TIMESTAMP
              WHERE id_customer = :id AND deleted_at IS NULL'
         );
         $stmt->execute(['id' => $id]);
+
+        return $stmt->rowCount() === 1;
     }
 
     /** E-mail et adresse vides sont enregistrés comme NULL. */

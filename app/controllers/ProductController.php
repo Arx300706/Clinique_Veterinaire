@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\ProductModel;
+use app\utils\AuditLogger;
 use app\utils\Liste;
 use app\utils\Session;
 use flight\Engine;
@@ -22,9 +23,10 @@ class ProductController
         $query = $this->app->request()->query;
 
         $filtres = [];
-        foreach (['q', 'categorie'] as $nom) {
+        foreach (['q', 'categorie', 'stock_bas'] as $nom) {
             $filtres[$nom] = Liste::texte($query, $nom);
         }
+        $filtres['stock_bas'] = $filtres['stock_bas'] === '1' ? '1' : '';
         $categories = $model->getCategories();
         if (!in_array($filtres['categorie'], array_map('strval', array_column($categories, 'id_category')), true)) {
             $filtres['categorie'] = '';
@@ -168,7 +170,23 @@ class ProductController
             return;
         }
 
-        $this->model()->softDelete((int) $id);
+        $db = $this->app->db();
+        $db->beginTransaction();
+        try {
+            if (!$this->model()->softDelete((int) $id)) {
+                $db->rollBack();
+                $this->app->response()->status(404);
+                $this->app->render('errors/404');
+                return;
+            }
+            AuditLogger::enregistrer($this->app, 'product.soft_delete', 'product', (int) $id);
+            $db->commit();
+        } catch (\Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
         Session::ajouterMessage('succes', 'Le produit a été supprimé.');
         $this->app->redirect('/products');
     }

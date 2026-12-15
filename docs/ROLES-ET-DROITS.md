@@ -32,6 +32,8 @@ Conséquence : l'administrateur peut aussi tout faire côté activité, ce qui �
 | Voir et modifier son profil | ❌ | ✅ | ✅ | ✅ |
 | Changer son mot de passe | ❌ | 🔸 | 🔸 | 🔸 |
 
+Tant que son adresse e-mail n'est pas vérifiée, un compte connecté n'accède qu'à son profil, au renvoi du lien et à la déconnexion, quel que soit son rôle.
+
 Notes : changer le mot de passe ou l'e-mail exige de saisir le mot de passe actuel. Un utilisateur connecté qui ouvre `/login` ou `/register` est redirigé vers le tableau de bord ou la liste des clients.
 
 ### 2.2 Clients (propriétaires)
@@ -65,6 +67,8 @@ La suppression normale (gestionnaire) remplit `deleted_at`. La suppression défi
 | Produit | lignes de commande | **bloquée** tant qu'il figure dans une ligne |
 | Commande (brouillon ou annulée seulement) | ses lignes | **cascade** : les lignes partent avec elle |
 
+Restauration (gestionnaire ou administrateur) : supprimer un client ou un produit ne supprime pas ses commandes ni leurs lignes, donc restaurer un client ou un produit ne restaure rien d'autre. Une commande ne peut être restaurée que si son client n'est pas dans la corbeille : il faut restaurer le client d'abord.
+
 ### 2.4 Commandes (consultations / factures)
 
 | Page / action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
@@ -85,8 +89,8 @@ Condition 🔸 : l'utilisateur ne modifie que **les commandes qu'il a créées**
 |---|:-:|:-:|:-:|:-:|
 | Tableau de bord (indicateurs et graphique) | ❌ | ❌ | ✅ | ✅ |
 | Historique des modifications d'une fiche (niveau 3) | ❌ | ❌ | ✅ | ✅ |
-| Corbeille : voir et supprimer définitivement | ❌ | ❌ | ❌ | ✅ |
-| Corbeille : restaurer (niveau 3) | ❌ | ❌ | ✅ | ✅ |
+| Corbeille : voir et restaurer | ❌ | ❌ | ✅ | ✅ |
+| Corbeille : supprimer définitivement | ❌ | ❌ | ❌ | ✅ |
 | Journal des actions, `AuditLog` (niveau 3) | ❌ | ❌ | ❌ | ✅ |
 
 ### 2.6 Administration des comptes
@@ -115,7 +119,7 @@ Principe : on **masque** ce qui est interdit (confort), mais le serveur **vérif
 | Commandes | — | ✅ | ✅ | ✅ |
 | Produits | — | ✅ (lecture) | ✅ | ✅ |
 | Catégories | — | — | ✅ | ✅ |
-| Corbeille | — | — | — | ✅ |
+| Corbeille | — | — | ✅ (restaurer) | ✅ (restaurer et supprimer définitivement) |
 | Utilisateurs (comptes) | — | — | — | ✅ |
 | Journal des actions | — | — | — | ✅ |
 | Mon profil | — | ✅ | ✅ | ✅ |
@@ -154,9 +158,12 @@ Mise en œuvre prévue (FlightPHP) :
 | `/orders/@id/edit` | GET, POST | Utilisateur (+ condition 🔸) |
 | `/orders/@id/cancel`, `/orders/@id/delete` | POST | Gestionnaire |
 | `/dashboard` | GET | Gestionnaire |
-| `/trash/*` | GET, POST | Administrateur |
-| `/users/*` | GET, POST | Administrateur |
-| `/audit` | GET | Administrateur |
+| `/trash` | GET | Gestionnaire |
+| `/trash/@type/@id/restore` | POST | Gestionnaire |
+| `/trash/@type/@id/delete` | GET, POST | Administrateur |
+| `/admin/journal` | GET | Administrateur |
+| `/admin/users` | GET | Administrateur |
+| `/admin/users/@id/role` | POST | Administrateur |
 
 Les suppressions passent en **POST** (jamais en GET) avec jeton CSRF, pour qu'un simple lien ne puisse pas supprimer une donnée.
 
@@ -176,5 +183,5 @@ Les suppressions passent en **POST** (jamais en GET) avec jeton CSRF, pour qu'un
 
 **Conséquence pour la démonstration.** Le scénario du cahier des charges demande de « tenter une action interdite », puis de supprimer et de consulter le tableau de bord. Il faut donc deux comptes de démonstration :
 1. S'inscrire (compte `utilisateur`), créer un client et une commande, filtrer une liste.
-2. Avec ce compte, tenter une action interdite (ouvrir `/users` ou supprimer un client) : page 403.
+2. Avec ce compte, tenter une action interdite (ouvrir `/admin/users` ou supprimer un client) : page 403.
 3. Se reconnecter en gestionnaire : supprimer avec confirmation, consulter le tableau de bord.

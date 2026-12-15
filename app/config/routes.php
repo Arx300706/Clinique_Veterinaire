@@ -1,8 +1,11 @@
 <?php
 
+use app\controllers\AdminUserController;
+use app\controllers\AuditController;
 use app\controllers\AuthController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
+use app\controllers\EmailVerificationController;
 use app\controllers\OrderController;
 use app\controllers\PasswordResetController;
 use app\controllers\ProductController;
@@ -37,14 +40,22 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/reset-password', [ PasswordResetController::class, 'resetForm' ]);
 	$router->post('/reset-password', [ PasswordResetController::class, 'reset' ]);
 
+	// Le lien reçu par e-mail doit fonctionner même sans être connecté
+	$router->get('/verify-email/confirm', [ EmailVerificationController::class, 'confirmForm' ]);
+	$router->post('/verify-email/confirm', [ EmailVerificationController::class, 'confirm' ]);
+
 	// Pages réservées aux personnes connectées (utilisateur et plus)
 	$router->group('', function (Router $router) use ($app) {
 		$router->post('/logout', [ AuthController::class, 'logout' ]);
+
+		$router->get('/verify-email', [ EmailVerificationController::class, 'notice' ]);
+		$router->post('/verify-email/resend', [ EmailVerificationController::class, 'resend' ]);
 
 		// Profil : chacun ne modifie que le sien (identifiant pris dans la session)
 		$router->get('/profile', [ ProfileController::class, 'show' ]);
 		$router->post('/profile', [ ProfileController::class, 'update' ]);
 		$router->post('/profile/password', [ ProfileController::class, 'updatePassword' ]);
+		$router->post('/profile/preferences', [ ProfileController::class, 'updatePreferences' ]);
 		$router->get('/dashboard', [ DashboardController::class, 'index' ])
 			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
 
@@ -98,10 +109,18 @@ $router->group('', function (Router $router) use ($app) {
 		$router->post('/orders/@id/delete', [ OrderController::class, 'delete' ])
 			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
 		$router->get('/trash', [ TrashController::class, 'index' ])
-			->addMiddleware(new RoleMiddleware($app, 'administrateur'));
+			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
+		$router->post('/trash/@type/@id/restore', [ TrashController::class, 'restore' ])
+			->addMiddleware(new RoleMiddleware($app, 'gestionnaire'));
 		$router->get('/trash/@type/@id/delete', [ TrashController::class, 'confirm' ])
 			->addMiddleware(new RoleMiddleware($app, 'administrateur'));
 		$router->post('/trash/@type/@id/delete', [ TrashController::class, 'destroy' ])
+			->addMiddleware(new RoleMiddleware($app, 'administrateur'));
+		$router->get('/admin/journal', [ AuditController::class, 'index' ])
+			->addMiddleware(new RoleMiddleware($app, 'administrateur'));
+		$router->get('/admin/users', [ AdminUserController::class, 'index' ])
+			->addMiddleware(new RoleMiddleware($app, 'administrateur'));
+		$router->post('/admin/users/@id/role', [ AdminUserController::class, 'updateRole' ])
 			->addMiddleware(new RoleMiddleware($app, 'administrateur'));
 	}, [ AuthMiddleware::class ]);
 

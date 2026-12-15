@@ -15,9 +15,9 @@ class DashboardModel
     {
         $stmt = $this->db->prepare(
             "SELECT COUNT(*) AS commandes,
-                    SUM(CASE WHEN statut = 'delivered' THEN 1 ELSE 0 END) AS commandes_livrees,
-                    COALESCE(SUM(CASE WHEN statut = 'delivered' THEN total ELSE 0 END), 0) AS chiffre_affaires,
-                    SUM(CASE WHEN statut IN ('draft', 'validated') THEN 1 ELSE 0 END) AS commandes_en_attente
+                    SUM(CASE WHEN statut = 'payee' THEN 1 ELSE 0 END) AS commandes_payees,
+                    COALESCE(SUM(CASE WHEN statut = 'payee' THEN total ELSE 0 END), 0) AS chiffre_affaires,
+                    SUM(CASE WHEN statut IN ('en_cours', 'validee') THEN 1 ELSE 0 END) AS commandes_en_attente
              FROM orders
              WHERE deleted_at IS NULL
                AND date(date) >= :du
@@ -32,7 +32,7 @@ class DashboardModel
         $today->execute(['aujourdhui' => $aujourdhui]);
         $summary['commandes_aujourdhui'] = (int) $today->fetchColumn();
 
-        foreach (['commandes', 'commandes_livrees', 'commandes_en_attente'] as $key) {
+        foreach (['commandes', 'commandes_payees', 'commandes_en_attente'] as $key) {
             $summary[$key] = (int) ($summary[$key] ?? 0);
         }
         $summary['chiffre_affaires'] = (float) ($summary['chiffre_affaires'] ?? 0);
@@ -40,12 +40,12 @@ class DashboardModel
         return $summary;
     }
 
-    /** Chiffre d'affaires livré par jour, pour dessiner une série temporelle. */
+    /** Chiffre d'affaires encaissé par jour, pour dessiner une série temporelle. */
     public function getDailyRevenue(string $du, string $au): array
     {
         $stmt = $this->db->prepare(
             "SELECT date(date) AS jour,
-                    COALESCE(SUM(CASE WHEN statut = 'delivered' THEN total ELSE 0 END), 0) AS chiffre_affaires
+                    COALESCE(SUM(CASE WHEN statut = 'payee' THEN total ELSE 0 END), 0) AS chiffre_affaires
              FROM orders
              WHERE deleted_at IS NULL
                AND date(date) >= :du

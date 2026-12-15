@@ -147,6 +147,17 @@ th a { display: inline-block; padding: 8px 0; white-space: nowrap; }
 .indicateur h2 { margin: 0 0 8px; font-size: 1.05rem; }
 .indicateur p { margin: 8px 0; }
 .indicateur .valeur { font-size: 1.65rem; font-weight: 700; overflow-wrap: anywhere; }
+input[type="checkbox"] { width: 1.4rem; height: 1.4rem; min-height: 0; margin-right: 8px; vertical-align: middle; }
+label:has(> input[type="checkbox"]) { display: inline-block; padding: 8px 0; font-weight: 400; }
+
+/* Alertes : bordure épaisse, icône et texte, la couleur n'est jamais seule */
+.alertes { margin: 24px 0 32px; }
+.alertes h2 { margin-bottom: 4px; }
+.alerte { margin: 12px 0; padding: 12px 16px; border: 2px solid var(--erreur); border-left-width: 10px; border-radius: 8px; background: var(--erreur-fond); }
+.alerte h3 { margin: 0 0 4px; font-size: 1.1rem; }
+.alerte ul { margin: 8px 0; padding-left: 20px; }
+.alerte-ok { padding: 12px 16px; border: 2px solid var(--succes); border-radius: 8px; background: var(--succes-fond); color: var(--succes); font-weight: 600; }
+.filtre-actif { padding: 8px 12px; border-left: 6px solid var(--accent); background: var(--fond); }
 .graphique { width: 100%; overflow-x: auto; }
 .graphique svg { display: block; width: 100%; min-width: 520px; height: auto; }
 .graphique-grille { stroke: var(--ligne); stroke-width: 1; }
@@ -190,3 +201,11 @@ footer { padding: 16px; text-align: center; color: var(--discret); font-size: 0.
 	.compte { flex-wrap: nowrap; gap: 8px; }
 	.compte button { padding: 8px 12px; font-size: 0.875rem; }
 }
+
+/* Perte de connexion : bandeau d'état et message de reprise. Texte et icône, la couleur n'est jamais seule. */
+#etat-connexion { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 12px 16px; font-weight: 600; border-top: 4px solid; text-align: center; }
+#etat-connexion[hidden] { display: none; }
+#etat-connexion.hors-ligne { color: var(--erreur); background: var(--erreur-fond); border-color: var(--erreur); }
+#etat-connexion.en-ligne { color: var(--succes); background: var(--succes-fond); border-color: var(--succes); }
+.reseau-erreur { margin-bottom: 16px; }
+.reseau-erreur p { margin: 0 0 8px; }

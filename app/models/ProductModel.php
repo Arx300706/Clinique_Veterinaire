@@ -10,6 +10,9 @@ class ProductModel
 {
     public function __construct(private PDO $db) {}
 
+    /** Stock bas : à ce nombre d'unités ou moins. Les actes (stock vide) n'ont pas de stock à surveiller. */
+    public const SEUIL_STOCK_BAS = 15;
+
     /** Colonnes triables : clé dans l'adresse => colonne SQL (jamais la saisie elle-même). */
     public const TRIS = [
         'nom' => 'p.nom COLLATE NOCASE',
@@ -61,6 +64,10 @@ class ProductModel
             $conditions[] = 'p.id_categorie = :categorie';
             $valeurs['categorie'] = $filtres['categorie'];
         }
+        if (($filtres['stock_bas'] ?? '') === '1') {
+            // Constante du code, jamais une saisie : on peut l'écrire dans la requête
+            $conditions[] = 'p.stock IS NOT NULL AND p.stock <= ' . self::SEUIL_STOCK_BAS;
+        }
 
         return [$conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions), $valeurs];
     }
@@ -87,10 +94,15 @@ class ProductModel
     }
 
     /** Suppression logique : les commandes déjà saisies gardent leurs lignes. */
-    public function softDelete(int $id): void
+    public function softDelete(int $id): bool
     {
-        $this->db->prepare('UPDATE products SET deleted_at = CURRENT_TIMESTAMP WHERE id_product = :id AND deleted_at IS NULL')
-            ->execute(['id' => $id]);
+        $stmt = $this->db->prepare(
+            'UPDATE products SET deleted_at = CURRENT_TIMESTAMP
+             WHERE id_product = :id AND deleted_at IS NULL'
+        );
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->rowCount() === 1;
     }
 
     /** @param array<string, mixed> $data Données déjà validées. */

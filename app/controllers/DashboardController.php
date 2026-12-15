@@ -4,6 +4,9 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\DashboardModel;
+use app\models\OrderModel;
+use app\models\ProductModel;
+use app\utils\Lang;
 use app\utils\Liste;
 use flight\Engine;
 use DateInterval;
@@ -32,7 +35,7 @@ class DashboardController
 
         $datesInvalides = ($duSaisi !== '' && $duValide === '') || ($auSaisi !== '' && $auValide === '');
         if ($datesInvalides) {
-            $erreur = 'Les dates doivent être valides et au format AAAA-MM-JJ. La période par défaut est affichée.';
+            $erreur = Lang::t('dash.erreur_dates');
         }
 
         $du = !$datesInvalides && $duValide !== '' ? $duValide : $debutMois;
@@ -44,7 +47,7 @@ class DashboardController
         if ($debut > $fin || $nbJours > self::PERIODE_MAX_JOURS) {
             $du = $debutMois;
             $au = $aujourdhui;
-            $erreur = 'Choisissez une période valide de 366 jours maximum. La période du mois en cours est affichée.';
+            $erreur = Lang::t('dash.erreur_periode');
         }
 
         $model = new DashboardModel($this->app->db());
@@ -63,7 +66,23 @@ class DashboardController
             ];
         }
 
+        // Alertes : mêmes conditions que les listes filtrées vers lesquelles elles renvoient
+        $produits = new ProductModel($this->app->db());
+        $commandes = new OrderModel($this->app->db());
+        $stockBas = ['stock_bas' => '1'];
+        $retard = ['retard' => '1'];
+
         $this->app->render('dashboard/index', [
+            'alertes' => [
+                'stock' => [
+                    'total' => $produits->count($stockBas),
+                    'lignes' => $produits->getPage(5, 0, $stockBas, 'stock', 'asc'),
+                ],
+                'retard' => [
+                    'total' => $commandes->count($retard),
+                    'lignes' => $commandes->getPage(5, 0, $retard, 'date', 'asc'),
+                ],
+            ],
             'du' => $du,
             'au' => $au,
             'summary' => $summary,

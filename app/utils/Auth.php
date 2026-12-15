@@ -17,7 +17,11 @@ class Auth
 		Session::demarrer();
 		$id = $_SESSION['id_user'] ?? null;
 
-		return is_int($id) ? (new UserModel($db))->findById($id) : null;
+		$utilisateur = is_int($id) ? (new UserModel($db))->findById($id) : null;
+		// Toutes les pages de la requête s'affichent dans la langue choisie par la personne
+		Lang::definir($utilisateur['langue'] ?? Lang::DEFAUT);
+
+		return $utilisateur;
 	}
 
 	public static function aLeRole(?array $utilisateur, string $minimum): bool

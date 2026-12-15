@@ -4,7 +4,9 @@ namespace app\controllers;
 
 use app\models\UserModel;
 use app\utils\Auth;
+use app\utils\AuditLogger;
 use app\utils\Session;
+use app\utils\VerificationEmail;
 use flight\Engine;
 
 class AuthController
@@ -47,6 +49,16 @@ class AuthController
 
         // Même message que l'e-mail existe ou non, pour ne pas révéler les comptes
         if ($user === null || !password_verify($motDePasse, $user['mot_de_passe'])) {
+            AuditLogger::enregistrer(
+                $this->app,
+                'auth.login_failed',
+                $user === null ? null : 'user',
+                $user === null ? null : (int) $user['id_user'],
+                'failure',
+                ['reason' => 'credentials_rejected'],
+                null,
+                'visiteur'
+            );
             $this->app->response()->status(401);
             $this->renderLogin($email, 'E-mail ou mot de passe incorrect.', [
                 'mot_de_passe' => 'E-mail ou mot de passe incorrect.',
@@ -62,6 +74,7 @@ class AuthController
         }
 
         Auth::connecter((int) $user['id_user']);
+        AuditLogger::enregistrer($this->app, 'auth.login_succeeded', 'user', (int) $user['id_user']);
         Session::ajouterMessage('succes', 'Vous êtes connecté.');
         $this->app->redirect($retour);
     }
@@ -113,9 +126,11 @@ class AuthController
             return;
         }
 
-        Auth::connecter($users->create($data['nom'], $data['email'], $motDePasse));
-        Session::ajouterMessage('succes', 'Votre compte a été créé.');
-        $this->app->redirect('/customers');
+        $id = $users->create($data['nom'], $data['email'], $motDePasse);
+        VerificationEmail::envoyer($this->app, $id, $data['email']);
+        Auth::connecter($id);
+        Session::ajouterMessage('succes', 'Votre compte a été créé. Un lien de confirmation vous a été envoyé.');
+        $this->app->redirect('/verify-email');
     }
 
     /** POST /logout */

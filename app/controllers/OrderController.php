@@ -4,7 +4,11 @@ namespace app\controllers;
 
 use app\models\CustomerModel;
 use app\models\OrderModel;
+use app\models\UserModel;
+use app\utils\AuditLogger;
 use app\utils\Auth;
+use app\utils\Courriel;
+use app\utils\Lang;
 use app\utils\Liste;
 use app\utils\OrderRules;
 use app\utils\Session;
@@ -25,9 +29,10 @@ class OrderController
         $query = $this->app->request()->query;
 
         $filtres = [];
-        foreach (['q', 'statut', 'du', 'au'] as $nom) {
+        foreach (['q', 'statut', 'du', 'au', 'retard'] as $nom) {
             $filtres[$nom] = Liste::texte($query, $nom);
         }
+        $filtres['retard'] = $filtres['retard'] === '1' ? '1' : '';
         // Une valeur inconnue est ignorée plutôt que de vider la liste sans explication
         $filtres['du'] = Liste::date($filtres['du']);
         $filtres['au'] = Liste::date($filtres['au']);
@@ -75,6 +80,7 @@ class OrderController
         $this->app->render('orders/detail', [
             'order' => $order,
             'lines' => $this->model()->getLines((int) $id),
+            'historique' => $this->model()->getStatusHistory((int) $id),
             'peutModifier' => OrderRules::peutModifier($user, $order),
             'suivant' => OrderRules::statutSuivant($user, $order),
             'peutAnnuler' => OrderRules::peutAnnuler($user, $order),
@@ -219,7 +225,7 @@ class OrderController
             return;
         }
 
-        $this->appliquer((int) $id, $order['statut'], 'cancelled');
+        $this->appliquer((int) $id, $order['statut'], 'annulee');
     }
 
     /** GET /orders/@id/delete : page de confirmation */
@@ -261,19 +267,90 @@ class OrderController
             return;
         }
 
-        $this->model()->softDelete((int) $id);
+        $db = $this->app->db();
+        $db->beginTransaction();
+        try {
+            if (!$this->model()->softDelete((int) $id)) {
+                $db->rollBack();
+                $this->app->response()->status(404);
+                $this->app->render('errors/404');
+                return;
+            }
+            AuditLogger::enregistrer($this->app, 'order.soft_delete', 'order', (int) $id);
+            $db->commit();
+        } catch (\Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
         Session::ajouterMessage('succes', 'La commande a été supprimée.');
         $this->app->redirect('/orders');
     }
 
+    // private function appliquer(int $id, string $ancien, string $nouveau): void
+    // {
+    //     if ($this->model()->changeStatus($id, $ancien, $nouveau)) {
+    //         Session::ajouterMessage('succes', 'Nouveau statut : ' . OrderModel::STATUTS[$nouveau] . '.');
+    //     } else {
+    //         Session::ajouterMessage('erreur', 'La commande a changé entre-temps. Vérifiez son statut.');
+    //     }
+    //     $this->app->redirect('/orders/' . $id);
+    // }
+
     private function appliquer(int $id, string $ancien, string $nouveau): void
     {
-        if ($this->model()->changeStatus($id, $ancien, $nouveau)) {
-            Session::ajouterMessage('succes', 'Nouveau statut : ' . OrderModel::STATUTS[$nouveau] . '.');
+        $utilisateur = $this->utilisateur();
+
+        if (
+            $utilisateur !== null
+            && $this->model()->changeStatus(
+                $id,
+                $ancien,
+                $nouveau,
+                (int) $utilisateur['id_user']
+            )
+        ) {
+            Session::ajouterMessage(
+                'succes',
+                'Nouveau statut : ' . OrderModel::STATUTS[$nouveau] . '.'
+            );
+            $this->prevenirAuteur($id, $nouveau, $utilisateur);
         } else {
-            Session::ajouterMessage('erreur', 'La commande a changé entre-temps. Vérifiez son statut.');
+            Session::ajouterMessage(
+                'erreur',
+                'La commande a changé entre-temps. Vérifiez son statut.'
+            );
         }
+
         $this->app->redirect('/orders/' . $id);
+    }
+
+    /**
+     * E-mail (simulé) à l'auteur de la commande, dans sa langue, s'il a activé les notifications,
+     * si son adresse est vérifiée et si ce n'est pas lui qui a fait le changement.
+     */
+    private function prevenirAuteur(int $idCommande, string $nouveauStatut, array $acteur): void
+    {
+        $commande = $this->model()->getById($idCommande);
+        if ($commande === null || (int) $commande['id_user'] === (int) $acteur['id_user']) {
+            return;
+        }
+        $auteur = (new UserModel($this->app->db()))->findById((int) $commande['id_user']);
+        if ($auteur === null || (int) $auteur['notifications'] !== 1 || $auteur['email_verified_at'] === null) {
+            return;
+        }
+
+        $langue = $auteur['langue'];
+        Courriel::envoyer(
+            $auteur['email'],
+            Lang::t('mail.statut.sujet', ['n' => $idCommande], $langue),
+            Lang::t('mail.statut.corps', [
+                'n' => $idCommande,
+                'acteur' => $acteur['nom'],
+                'statut' => Lang::t('statut.' . $nouveauStatut, [], $langue),
+            ], $langue)
+        );
     }
 
     /**

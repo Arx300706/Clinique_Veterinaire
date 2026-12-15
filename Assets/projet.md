@@ -16,3 +16,27 @@
 - message de commit commence par le nom de la fonctionnalité ou de la tâche, suivi d'un tiret et d'une description courte de ce qui a été fait. Exemple : "authentification - ajout de la page de connexion"
 
 
+
+1. audit_logs
+```bash
+php -r '$db=new PDO("sqlite:database/clinique.sqlite"); print_r($db->query("SELECT actor_role, action, result , created_at, details , ip_address  FROM audit_logs")->fetchAll(PDO::FETCH_ASSOC));'
+```
+2. orders
+```bash
+php -r '$db=new PDO("sqlite:database/clinique.sqlite"); print_r($db->query("SELECT id_order, id_customer, id_user , date , statut, total , deleted_at  FROM orders")->fetchAll(PDO::FETCH_ASSOC));'
+```
+
+3. order_satus_history
+```bash
+php -r '$db=new PDO("sqlite:database/clinique.sqlite"); print_r($db->query("SELECT * FROM order_status_history ORDER BY id_order_status_history DESC")->fetchAll(PDO::FETCH_ASSOC));'
+```
+```bash
+php -r '$db=new PDO("sqlite:database/clinique.sqlite"); print_r($db->query("SELECT actor_role, action, result , created_at, details , ip_address  FROM audit_logs")->fetchAll(PDO::FETCH_ASSOC));'
+```
+
+```bash
+php -r '$db=new PDO("sqlite:database/clinique.sqlite"); print_r($db->query("SELECT actor_role, action, result , created_at, details , ip_address  FROM audit_logs")->fetchAll(PDO::FETCH_ASSOC));'
+```
+```bash
+php -r '$db=new PDO("sqlite:database/clinique.sqlite"); print_r($db->query("SELECT actor_role, action, result , created_at, details , ip_address  FROM audit_logs")->fetchAll(PDO::FETCH_ASSOC));'
+```

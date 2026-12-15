@@ -2,9 +2,14 @@
 
 namespace app\controllers;
 
+use app\models\PreferenceModel;
 use app\models\UserModel;
+use app\models\EmailVerificationModel;
 use app\utils\Auth;
+use app\utils\Courriel;
+use app\utils\Lang;
 use app\utils\Session;
+use app\utils\VerificationEmail;
 use flight\Engine;
 
 /**
@@ -28,7 +33,8 @@ class ProfileController
             return;
         }
 
-        $id = (int) Auth::utilisateur($this->app->db())['id_user'];
+        $utilisateur = Auth::utilisateur($this->app->db());
+        $id = (int) $utilisateur['id_user'];
         $data = ['nom' => trim($this->champ('nom')), 'email' => trim($this->champ('email'))];
         $users = new UserModel($this->app->db());
         $errors = [];
@@ -36,6 +42,7 @@ class ProfileController
         if ($data['nom'] === '' || mb_strlen($data['nom']) > 100) {
             $errors['nom'] = 'Le nom est obligatoire (100 caractères maximum).';
         }
+        $nouvelEmail = strcasecmp($data['email'], $utilisateur['email']) !== 0;
         if (mb_strlen($data['email']) > 254 || filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
             $errors['email'] = 'Adresse e-mail invalide (254 caractères maximum).';
         } else {
@@ -44,6 +51,9 @@ class ProfileController
                 $errors['email'] = 'Un compte existe déjà avec cette adresse.';
             }
         }
+        if ($nouvelEmail && !password_verify($this->champ('mot_de_passe_actuel'), $users->getPasswordHash($id))) {
+            $errors['mot_de_passe_actuel'] = 'Saisissez votre mot de passe actuel pour changer d’adresse.';
+        }
 
         if ($errors !== []) {
             $this->app->response()->status(422);
@@ -51,9 +61,35 @@ class ProfileController
             return;
         }
 
-        $users->updateProfile($id, $data['nom'], $data['email']);
-        Session::ajouterMessage('succes', 'Votre profil a été enregistré.');
-        $this->app->redirect('/profile');
+        $users->updateName($id, $data['nom']);
+
+        if (!$nouvelEmail) {
+            $demandeAnnulee = false;
+            if ($utilisateur['email_verified_at'] !== null) {
+                $demandeAnnulee = (new EmailVerificationModel($this->app->db()))->annulerEnAttente($id);
+            }
+            Session::ajouterMessage(
+                'succes',
+                $demandeAnnulee
+                    ? 'Votre profil a été enregistré et la demande de changement d’adresse a été annulée.'
+                    : 'Votre profil a été enregistré.'
+            );
+            $this->app->redirect('/profile');
+            return;
+        }
+        if (!VerificationEmail::envoyer($this->app, $id, $data['email'])) {
+            Session::ajouterMessage('erreur', 'Nom enregistré, mais trop de demandes pour l’adresse. Réessayez dans une heure.');
+            $this->app->redirect('/profile');
+            return;
+        }
+        // L'ancienne adresse est prévenue : un changement non voulu se remarque
+        Courriel::envoyer(
+            $utilisateur['email'],
+            'Demande de changement d’adresse',
+            'Un changement vers ' . $data['email'] . ' a été demandé. Si ce n’est pas vous, changez votre mot de passe.'
+        );
+        Session::ajouterMessage('succes', 'Confirmez la nouvelle adresse avec le lien envoyé. L’ancienne reste active jusque-là.');
+        $this->app->redirect('/verify-email');
     }
 
     /** POST /profile/password */
@@ -92,6 +128,30 @@ class ProfileController
         $this->app->redirect('/profile');
     }
 
+    /** POST /profile/preferences : langue et notifications. L'identifiant vient de la session, jamais du formulaire. */
+    public function updatePreferences(): void
+    {
+        if (!$this->jetonValide()) {
+            return;
+        }
+
+        $langue = $this->champ('langue');
+        // La liste des langues est dans le code : une valeur inventée est refusée, rien n'est enregistré
+        if (!isset(Lang::LANGUES[$langue])) {
+            Session::ajouterMessage('erreur', Lang::t('prefs.langue_invalide'));
+            $this->app->redirect('/profile');
+            return;
+        }
+
+        $id = (int) Auth::utilisateur($this->app->db())['id_user'];
+        (new PreferenceModel($this->app->db()))->enregistrer($id, $langue, $this->champ('notifications') === '1');
+
+        // Le message s'affiche déjà dans la nouvelle langue
+        Lang::definir($langue);
+        Session::ajouterMessage('succes', Lang::t('prefs.ok'));
+        $this->app->redirect('/profile');
+    }
+
     private function champ(string $nom): string
     {
         $valeur = $this->app->request()->data[$nom] ?? '';
@@ -121,6 +181,8 @@ class ProfileController
         $this->app->render('profile/index', [
             'data' => $data ?? ['nom' => $utilisateur['nom'], 'email' => $utilisateur['email']],
             'role' => $utilisateur['role'],
+            'preferences' => ['langue' => $utilisateur['langue'], 'notifications' => (int) $utilisateur['notifications'] === 1],
+            'jetonPreferences' => Session::creerJeton(),
             'errors' => $errors,
             'message' => Session::lireMessage(),
             'jetonProfil' => Session::creerJeton(),

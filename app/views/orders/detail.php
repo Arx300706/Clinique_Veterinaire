@@ -50,6 +50,21 @@ $ariane = ['Commandes' => \app\utils\Liste::derniere('/orders'), 'Commande n° '
 		</table>
 		</div>
 
+		<h2>Historique des statuts</h2>
+		<?php if ($historique === []): ?>
+			<p>Aucun changement de statut enregistré depuis l’activation de l’historique.</p>
+		<?php else: ?>
+			<ol>
+				<?php foreach ($historique as $changement): ?>
+					<li><?= $escape($changement['changed_at']) ?> —
+						<?= $escape(OrderModel::STATUTS[$changement['ancien_statut']] ?? $changement['ancien_statut']) ?>
+						→ <?= $escape(OrderModel::STATUTS[$changement['nouveau_statut']] ?? $changement['nouveau_statut']) ?>
+						par <?= $escape($changement['nom']) ?>
+					</li>
+				<?php endforeach; ?>
+			</ol>
+		<?php endif; ?>
+
 		<?php if ($peutModifier): ?>
 			<p><a class="bouton" href="/orders/<?= (int) $order['id_order'] ?>/edit">Modifier les lignes</a></p>
 		<?php endif; ?>
@@ -57,7 +72,7 @@ $ariane = ['Commandes' => \app\utils\Liste::derniere('/orders'), 'Commande n° '
 			<form method="post" action="/orders/<?= (int) $order['id_order'] ?>/status">
 				<input type="hidden" name="jeton" value="<?= $escape($jeton) ?>">
 				<input type="hidden" name="statut" value="<?= $escape($suivant) ?>">
-				<p><button type="submit"><?= $suivant === 'validated' ? 'Valider la commande' : 'Marquer comme livrée' ?></button></p>
+				<p><button type="submit"><?= $suivant === 'validee' ? 'Valider la commande' : 'Marquer comme payée' ?></button></p>
 			</form>
 		<?php endif; ?>
 		<?php if ($peutAnnuler): ?>
