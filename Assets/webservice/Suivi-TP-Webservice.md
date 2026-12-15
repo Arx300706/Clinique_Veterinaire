@@ -14,7 +14,7 @@
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | Fait | 30 | abc1234 |
-| 1 | Isoler le modèle | À faire | | |
+| 1 | Isoler le modèle | Fait | 0 | ... |
 | 2 | Première route API v1 | À faire | | |
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
 | 4 | POST, PUT, DELETE | À faire | | |
