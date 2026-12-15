@@ -6,6 +6,7 @@ DROP TABLE IF EXISTS email_verifications;
 DROP TABLE IF EXISTS password_reset_requests;
 DROP TABLE IF EXISTS password_resets;
 DROP TABLE IF EXISTS audit_logs;
+DROP TABLE IF EXISTS order_status_history;
 DROP TABLE IF EXISTS order_lines;
 DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS products;
@@ -64,13 +65,36 @@ CREATE TABLE orders (
     id_customer INTEGER NOT NULL,
     id_user INTEGER NOT NULL,
     date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    statut TEXT NOT NULL DEFAULT 'draft' CHECK (statut IN ('draft', 'validated', 'delivered', 'cancelled')),
+    statut TEXT NOT NULL DEFAULT 'en_cours' CHECK (statut IN ('en_cours', 'validee', 'payee', 'annulee')),
     -- Somme des lignes, recalculée à chaque modification
     total REAL NOT NULL DEFAULT 0 CHECK (total >= 0),
     deleted_at TEXT DEFAULT NULL,
     FOREIGN KEY (id_customer) REFERENCES customers(id_customer) ON DELETE RESTRICT,
     FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE RESTRICT
 );
+
+-- Historique des transitions de statut; l'état courant reste dans orders.statut.
+CREATE TABLE order_status_history (
+    id_order_status_history INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_order INTEGER NOT NULL,
+    ancien_statut TEXT NOT NULL CHECK (
+        ancien_statut IN ('en_cours', 'validee', 'payee', 'annulee')
+    ),
+    nouveau_statut TEXT NOT NULL CHECK (
+        nouveau_statut IN ('validee', 'payee', 'annulee')
+    ),
+    id_user INTEGER NOT NULL,
+    changed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK (
+        (ancien_statut = 'en_cours' AND nouveau_statut IN ('validee', 'annulee'))
+        OR
+        (ancien_statut = 'validee' AND nouveau_statut IN ('payee', 'annulee'))
+    ),
+    FOREIGN KEY (id_order) REFERENCES orders(id_order) ON DELETE RESTRICT,
+    FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE RESTRICT
+);
+CREATE INDEX idx_order_status_history_order_date
+    ON order_status_history (id_order, changed_at, id_order_status_history);
 
 -- 6. Lignes de commande
 CREATE TABLE order_lines (
