@@ -10,10 +10,10 @@ class OrderModel
 {
     /** Code enregistré en base => libellé affiché */
     public const STATUTS = [
-        'draft' => 'Brouillon',
-        'validated' => 'Validée',
-        'delivered' => 'Livrée',
-        'cancelled' => 'Annulée',
+        'en_cours' => 'En cours',
+        'validee' => 'Validée',
+        'payee' => 'Payée',
+        'annulee' => 'Annulée',
     ];
 
     public function __construct(private PDO $db) {}
@@ -124,6 +124,21 @@ class OrderModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /** Historique du plus ancien au plus récent, avec le nom du membre qui a agi. */
+    public function getStatusHistory(int $idOrder): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT h.ancien_statut, h.nouveau_statut, h.changed_at, u.nom
+             FROM order_status_history h
+             JOIN users u ON u.id_user = h.id_user
+             WHERE h.id_order = :id
+             ORDER BY h.changed_at ASC, h.id_order_status_history ASC'
+        );
+        $stmt->execute(['id' => $idOrder]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     /** Produits proposés dans le formulaire (les produits supprimés ne le sont plus). */
     public function getProducts(): array
     {
@@ -204,12 +219,49 @@ class OrderModel
         return $stmt->rowCount() === 1;
     }
 
-    /** Ne change le statut que s'il n'a pas bougé entre-temps. */
-    public function changeStatus(int $idOrder, string $ancien, string $nouveau): bool
+    /** Change le statut et écrit son historique dans la même transaction. */
+    public function changeStatus(int $idOrder, string $ancien, string $nouveau, int $idUser): bool
     {
-        $stmt = $this->db->prepare('UPDATE orders SET statut = :nouveau WHERE id_order = :id AND statut = :ancien');
-        $stmt->execute(['nouveau' => $nouveau, 'id' => $idOrder, 'ancien' => $ancien]);
+        $this->db->beginTransaction();
 
-        return $stmt->rowCount() === 1;
+        try {
+            $stmt = $this->db->prepare(
+                'UPDATE orders
+                SET statut = :nouveau
+                WHERE id_order = :id AND statut = :ancien'
+            );
+            $stmt->execute([
+                'nouveau' => $nouveau,
+                'id' => $idOrder,
+                'ancien' => $ancien,
+            ]);
+
+            // Si le statut a déjà changé, ne crée pas de fausse ligne d'historique.
+            if ($stmt->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $historique = $this->db->prepare(
+                'INSERT INTO order_status_history
+                    (id_order, ancien_statut, nouveau_statut, id_user)
+                VALUES
+                    (:id_order, :ancien, :nouveau, :id_user)'
+            );
+            $historique->execute([
+                'id_order' => $idOrder,
+                'ancien' => $ancien,
+                'nouveau' => $nouveau,
+                'id_user' => $idUser,
+            ]);
+
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
     }
 }

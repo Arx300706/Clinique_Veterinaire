@@ -76,6 +76,7 @@ class OrderController
         $this->app->render('orders/detail', [
             'order' => $order,
             'lines' => $this->model()->getLines((int) $id),
+            'historique' => $this->model()->getStatusHistory((int) $id),
             'peutModifier' => OrderRules::peutModifier($user, $order),
             'suivant' => OrderRules::statutSuivant($user, $order),
             'peutAnnuler' => OrderRules::peutAnnuler($user, $order),
@@ -220,7 +221,7 @@ class OrderController
             return;
         }
 
-        $this->appliquer((int) $id, $order['statut'], 'cancelled');
+        $this->appliquer((int) $id, $order['statut'], 'annulee');
     }
 
     /** GET /orders/@id/delete : page de confirmation */
@@ -283,13 +284,40 @@ class OrderController
         $this->app->redirect('/orders');
     }
 
+    // private function appliquer(int $id, string $ancien, string $nouveau): void
+    // {
+    //     if ($this->model()->changeStatus($id, $ancien, $nouveau)) {
+    //         Session::ajouterMessage('succes', 'Nouveau statut : ' . OrderModel::STATUTS[$nouveau] . '.');
+    //     } else {
+    //         Session::ajouterMessage('erreur', 'La commande a changé entre-temps. Vérifiez son statut.');
+    //     }
+    //     $this->app->redirect('/orders/' . $id);
+    // }
+
     private function appliquer(int $id, string $ancien, string $nouveau): void
     {
-        if ($this->model()->changeStatus($id, $ancien, $nouveau)) {
-            Session::ajouterMessage('succes', 'Nouveau statut : ' . OrderModel::STATUTS[$nouveau] . '.');
+        $utilisateur = $this->utilisateur();
+
+        if (
+            $utilisateur !== null
+            && $this->model()->changeStatus(
+                $id,
+                $ancien,
+                $nouveau,
+                (int) $utilisateur['id_user']
+            )
+        ) {
+            Session::ajouterMessage(
+                'succes',
+                'Nouveau statut : ' . OrderModel::STATUTS[$nouveau] . '.'
+            );
         } else {
-            Session::ajouterMessage('erreur', 'La commande a changé entre-temps. Vérifiez son statut.');
+            Session::ajouterMessage(
+                'erreur',
+                'La commande a changé entre-temps. Vérifiez son statut.'
+            );
         }
+
         $this->app->redirect('/orders/' . $id);
     }
 

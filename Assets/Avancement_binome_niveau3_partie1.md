@@ -39,7 +39,7 @@
 | 1 | Mot de passe oublié | Terminé | 11/12/26 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 11/12/26 |
 | 3 | Journal des actions sensibles | En cours | … |
-| 4 | Historique des changements de statut des commandes | À faire | … |
+| 4 | Historique des changements de statut des commandes | En cours | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
 
@@ -121,16 +121,22 @@ L’implémentation et une première vérification technique ont été faites le
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 15/12/26 | ETU 1 |
+| Enregistrement automatique à chaque changement de statut | [x] | 15/12/26 | ETU 1 |
+| Affichage chronologique dans le détail d'une commande | [x] | 15/12/26 | ETU 1 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 15/12/26 | ETU 1 |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| en_cours | validee | Auteur de la commande ou gestionnaire |
+| en_cours | annulee | Gestionnaire |
+| validee | payee | Gestionnaire |
+| validee | annulee | Gestionnaire |
+| payee ou annulee | aucun | Aucun changement ultérieur |
+
+L’écriture automatique, les règles côté serveur et l’affichage chronologique sont implémentés. Les cases correspondantes restent à cocher après essai, compréhension et démonstration par les deux membres, conformément à la consigne générale.
 
 ---
 
@@ -169,6 +175,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Niveau 3, étape 1 | Claude Code | Réaliser le mot de passe oublié (tables, pages, jeton, limite) et remplir le suivi | Tests automatiques lancés par l'IA sur une copie : message identique, jeton haché, expiration, usage unique, limites, connexion avec le nouveau mot de passe ; tests du niveau 2 rejoués | Aucune par le binôme à ce stade : code à relire et à essayer par les deux membres |
 | Niveau 3, étape 2 | Claude Code | Réaliser la vérification de l'adresse e-mail et remplir le suivi | Tests lancés par l'IA sur une copie : pages bloquées, renvoi, ancien lien refusé, usage unique, expiration, limite, ancienne adresse conservée, mise à jour d'une base existante | mise à jour de la bases de données ( migration_password_reset_tables.sql) |
 | Niveau 3, étape 3 | Codex | Corriger et terminer le journal d’audit : schéma, migration, enregistrement des actions, filtres, pagination, accès administrateur et gestion des rôles | tests HTTP sur copie : connexion échouée sans mot de passe dans l’audit, accès admin/403 gestionnaire, changement de rôle, suppression logique, restauration et suppression définitive ; `php -l` sur les fichiers PHP | Correction des noms de colonnes et de `NOW()` ; modèle et contrôleur d’audit ; page `/admin/journal`; journalisation des connexions et suppressions ; page admin des rôles ; restauration journalisée ; mise à jour de `schema.sql`, `seed.sql`, README et droits |
+| Niveau 3, étape 4 | Codex | Aligner l’historique des statuts sur les valeurs réelles de la base, enregistrer chaque transition, appliquer les droits et afficher la chronologie | Relecture du code et comparaison avec les statuts de la base ; essai fonctionnel par les deux membres  | Règles `en_cours` → `validee` → `payee`, annulation `annulee`, écriture transactionnelle de l’historique, affichage dans le détail, mise à jour des règles, schéma, seed et indicateurs du tableau de bord |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -184,6 +191,7 @@ Une ligne par séance de travail.
 |---|---|---|---|---|
 |  11/12/26  | 1h | verification email  | correction confirmation  | lorsque l'on confirme , je profil n'est toujours pas vérifié |
 |14/12/26|2h|Implémentation du journal d'audit|Tests et corrections|Problèmes de performance sur les grandes quantités de données|
+|15/12/26|—|Implémentation de l’historique des statuts et alignement avec la base|Essais, compréhension et démonstration par les deux membres|Aucun blocage identifié|
 ---
 
 ## Répartition du travail pour la partie 1

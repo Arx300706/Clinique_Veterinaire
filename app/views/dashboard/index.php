@@ -25,9 +25,9 @@ foreach ($series as $index => $point) {
 $pointsSvg = implode(' ', $points);
 $joursPourTable = $series;
 $paramsCommandes = http_build_query(['du' => $du, 'au' => $au]);
-$paramsLivrees = http_build_query(['statut' => 'delivered', 'du' => $du, 'au' => $au]);
-$paramsBrouillons = http_build_query(['statut' => 'draft', 'du' => $du, 'au' => $au]);
-$paramsValidees = http_build_query(['statut' => 'validated', 'du' => $du, 'au' => $au]);
+$paramsPayees = http_build_query(['statut' => 'payee', 'du' => $du, 'au' => $au]);
+$paramsEnCours = http_build_query(['statut' => 'en_cours', 'du' => $du, 'au' => $au]);
+$paramsValidees = http_build_query(['statut' => 'validee', 'du' => $du, 'au' => $au]);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -67,14 +67,14 @@ $paramsValidees = http_build_query(['statut' => 'validated', 'du' => $du, 'au' =
 			<article class="indicateur">
 				<h2>Chiffre d’affaires</h2>
 				<p class="valeur"><?= $prix($summary['chiffre_affaires']) ?></p>
-				<p>Commandes livrées sur la période.</p>
-				<a href="/orders?<?= $escape($paramsLivrees) ?>">Voir ces commandes livrées</a>
+				<p>Commandes payées sur la période.</p>
+				<a href="/orders?<?= $escape($paramsPayees) ?>">Voir ces commandes payées</a>
 			</article>
 			<article class="indicateur">
 				<h2>Commandes en attente</h2>
 				<p class="valeur"><?= (int) $summary['commandes_en_attente'] ?></p>
-				<p>Brouillons et commandes validées, sur la période.</p>
-				<a href="/orders?<?= $escape($paramsBrouillons) ?>">Voir les brouillons</a> —
+				<p>Commandes en cours et validées, sur la période.</p>
+				<a href="/orders?<?= $escape($paramsEnCours) ?>">Voir celles en cours</a> —
 				<a href="/orders?<?= $escape($paramsValidees) ?>">Voir les validées</a>
 			</article>
 			<article class="indicateur">
@@ -86,14 +86,14 @@ $paramsValidees = http_build_query(['statut' => 'validated', 'du' => $du, 'au' =
 		</section>
 
 		<section aria-labelledby="graphique-title">
-			<h2 id="graphique-title">Évolution du chiffre d’affaires livré</h2>
-			<p>Chaque point correspond au total des commandes livrées ce jour-là. Les jours sans vente restent à zéro.</p>
+			<h2 id="graphique-title">Évolution du chiffre d’affaires encaissé</h2>
+			<p>Chaque point correspond au total des commandes payées ce jour-là. Les jours sans vente restent à zéro.</p>
 			<?php if ((float) $summary['chiffre_affaires'] === 0.0): ?>
-				<p class="vide">Aucune commande livrée sur cette période. Choisissez d’autres dates ci-dessus.</p>
+				<p class="vide">Aucune commande payée sur cette période. Choisissez d’autres dates ci-dessus.</p>
 			<?php endif; ?>
 			<div class="graphique">
 				<svg viewBox="0 0 <?= $largeur ?> <?= $hauteur ?>" role="img" aria-labelledby="graphique-title graphique-description">
-					<desc id="graphique-description">Courbe du chiffre d’affaires des commandes livrées du <?= $escape($debutAffiche) ?> au <?= $escape($finAffiche) ?>. Total : <?= $escape($prix($summary['chiffre_affaires'])) ?>.</desc>
+					<desc id="graphique-description">Courbe du chiffre d’affaires des commandes payées du <?= $escape($debutAffiche) ?> au <?= $escape($finAffiche) ?>. Total : <?= $escape($prix($summary['chiffre_affaires'])) ?>.</desc>
 					<?php for ($graduation = 0; $graduation <= 4; $graduation++): ?>
 						<?php
 						$yGraduation = $margeHaut + $graduation * $zoneHauteur / 4;
@@ -127,7 +127,7 @@ $paramsValidees = http_build_query(['statut' => 'validated', 'du' => $du, 'au' =
 				<summary>Voir les montants jour par jour</summary>
 				<div class="tableau">
 					<table>
-						<thead><tr><th scope="col">Date</th><th scope="col">Chiffre d’affaires livré</th></tr></thead>
+						<thead><tr><th scope="col">Date</th><th scope="col">Chiffre d’affaires encaissé</th></tr></thead>
 						<tbody>
 							<?php foreach ($joursPourTable as $jour): ?>
 								<tr><td><?= $escape((new DateTimeImmutable($jour['date']))->format('d/m/Y')) ?></td><td><?= $prix($jour['revenu']) ?></td></tr>

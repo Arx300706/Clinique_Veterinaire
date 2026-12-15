@@ -50,6 +50,7 @@ class TrashModel
         $requetes = [
             'customers' => ['SELECT COUNT(*) FROM orders WHERE id_customer = :id', 'Ce client a encore %d commande(s), même supprimée(s).'],
             'products' => ['SELECT COUNT(*) FROM order_lines WHERE id_product = :id', 'Ce produit figure dans %d ligne(s) de commande.'],
+            'orders' => ['SELECT COUNT(*) FROM order_status_history WHERE id_order = :id', 'Cette commande possède %d changement(s) de statut dans l’historique. Elle ne peut pas être supprimée définitivement afin de conserver cette trace.'],
         ];
         if (!isset($requetes[$type])) {
             return null;
