@@ -15,7 +15,7 @@
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | Fait | 30 | abc1234 |
 | 1 | Isoler le modèle | Fait | 0 | ... |
-| 2 | Première route API v1 | À faire | | |
+| 2 | Première route API v1 | À faire | 60 | feat(api): GET /api/v1/commandes |
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |

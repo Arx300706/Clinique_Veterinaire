@@ -194,7 +194,9 @@ Contrôlez : statut `200`, en-tête `Content-Type: application/json`, corps JSON
 ### Questions
 
 1. Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?
+- L'API renvoie un tableau vide `[]`, ce qui est du JSON valide.
 2. Comparez la page `/commandes` et la réponse JSON : quelles données sont identiques, lesquelles diffèrent ?
+- Je ne vois pas de différences majeures, les données sont les mêmes mais le format est différent (HTML vs JSON).
 
 **Commit** : `feat(api): GET /api/v1/commandes`
 
