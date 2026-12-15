@@ -93,6 +93,18 @@ Si une ancienne base ne contient pas encore les tables de réinitialisation du m
 php -r '(new PDO("sqlite:database/clinique.sqlite"))->exec(file_get_contents("database/migration_password_reset_tables.sql"));'
 ```
 
+## Fonctions non terminées et limites connues
+
+| Sujet | État |
+|---|---|
+| Envoi réel d'e-mails | Non fait. Les e-mails (réinitialisation, vérification, notifications) sont simulés et écrits dans `app/log/mails.log`. Aucun serveur de messagerie n'est configuré. |
+| Traduction (français / anglais) | Partielle. Traduits : menu, pied de page, messages, fil d'Ariane, profil, tableau de bord et e-mails de notification. Les listes, formulaires, pages de connexion et pages d'erreur restent en français. |
+| Perte de connexion | Testée avec Chrome (hors ligne simulé). Non testée sur un vrai téléphone ni avec JavaScript désactivé (dans ce cas, le formulaire part normalement et la page d'erreur du navigateur s'affiche). |
+| Cookie de session | `HttpOnly` et `SameSite=Lax`, mais pas `Secure` : l'application est prévue pour `localhost` en HTTP. En production, il faudrait HTTPS et l'option `Secure`. |
+| Comptes de démonstration | Mot de passe commun et public (`password123`) : à supprimer avant toute mise en ligne. |
+| Base SQLite | Un seul fichier, adapté à un petit nombre d'utilisateurs simultanés. Pas de sauvegarde automatique. |
+| Tests automatisés | Un seul script (`tests/email_verification_test.php`). Les autres vérifications (droits par route, corbeille, alertes, préférences, hors ligne) ont été faites à la main ou avec des scripts jetables, non conservés dans le dépôt. |
+
 ## Comptes de démonstration
 
 Créés par `php database/init.php`. Le mot de passe est le même pour les trois : `password123`.

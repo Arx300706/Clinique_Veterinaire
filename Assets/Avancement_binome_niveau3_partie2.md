@@ -174,14 +174,21 @@ Le bouton d'envoi est aussi désactivé pendant un envoi pour éviter le double 
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
 - [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Constats des vérifications (faites sur une copie propre du dépôt, le 15/12/26) :**
+
+- **Secrets :** `config.php`, `.env`, `*.sqlite` et `app/log/*` sont dans `.gitignore` et n'apparaissent dans aucun commit (`git log --all`). La recherche de motifs `password/secret/api_key/smtp` dans les fichiers suivis et dans l'historique ne trouve que des valeurs d'exemple (`config_sample.php`) et le mot de passe de démonstration `password123`, public et documenté. Aucun envoi réel d'e-mail, donc aucun identifiant de messagerie.
+- **Droits :** chaque route a été appelée avec 4 profils (visiteur, utilisateur, gestionnaire, administrateur). Visiteur : redirection vers la connexion partout. Utilisateur : 403 sur le tableau de bord, la corbeille, le journal, la gestion des rôles, la création/modification/suppression de produits et la suppression de clients. Gestionnaire : 200 sur la corbeille et le tableau de bord, 403 sur le journal, les rôles et la suppression définitive. Administrateur : accès à tout. Les POST sans jeton sont refusés (403 ou redirection). Les droits qui dépendent de l'état de la commande donnent bien 403 pour une commande payée (annulation et suppression) et pour une commande validée (suppression), et 200 pour une commande en cours.
+- **Base :** `php database/init.php --yes` sur une copie sans base : aucune erreur, 3 utilisateurs, 8 produits, 4 commandes, `PRAGMA foreign_key_check` sans violation.
+- **Non fait :** relecture sur téléphone par le binôme (à faire à la main) ; tests automatisés conservés dans le dépôt (seul `tests/email_verification_test.php` existe).
+
+**Faiblesses connues du projet, expliquées honnêtement :** envoi d'e-mails seulement simulé (`app/log/mails.log`) ; traduction anglaise limitée au menu, au profil, au tableau de bord et aux e-mails ; perte de connexion testée avec Chrome seulement (pas sur un vrai téléphone, pas sans JavaScript) ; cookie de session sans l'option `Secure` (HTTP en local) ; comptes de démonstration au mot de passe public ; base SQLite unique sans sauvegarde automatique ; peu de tests automatisés conservés. Détail dans le `README`, section « Fonctions non terminées et limites connues ».
 
 ---
 
