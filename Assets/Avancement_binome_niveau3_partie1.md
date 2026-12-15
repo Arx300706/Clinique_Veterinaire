@@ -210,16 +210,19 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Étape 2 (vérification de l'adresse e-mail), étape 3 (journal des actions), étape 4 (historique des statuts des commandes), étape 5 (tests de sécurité) et étape 6 (jalon, `TODO.md`) : mise en dépôt et suivi. |
+| Membre 2 (ETU 2) | Étape 1 (mot de passe oublié) : page de demande, jeton haché avec expiration et usage unique, envoi simulé, limite des demandes. |
 
+Le travail n'a pas été réparti à parts égales sur cette partie. Pour que les deux membres sachent présenter l'ensemble, chacun doit rejouer à la main les tests de l'étape 5 sur les fonctions qu'il n'a pas faites, et expliquer en démonstration le code de l'autre.
+
+---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** les trois fonctions de la partie 1 marchent et ont été contrôlées de bout en bout : mot de passe oublié (jeton haché, 30 minutes, usage unique, limites par adresse et par IP), vérification de l'e-mail (accès bloqué tant que l'adresse n'est pas confirmée, ancienne adresse gardée jusqu'à la confirmation) et journal des actions (lisible seulement par l'administrateur, sans mot de passe ni jeton). Les six tests de sécurité de l'étape 5 donnent le résultat attendu.
 
-**Difficultés principales :** …
+**Difficultés principales :** faire évoluer la base sans effacer les données de l'autre membre (il a fallu écrire des scripts de migration en plus de `schema.sql`) ; faire correspondre l'historique des statuts aux valeurs réellement utilisées dans la base ; relire du code généré par l'IA pour être sûrs de le comprendre. Un test écrit par l'IA a d'abord laissé croire à un défaut de journalisation : l'erreur venait du test (mauvais nom de champ), ce qu'on a vu en relisant le contrôleur.
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** un lien envoyé par e-mail équivaut à un mot de passe. On ne garde donc en base que son empreinte (hachage), on le fait expirer et on ne le laisse servir qu'une fois. Il faut aussi répondre de la même façon que le compte existe ou non, pour qu'on ne puisse pas deviner qui a un compte, et limiter le nombre de demandes. Enfin, cacher un bouton ne protège pas : chaque droit est vérifié côté serveur.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** la connexion n'a pas de limite de tentatives (seul le mot de passe oublié en a une) ; les dates sont enregistrées en UTC alors que les ventes se font à l'heure de Madagascar ; l'envoi d'e-mail est simulé dans `app/log/mails.log` ; l'interface n'a pas encore été essayée sur un vrai téléphone.
