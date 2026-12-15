@@ -288,16 +288,6 @@ class OrderController
         $this->app->redirect('/orders');
     }
 
-    // private function appliquer(int $id, string $ancien, string $nouveau): void
-    // {
-    //     if ($this->model()->changeStatus($id, $ancien, $nouveau)) {
-    //         Session::ajouterMessage('succes', 'Nouveau statut : ' . OrderModel::STATUTS[$nouveau] . '.');
-    //     } else {
-    //         Session::ajouterMessage('erreur', 'La commande a changé entre-temps. Vérifiez son statut.');
-    //     }
-    //     $this->app->redirect('/orders/' . $id);
-    // }
-
     private function appliquer(int $id, string $ancien, string $nouveau): void
     {
         $utilisateur = $this->utilisateur();

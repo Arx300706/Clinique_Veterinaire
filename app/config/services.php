@@ -66,9 +66,6 @@ use Tracy\Debugger;
 Debugger::$errorTemplate = __DIR__ . $ds . '..' . $ds . 'views' . $ds . 'errors' . $ds . '500.php';
 Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log';
 Debugger::enable(getenv('APP_DEBUG') === '1' ? Debugger::Development : Debugger::Production);
-// Debugger::enable(Debugger::Development); // Explicitly set environment
-// Debugger::enable('23.75.345.200'); // Restrict debug bar to specific IPs
-Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log'; // Log directory
 Debugger::$strictMode = true; // Show all errors (set to E_ALL & ~E_DEPRECATED for less noise)
 // Debugger::$maxLen = 1000; // Max length of dumped variables (default: 150)
 // Debugger::$maxDepth = 5; // Max depth of dumped structures (default: 3)

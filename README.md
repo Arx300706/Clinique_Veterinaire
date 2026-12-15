@@ -121,7 +121,6 @@ Un compte créé par la page d'inscription a toujours le rôle utilisateur. Dét
 
 ```
 app/
-├── commands/      commandes en ligne (runway)
 ├── config/        bootstrap, config, routes, services
 ├── controllers/   un contrôleur par ressource
 ├── middleware/    contrôles avant les routes (sécurité, rôles)

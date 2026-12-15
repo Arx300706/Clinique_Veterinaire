@@ -181,16 +181,6 @@ class CustomerController
         $this->app->redirect('/customers');
     }
 
-    public function getAll(): void
-    {
-        $customers = $this->model()->getAll();
-
-        $this->app->json([
-            'status' => 'ok',
-            'data' => $customers,
-        ]);
-    }
-
     private function model(): CustomerModel
     {
         return new CustomerModel($this->app->db());

@@ -66,7 +66,6 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/customers/@id', [ CustomerController::class, 'show' ]);
 		$router->get('/customers/@id/edit', [ CustomerController::class, 'editForm' ]);
 		$router->post('/customers/@id/edit', [ CustomerController::class, 'update' ]);
-		$router->get('/api/customers', [ CustomerController::class, 'getAll' ]);
 
 		// Suppression : gestionnaire et administrateur seulement
 		$router->get('/customers/@id/delete', [ CustomerController::class, 'confirmDelete' ])
