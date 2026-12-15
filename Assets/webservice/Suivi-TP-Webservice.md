@@ -17,7 +17,7 @@
 | 1 | Isoler le modèle | Fait | 0 | ... |
 | 2 | Première route API v1 | Fait | 60 | 5bec34b |
 | 3 | Codes HTTP et erreurs JSON | Fait | 10 | 957c7ae |
-| 4 | POST, PUT, DELETE | À faire | | |
+| 4 | POST, PUT, DELETE | En cours | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
@@ -38,7 +38,7 @@ $ curl -i http://localhost:8000/api/v1/commandes
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-[{"id_order":1,"id_customer":1,"id_user":3,"date":"2026-12-01 09:30:00","statut":"delivered","total":110000,"client_nom":"Ravelo", ...}, ...]
+[{"id_order":1,"id_customer":1,"id_user":3,"date":"2026-12-01 09:30:00","statut":"payee","total":110000,"client_nom":"Ravelo", ...}, ...]
 ```
 
 ### Partie 3 — 404 JSON
@@ -68,7 +68,7 @@ Une URL hors `/api` (ex. `/pas-api`) renvoie toujours la page 404 HTML.
 ### Partie 4 — POST / PUT / DELETE
 
 ```
-(commandes + codes de statut obtenus)
+À compléter après les essais HTTP. Les trois méthodes sont implémentées, mais les codes de réponse n'ont pas encore été vérifiés par curl.
 ```
 
 ### Partie 5 — Validation (400)
@@ -145,7 +145,7 @@ Les données viennent du même modèle (`OrderModel`), donc elles sont identique
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 |--------|------------|-----------------------------------------------|
-| 3 | `curl` sur `/api/v1/commandes` était redirigé (303) vers `/login` par `AuthMiddleware` | Middleware d'authentification retiré du groupe `/api/v1` ; l'API est donc ouverte (à revoir si on veut la protéger) |
+| 3–4 | `curl` anonyme était redirigé (303) vers `/login` par `AuthMiddleware` | Les routes GET restent accessibles pour le TP ; les opérations POST, PUT et DELETE vérifient l'utilisateur dans le contrôleur et renvoient 401 sans session valide. |
 | | | |
 | | | |
 
@@ -157,7 +157,7 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
+| 4 | Codex | Corriger le contrôleur v1 pour qu'il crée, modifie et supprime des commandes selon les méthodes réelles d'`OrderModel` | Adaptée au modèle réel : client + lignes en entrée, auteur depuis la session, total calculé par le modèle, suppression logique | Lecture des signatures du modèle et `php -l` ; essais HTTP POST/PUT/DELETE à faire |
 | | | | | |
 | | | | | |
 

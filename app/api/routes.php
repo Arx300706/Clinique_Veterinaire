@@ -11,6 +11,9 @@ use flight\net\Router;
 $router->group('/api/v1', function (Router $router): void {
     $router->get('/commandes', [CommandeControllerV1::class, 'lister']);
     $router->get('/commandes/@id', [CommandeControllerV1::class, 'lire']);
+    $router->post('/commandes', [CommandeControllerV1::class, 'creer']);
+    $router->put('/commandes/@id', [CommandeControllerV1::class, 'modifier']);
+    $router->delete('/commandes/@id', [CommandeControllerV1::class, 'supprimer']);
 }, [new SecurityHeadersMiddleware($app)]);
 
 // Une URL inconnue sous /api répond en JSON ; le reste garde la page 404 HTML
