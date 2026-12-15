@@ -40,7 +40,7 @@
 | 2 | Vérification de l'adresse e-mail | Terminé | 11/12/26 |
 | 3 | Journal des actions sensibles | En cours | … |
 | 4 | Historique des changements de statut des commandes | En cours | … |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
+| 5 | Tests de sécurité de la partie 1 | Terminé | 15/12/26 |
 | 6 | Jalon de la partie 1 | À faire | … |
 
 ---
@@ -144,14 +144,20 @@ L’écriture automatique, les règles côté serveur et l’affichage chronolog
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Conforme : lien rendu expiré en base, page `410` « ce lien n’est plus valable : il a expiré, a déjà été utilisé ou est incomplet », sans formulaire. Un envoi forcé à la main est aussi refusé (`410`) et l'ancien mot de passe reste valable. |
+| Jeton de réinitialisation déjà utilisé | Refusé | Conforme : 1er usage accepté, puis le même lien en GET et un POST rejoué avec un autre mot de passe donnent `410`. Seul le mot de passe choisi au 1er usage fonctionne ; le pirate et l'ancien sont refusés (`401`). |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Conforme : même redirection (`303`) et contenu de page identique octet pour octet (815 octets). Seule différence, invisible à l'écran : aucun e-mail n'est écrit pour l'adresse inconnue. |
+| Plusieurs demandes rapprochées | Limite appliquée | Conforme : 5 demandes pour la même adresse, 3 e-mails envoyés (maximum 3 par heure) ; 12 adresses depuis la même IP, 10 envois (maximum 10). La réponse affichée reste la même au-delà de la limite. |
+| Accès au journal avec un compte non administrateur | Refus (403) | Conforme : utilisateur et gestionnaire reçoivent `403` sur `/admin/journal` ; visiteur renvoyé vers `/login` ; administrateur `200`. Un gestionnaire reçoit aussi `403` sur `/admin/users` et sur le changement de rôle (le rôle du compte visé est resté inchangé). |
+| Changement de statut non autorisé par un utilisateur | Refus | Conforme : `403` et statut inchangé en base pour une commande d'un autre, un saut `en_cours`→`payee`, un retour `payee`→`validee`, une annulation et `validee`→`payee` sur sa propre commande. Le changement autorisé (`en_cours`→`validee`, par l'auteur) passe (`303`) et crée une ligne d'historique. |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :**
+
+- Une commande payée ne peut plus changer, même par l'administrateur (`403` vers `en_cours` et vers `annulee`).
+- Après une réinitialisation réussie, l'ancien mot de passe est refusé.
+- Vérification de l'e-mail (étape 2) : pages de l'application bloquées avant vérification, ancien lien refusé après un renvoi, lien à usage unique, lien expiré, limite de 3 envois par heure, ancienne adresse conservée jusqu'à la confirmation.
+
+**Conditions des tests :** lancés le 15/12/26 par l'IA sur une copie du projet avec une base recréée par `php database/init.php` (la base de travail n'a pas été modifiée), avec `curl` et le serveur PHP intégré. Les deux membres doivent les rejouer à la main.
 
 ---
 
@@ -176,6 +182,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Niveau 3, étape 2 | Claude Code | Réaliser la vérification de l'adresse e-mail et remplir le suivi | Tests lancés par l'IA sur une copie : pages bloquées, renvoi, ancien lien refusé, usage unique, expiration, limite, ancienne adresse conservée, mise à jour d'une base existante | mise à jour de la bases de données ( migration_password_reset_tables.sql) |
 | Niveau 3, étape 3 | Codex | Corriger et terminer le journal d’audit : schéma, migration, enregistrement des actions, filtres, pagination, accès administrateur et gestion des rôles | tests HTTP sur copie : connexion échouée sans mot de passe dans l’audit, accès admin/403 gestionnaire, changement de rôle, suppression logique, restauration et suppression définitive ; `php -l` sur les fichiers PHP | Correction des noms de colonnes et de `NOW()` ; modèle et contrôleur d’audit ; page `/admin/journal`; journalisation des connexions et suppressions ; page admin des rôles ; restauration journalisée ; mise à jour de `schema.sql`, `seed.sql`, README et droits |
 | Niveau 3, étape 4 | Codex | Aligner l’historique des statuts sur les valeurs réelles de la base, enregistrer chaque transition, appliquer les droits et afficher la chronologie | Relecture du code et comparaison avec les statuts de la base ; essai fonctionnel par les deux membres  | Règles `en_cours` → `validee` → `payee`, annulation `annulee`, écriture transactionnelle de l’historique, affichage dans le détail, mise à jour des règles, schéma, seed et indicateurs du tableau de bord |
+| Niveau 3, étape 5 | Claude Code | Exécuter les six tests de sécurité et remplir le tableau | Tests lancés par l'IA sur une copie à base recréée ; résultats relevés (codes HTTP, état de la base, e-mails écrits) | Aucune par le binôme à ce stade : à rejouer par les deux membres |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
