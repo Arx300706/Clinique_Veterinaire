@@ -20,6 +20,7 @@ class CommandeControllerV1
 	/** POST /api/v1/commandes : crée une commande et ses lignes. */
 	public function creer(): void
 	{
+
 		$utilisateur = $this->utilisateurConnecte();
 		if ($utilisateur === null) {
 			Reponse::erreur('Authentification requise pour créer une commande', 401);
@@ -39,14 +40,20 @@ class CommandeControllerV1
 			return;
 		}
 
+
 		$lines = $this->lireLignes($data['lines'] ?? null);
 		if ($lines === null) {
 			Reponse::erreur('lines doit contenir au moins un produit actif avec une quantité entière positive', 400);
 			return;
-		}
+		}		
 
 		try {
-			$id = $this->model()->create($idCustomer, (int) $utilisateur['id_user'], $lines);
+			$id = $this->model()->create(
+				$idCustomer,
+				(int) $utilisateur['id_user'],
+				$lines
+			);
+
 		} catch (Throwable) {
 			Reponse::erreur('La commande n’a pas pu être créée', 500);
 			return;
@@ -225,3 +232,7 @@ class CommandeControllerV1
 		return new OrderModel($this->app->db());
 	}
 }
+
+
+
+

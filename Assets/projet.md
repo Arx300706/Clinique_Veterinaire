@@ -30,8 +30,27 @@ php -r '$db=new PDO("sqlite:database/clinique.sqlite"); print_r($db->query("SELE
 ```bash
 php -r '$db=new PDO("sqlite:database/clinique.sqlite"); print_r($db->query("SELECT * FROM order_status_history ORDER BY id_order_status_history DESC")->fetchAll(PDO::FETCH_ASSOC));'
 ```
+
+4. # pour api v1 , avec un utilisateur connecté, on peut faire un test de l'audit_logs avec la commande suivante : 6af8013219142016844258da4315d3c0
 ```bash
-php -r '$db=new PDO("sqlite:database/clinique.sqlite"); print_r($db->query("SELECT actor_role, action, result , created_at, details , ip_address  FROM audit_logs")->fetchAll(PDO::FETCH_ASSOC));'
+curl -i -b 'PHPSESSID=6af8013219142016844258da4315d3c0' \
+  -X POST http://localhost:8000/api/v1/commandes \
+  -H 'Content-Type: application/json' \
+  -d '{"id_customer":1,"lines":[{"id_product":1,"quantite":1}]}'
+```
+# Modification
+```bash
+curl -i -b 'PHPSESSID=e025c2293f8c926538e9922d4288d80d' \
+  -X PUT http://localhost:8000/api/v1/commandes/7 \
+  -H 'Content-Type: application/json' \
+  -d '{"lines":[{"id_product":1,"quantite":2}]}'
+```
+
+# Suppression
+```bash
+curl -i -b 'PHPSESSID=e025c2293f8c926538e9922d4288d80d' \
+  -X DELETE http://localhost:8000/api/v1/commandes/4
+
 ```
 
 ```bash

@@ -17,7 +17,7 @@
 | 1 | Isoler le modèle | Fait | 0 | ... |
 | 2 | Première route API v1 | Fait | 60 | 5bec34b |
 | 3 | Codes HTTP et erreurs JSON | Fait | 10 | 957c7ae |
-| 4 | POST, PUT, DELETE | En cours | | |
+| 4 | POST, PUT, DELETE | Fait |15| |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
@@ -68,7 +68,22 @@ Une URL hors `/api` (ex. `/pas-api`) renvoie toujours la page 404 HTML.
 ### Partie 4 — POST / PUT / DELETE
 
 ```
-À compléter après les essais HTTP. Les trois méthodes sont implémentées, mais les codes de réponse n'ont pas encore été vérifiés par curl.
+Authentificatiob requise 
+
+curl -i -b 'PHPSESSID=6af8013219142016844258da4315d3c0' \
+  -X POST http://localhost:8000/api/v1/commandes \
+  -H 'Content-Type: application/json' \
+  -d '{"id_customer":1,"lines":[{"id_product":1,"quantite":1}]}'
+
+  
+curl -i -b 'PHPSESSID=e025c2293f8c926538e9922d4288d80d' \
+  -X PUT http://localhost:8000/api/v1/commandes/7 \
+  -H 'Content-Type: application/json' \
+  -d '{"lines":[{"id_product":1,"quantite":2}]}'
+
+curl -i -b 'PHPSESSID=e025c2293f8c926538e9922d4288d80d' \
+  -X DELETE http://localhost:8000/api/v1/commandes/4
+
 ```
 
 ### Partie 5 — Validation (400)
